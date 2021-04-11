@@ -1,4 +1,4 @@
 result
 .direnv/
-users/nixypanda/zsh/secrets.zsh
-users/nixypanda/secrets
+users/zsh/secrets.zsh
+users/secrets
