@@ -6,7 +6,7 @@
 
 ;;  Profile vars 
 (defvar NAME "nixypanda")
-(defpoll DOTFILES :interval "10m" "echo $DOTFILES")
+(defpoll DOTFILES :interval "10m" "echo \"/home/nixypanda/.dotfiles\"")
 (defpoll UNAME :interval "5m"  "whoami")
 
 ;;  System vars 
