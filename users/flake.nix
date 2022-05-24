@@ -39,7 +39,7 @@
       flake = false;
     };
     taffybar = {
-      url = "github:taffybar/taffybar";
+      url = "github:nixypanda/taffybar";
     };
   };
   outputs = { self, nur, taffybar, ... }@inputs:
