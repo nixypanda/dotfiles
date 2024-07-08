@@ -98,11 +98,6 @@
         home.homeDirectory = "/home/nixypanda";
         home.username = "nixypanda";
         imports = [
-          ./modules/discord
-          ./modules/media.nix
-          ./modules/onenote
-          ./modules/slack
-
           # Desktop Environment
           ./modules/desktop-environment.nix
           ./modules/betterlockscreen
