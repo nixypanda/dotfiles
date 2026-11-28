@@ -35,7 +35,7 @@
       msoffcrypto-tool
     ]
     ++ lib.optionals stdenv.hostPlatform.isDarwin [
-      (pkgs.callPackage ../../pkgs/nowplaying-cli.nix { }) # macOS 15.4+ compatibility
+      nowplaying-cli # Custom source tracks macOS 15.4+ compatibility fixes.
     ]
     ++ lib.optionals stdenv.hostPlatform.isLinux [
       # USB tooling

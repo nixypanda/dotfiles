@@ -230,9 +230,30 @@ forecast-home host="":
         sort |
         nl
 
-# Update every flake input and write flake.lock.
+# Update every flake input and the custom package versions/dependency hashes.
 update-flake:
     cd "{{ repo }}" && nix flake update --flake .
+    just update-packages
+
+# Update custom release packages without changing flake inputs.
+update-packages:
+    #!/bin/sh
+    set -eu
+    cd "{{ repo }}"
+    system=$(nix eval --impure --raw --expr builtins.currentSystem)
+
+    # Use the locked nixpkgs tool, not a separately updated nixpkgs registry.
+    update() {
+        package=$1
+        shift
+        nix run --no-write-lock-file --inputs-from . nixpkgs#nix-update -- \
+            --flake "legacyPackages.${system}.${package}" "$@"
+    }
+
+    update hledger-lsp
+    update bookorbit
+    update soulsync --subpackage ui
+    update onepacerr --generate-lockfile
 
 # Enforce the top-level dependency direction (see AGENTS.md, "Repo layout").
 check-layout:

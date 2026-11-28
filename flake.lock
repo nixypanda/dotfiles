@@ -237,6 +237,22 @@
         "type": "github"
       }
     },
+    "nowplaying-cli-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1775440969,
+        "narHash": "sha256-jPW3WEq1ZhxBojMO+5WF8ohO1rLmlAJKGdh1HfSOR5s=",
+        "owner": "kirtan-shah",
+        "repo": "nowplaying-cli",
+        "rev": "8c8c1fa4820681fd4bbd6a17ce0a5655e1f4ebe7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "kirtan-shah",
+        "repo": "nowplaying-cli",
+        "type": "github"
+      }
+    },
     "nu-program-status": {
       "flake": false,
       "locked": {
@@ -370,13 +386,31 @@
         "home-manager": "home-manager",
         "nixarr": "nixarr",
         "nixpkgs": "nixpkgs_2",
+        "nowplaying-cli-src": "nowplaying-cli-src",
         "nu-program-status": "nu-program-status",
         "nur": "nur",
         "onepacerr-ui": "onepacerr-ui",
         "opencode-rex-status": "opencode-rex-status",
         "rex": "rex",
+        "ropify-src": "ropify-src",
         "stremio-local-debrid": "stremio-local-debrid",
         "vim-plugins": "vim-plugins"
+      }
+    },
+    "ropify-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1772559400,
+        "narHash": "sha256-n4ou/5F0+ebzD0hUSvahdMluxL2Yguw2IfNiaGRmf+s=",
+        "owner": "nixypanda",
+        "repo": "ropify",
+        "rev": "03dd725ca100df092eb2297bfc698b2994fcce69",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixypanda",
+        "repo": "ropify",
+        "type": "github"
       }
     },
     "rust-overlay": {

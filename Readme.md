@@ -46,7 +46,8 @@ Common recipes:
 | `just apply-system [host]`  | OS config only                                            |
 | `just build [host]`         | Build every layer without activating                      |
 | `just forecast-home [host]` | Preview what a Home Manager switch would build            |
-| `just update-flake`         | Update all flake inputs                                   |
+| `just update-flake`         | Update flake inputs and custom packages                   |
+| `just update-packages`      | Update custom release packages only                       |
 | `just check-layout`         | Check the repo dependency direction                       |
 
 ### Mac config
@@ -92,6 +93,18 @@ and just recipes pick the new host up automatically.
 cd ~/.dotfiles
 just update-flake
 ```
+
+This updates `flake.lock`, then uses `nix-update` from the locked nixpkgs to
+refresh custom package versions and source/dependency hashes. `nowplaying-cli`
+and `ropify` (your fork) track their default branches through non-flake source
+inputs; the other packages track stable releases. OnePacerr's local npm lockfile is
+regenerated when its version changes.
+
+Use `just update-packages` to retry package updates without updating inputs.
+Dependency fetchers run on the local platform, including on macOS; Linux-only
+applications still need to be built on Rivendell. Updates stop at the first
+failure and can leave partial changes: review the diff and run the relevant
+builds before applying. Packaging patches may need changes after an update.
 
 ### Validation
 

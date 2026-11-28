@@ -1,18 +1,12 @@
 {
   lib,
   stdenv,
-  fetchFromGitHub,
+  src,
 }:
 stdenv.mkDerivation {
   pname = "nowplaying-cli";
-  version = "1.2.1-unstable-2026-04-06";
-
-  src = fetchFromGitHub {
-    owner = "kirtan-shah";
-    repo = "nowplaying-cli";
-    rev = "8c8c1fa4820681fd4bbd6a17ce0a5655e1f4ebe7";
-    hash = "sha256-jPW3WEq1ZhxBojMO+5WF8ohO1rLmlAJKGdh1HfSOR5s=";
-  };
+  version = "unstable-${builtins.substring 0 7 src.rev}";
+  inherit src;
 
   postPatch = ''
     # Home Manager exposes the executable through profile symlinks.
