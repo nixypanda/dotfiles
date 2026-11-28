@@ -100,26 +100,6 @@
         ropify = final.callPackage ./pkgs/ropecli.nix { src = ropify-src; };
       };
 
-      # Evaluate dependency fetchers on the updater's native platform, even for
-      # applications deployed only on Linux. Do not build the Linux apps on macOS.
-      updatePackages =
-        system:
-        let
-          pkgs = nixpkgs.legacyPackages.${system};
-        in
-        {
-          hledger-lsp = pkgs.callPackage ./pkgs/hledger-lsp.nix { };
-          soulsync = pkgs.callPackage ./pkgs/soulsync { };
-          # nix-update's lockfile generator builds only an unpacked source
-          # staging derivation. Permit that step on the updater's platform.
-          onepacerr = (pkgs.callPackage ./pkgs/onepacerr { }).overrideAttrs (old: {
-            meta = old.meta // {
-              platforms = [ system ];
-            };
-          });
-          bookorbit = pkgs.callPackage ./pkgs/bookorbit { };
-        };
-
       # These overlays are scoped to the Home Manager package set. nix-darwin
       # intentionally keeps plain nixpkgs for system configuration.
       darwinOverlays = [
@@ -196,7 +176,6 @@
           inherit (host) system;
           specialArgs = {
             inherit onepacerr-ui;
-            bookorbit = nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/bookorbit { };
           };
           modules = [
             ./hosts/${name}/configuration.nix
@@ -229,9 +208,6 @@
 
       inherit hostAliases;
 
-      # Explicit updater paths keep dependency fetchers native to this machine.
-      legacyPackages = lib.genAttrs [ "aarch64-darwin" "x86_64-linux" ] updatePackages;
-
       homeConfigurations = lib.mapAttrs mkDarwinHome darwinHosts;
 
       darwinConfigurations = lib.mapAttrs mkDarwinSystem darwinHosts;
@@ -242,7 +218,7 @@
       packages = {
         x86_64-linux = {
           soulsync = nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/soulsync { };
-          bookorbit = nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/bookorbit { };
+          inherit (nixpkgs.legacyPackages.x86_64-linux) bookorbit;
         };
       };
     };

@@ -114,8 +114,8 @@ tailnet.
 
 ## BookOrbit
 
-Native NixOS service (no containers). Package is built from pinned upstream
-source `v3.8.0`; state is in `/srv/.state/bookorbit`, PostgreSQL uses the native
+Native NixOS service (no containers), using the BookOrbit package from the locked
+nixpkgs input; state is in `/srv/.state/bookorbit`, PostgreSQL uses the native
 `postgresql_16` service with pgvector. The app listens on `127.0.0.1:3000` and
 is exposed at `https://srt-n01-rivendell.taila65e7f.ts.net:9478`.
 
@@ -143,8 +143,8 @@ First setup: apply with `just apply-system rivendell`, wait for
 activation attempt stopped at PostgreSQL setup due to the template1 collation
 mismatch; repair/back up first.
 
-Migration/rollback: change the pinned source version/hash and service config,
-then apply. Database migrations run through upstream `entrypoint.sh` before the
+Migration/rollback: update or roll back the nixpkgs input and service config,
+then apply. Database migrations run through `bookorbit-migrate` before the
 server starts. Downgrades require a pre-upgrade database backup and restore.
 
 Existing PostgreSQL `template1` has a glibc collation version mismatch (2.42 vs

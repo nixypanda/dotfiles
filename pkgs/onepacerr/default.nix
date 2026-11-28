@@ -8,17 +8,17 @@
 
 buildNpmPackage rec {
   pname = "onepacerr";
-  version = "1.7.20";
+  version = "1.8.18";
 
   src = fetchFromGitHub {
     owner = "eltharynd";
     repo = "OnePacerr";
     tag = "v${version}";
-    hash = "sha256-vDW6uaj2gMHHLnCJVPaoxS7clycedso812TPDrcqxCc=";
+    hash = "sha256-QaHkrz0HSLHuZCVf8B+tHRRrZo4N+HQaoZTlpOevEUY=";
   };
 
   nodejs = nodejs_24;
-  npmDepsHash = "sha256-Sbw+qYt8ZLoi7EIeqtZmNostvw+Y4PNUM/0s/BsuKRA=";
+  npmDepsHash = "sha256-74zNVKvAgvGRnGjS6QlcfeJJMlUWUhr0WTsxBO9jOsc=";
 
   postPatch = ''
     cp ${./package-lock.json} package-lock.json
@@ -39,18 +39,6 @@ buildNpmPackage rec {
         $'\t\tcopyFile(source, destination)' \
         $'\t\tif (existsSync(destination)) unlinkSync(destination)\n\t\tcopyFile(source, destination)'
 
-    # Importing is not idempotent: every run deletes the existing library file
-    # and recreates the hardlink/copy, which touches the file and makes the
-    # media server rescan and regenerate trickplay/chapter images on each pass.
-    # Skip the delete+relink when the destination is already the same hardlink
-    # (or an identical-size copy when hardlinks are disabled).
-    substituteInPlace src/torrent/torrent.controller.ts \
-      --replace-fail \
-        "import { existsSync, mkdirSync, readdirSync, unlinkSync } from 'node:fs'" \
-        "import { existsSync, mkdirSync, readdirSync, statSync, unlinkSync } from 'node:fs'" \
-      --replace-fail \
-        "if (!environment.PIPELINE_SKIP_DOWNLOADS_IMPORTS) {" \
-        "if (existsSync(destination) && (() => { try { const sourceStat = statSync(source); const destinationStat = statSync(destination); return environment.LIBRARY_USE_HARDLINKS ? (sourceStat.ino === destinationStat.ino && sourceStat.dev === destinationStat.dev) : (sourceStat.size === destinationStat.size); } catch { return false; } })()) { Logger.debug('File already imported, skipping re-import'); processed = true; continue; } if (!environment.PIPELINE_SKIP_DOWNLOADS_IMPORTS) {"
   '';
 
   nativeBuildInputs = [ makeWrapper ];

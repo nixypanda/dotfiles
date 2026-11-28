@@ -15,7 +15,7 @@ Nix flake-based dotfiles for my Mac and home server.
 | Server login shell    | Bash, with Nushell installed for interactive use              |
 | Font                  | Hack Nerd Font Mono                                           |
 | Editor                | [Neovim](https://neovim.io/)                                  |
-| Browser               | Firefox via Home Manager, Google Chrome via Mac GUI packages  |
+| Browser               | Firefox via Home Manager, Google Chrome via Homebrew          |
 | Home server services  | See [homelab service docs](services/README.md)              |
 
 The main flake outputs are:
