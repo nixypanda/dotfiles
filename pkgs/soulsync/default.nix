@@ -15,13 +15,13 @@
 }:
 
 let
-  version = "3.6.4";
+  version = "3.7.0";
 
   src = fetchFromGitHub {
     owner = "Nezreka";
     repo = "SoulSync";
     tag = version;
-    hash = "sha256-YMfckb5Fx29B5WHRdeUTg1ZsG1UBdATa92BeofTLMjs=";
+    hash = "sha256-ksxUbbPgGHK4KIMRgn+HL5h+IVlA0jvdFDHR2VMbIIg=";
   };
 
   # Use the cached Python 3.13 package set without test overrides that would

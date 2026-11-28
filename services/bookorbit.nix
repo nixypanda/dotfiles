@@ -1,6 +1,4 @@
 {
-  bookorbit,
-  config,
   homelab,
   lib,
   paths,
@@ -13,7 +11,7 @@ let
   bookorbitPort = services.bookorbit.local;
   bookorbitUrl = tailnetUrl services.bookorbit.tailnet;
 
-  bookorbitPkg = bookorbit;
+  bookorbitPkg = pkgs.bookorbit;
   appUser = "bookorbit";
   appGroup = "bookorbit";
   appState = "${paths.state.bookorbit}/app";
@@ -23,7 +21,14 @@ let
   pgDb = "bookorbit";
   pgUser = "bookorbit";
 
-  appUid = toString config.users.users.${appUser}.uid;
+  startBookorbit = pkgs.writeShellScript "start-bookorbit" ''
+    set -eu
+    export JWT_SECRET="$(cat ${secretsDir}/jwt_secret)"
+    export SETUP_BOOTSTRAP_TOKEN="$(cat ${secretsDir}/setup_bootstrap_token)"
+    mkdir -p "${dataDir}/covers" "${dataDir}/book-bucket"
+    ${lib.getExe' bookorbitPkg "bookorbit-migrate"}
+    exec ${lib.getExe bookorbitPkg}
+  '';
 in
 {
   users.users.${appUser} = {
@@ -160,14 +165,13 @@ in
         path = [
           pkgs.coreutils
           pkgs.ffmpeg
-          pkgs.nodejs_24
         ];
         serviceConfig = {
           Type = "simple";
           User = appUser;
           Group = appGroup;
           SupplementaryGroups = [ "media" ];
-          WorkingDirectory = bookorbitPkg;
+          WorkingDirectory = "${bookorbitPkg}/lib/bookorbit";
           Environment = [
             "NODE_ENV=production"
             "HOST=127.0.0.1"
@@ -176,17 +180,13 @@ in
             "CLIENT_URL=${bookorbitUrl}"
             "APP_DATA_PATH=${dataDir}"
             "DATABASE_URL=postgres:///bookorbit?host=/run/postgresql"
-            "JWT_SECRET_FILE=${secretsDir}/jwt_secret"
-            "SETUP_BOOTSTRAP_TOKEN_FILE=${secretsDir}/setup_bootstrap_token"
             "BOOKS_HOST_PATH=/books"
-            "PUID=${appUid}"
-            "PGID=${toString config.users.groups.media.gid}"
-            "NODE_MAX_OLD_SPACE_SIZE=2048"
+            "NODE_OPTIONS=--max-old-space-size=2048"
             "BOOK_DOCK_PATH=/books/dock"
             "LIBRARY_BROWSE_ROOT=/books"
             "FFMPEG_PATH=${pkgs.ffmpeg}/bin/ffmpeg"
             "FFPROBE_PATH=${pkgs.ffmpeg}/bin/ffprobe"
-            "KOREADER_PLUGIN_PATH=${bookorbitPkg}/koreader-plugin"
+            "KOREADER_PLUGIN_PATH=${bookorbitPkg}/lib/bookorbit/koreader-plugin/bookorbit.koplugin"
           ];
           BindReadOnlyPaths = [
             "${paths.library.manga}:/books/manga"
@@ -206,7 +206,7 @@ in
           ];
           StateDirectory = "bookorbit";
           EnvironmentFile = "${secretsDir}/book_request_encryption_key";
-          ExecStart = "${pkgs.bash}/bin/sh ${bookorbitPkg}/entrypoint.sh";
+          ExecStart = startBookorbit;
           Restart = "on-failure";
           RestartSec = "5s";
         };

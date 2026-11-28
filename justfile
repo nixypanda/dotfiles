@@ -240,18 +240,16 @@ update-packages:
     #!/bin/sh
     set -eu
     cd "{{ repo }}"
-    system=$(nix eval --impure --raw --expr builtins.currentSystem)
 
     # Use the locked nixpkgs tool, not a separately updated nixpkgs registry.
     update() {
         package=$1
         shift
         nix run --no-write-lock-file --inputs-from . nixpkgs#nix-update -- \
-            --flake "legacyPackages.${system}.${package}" "$@"
+            --file ./update-packages.nix "$package" "$@"
     }
 
     update hledger-lsp
-    update bookorbit
     update soulsync --subpackage ui
     update onepacerr --generate-lockfile
 

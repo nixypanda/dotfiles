@@ -12,7 +12,6 @@
     stateVersion = "25.11";
     packages = with pkgs; [
       bitwarden-desktop
-      google-chrome
       nerd-fonts.hack
       # CalCo CLI from the main-tracking flake input shared with the server.
       calco.packages.${pkgs.stdenv.hostPlatform.system}.cli
@@ -27,7 +26,6 @@
       pkg:
       builtins.elem (lib.getName pkg) [
         "claude-code"
-        "google-chrome"
         "firefox-bin"
         "firefox-bin-unwrapped"
         "ouch"

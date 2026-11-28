@@ -35,7 +35,7 @@ in
           "--browser"
           "chrome"
           "--executable-path"
-          "${pkgs.google-chrome}/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
         ];
       };
     };

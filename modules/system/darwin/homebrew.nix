@@ -8,6 +8,7 @@
       upgrade = true;
     };
     casks = [
+      "google-chrome"
       "docker-desktop"
       "zoom"
       "protonvpn"
