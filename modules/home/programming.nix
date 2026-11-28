@@ -1,10 +1,5 @@
 { pkgs, ... }:
 
-let
-  # Personal CLI wrapper over Rope for Python refactors.
-  ropify = pkgs.callPackage ../../pkgs/ropecli.nix { };
-
-in
 {
   home.packages = with pkgs; [
     # Docker

@@ -81,6 +81,9 @@ stdenv.mkDerivation {
 
   nativeBuildInputs = [ makeWrapper ];
 
+  # Let nix-update refresh the frontend's separate npm dependency hash.
+  passthru = { inherit ui; };
+
   # The Python environment is the nixpkgs Python 3.13 interpreter; all
   # requirements are available there (see the build check).
   installPhase = ''

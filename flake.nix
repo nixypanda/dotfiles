@@ -51,6 +51,14 @@
       url = "github:nixypanda/nu-program-status";
       flake = false;
     };
+    nowplaying-cli-src = {
+      url = "github:kirtan-shah/nowplaying-cli";
+      flake = false;
+    };
+    ropify-src = {
+      url = "github:nixypanda/ropify";
+      flake = false;
+    };
     # OpenCode TUI plugin that reports done and error states to Rex over
     # OSC 7501. Consumed as a plain source tree by modules/home/opencode.
     opencode-rex-status = {
@@ -80,16 +88,43 @@
       codect,
       nu-program-status,
       opencode-rex-status,
+      nowplaying-cli-src,
+      ropify-src,
       ...
     }:
     let
       inherit (nixpkgs) lib;
       agenixOverlay = final: _: { agenix = agenix.packages.${final.stdenv.hostPlatform.system}.default; };
+      sourceOverlay = final: _: {
+        nowplaying-cli = final.callPackage ./pkgs/nowplaying-cli.nix { src = nowplaying-cli-src; };
+        ropify = final.callPackage ./pkgs/ropecli.nix { src = ropify-src; };
+      };
+
+      # Evaluate dependency fetchers on the updater's native platform, even for
+      # applications deployed only on Linux. Do not build the Linux apps on macOS.
+      updatePackages =
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        {
+          hledger-lsp = pkgs.callPackage ./pkgs/hledger-lsp.nix { };
+          soulsync = pkgs.callPackage ./pkgs/soulsync { };
+          # nix-update's lockfile generator builds only an unpacked source
+          # staging derivation. Permit that step on the updater's platform.
+          onepacerr = (pkgs.callPackage ./pkgs/onepacerr { }).overrideAttrs (old: {
+            meta = old.meta // {
+              platforms = [ system ];
+            };
+          });
+          bookorbit = pkgs.callPackage ./pkgs/bookorbit { };
+        };
 
       # These overlays are scoped to the Home Manager package set. nix-darwin
       # intentionally keeps plain nixpkgs for system configuration.
       darwinOverlays = [
         agenixOverlay
+        sourceOverlay
         nur.overlays.default
         vim-plugins.overlay
       ];
@@ -182,6 +217,7 @@
             {
               nixpkgs.overlays = [
                 agenixOverlay
+                sourceOverlay
                 vim-plugins.overlay
               ];
             }
@@ -192,6 +228,9 @@
       hosts = hostRegistry;
 
       inherit hostAliases;
+
+      # Explicit updater paths keep dependency fetchers native to this machine.
+      legacyPackages = lib.genAttrs [ "aarch64-darwin" "x86_64-linux" ] updatePackages;
 
       homeConfigurations = lib.mapAttrs mkDarwinHome darwinHosts;
 
