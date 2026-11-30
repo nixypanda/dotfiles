@@ -1,5 +1,4 @@
 {
-  config,
   lib,
   paths,
   pkgs,
@@ -15,7 +14,6 @@ let
     "bazarr"
     "bazarr-sync-config"
     "jellyfin"
-    "lidarr"
     "onepacerr"
     "prowlarr-sync-config"
     "qbittorrent"
@@ -26,8 +24,7 @@ let
     "sonarr"
     "sonarr-sync-config"
     "stremio-local-debrid"
-  ]
-  ++ lib.optional config.services.navidrome.enable "navidrome";
+  ];
 
   requireMediaMount =
     name:

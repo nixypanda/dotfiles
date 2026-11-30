@@ -15,7 +15,8 @@ let
   package = pkgs.callPackage ../pkgs/soulsync { };
 
   stateDir = paths.state.soulsync;
-  outputDir = paths.library.musicSoulSync;
+  outputDir = paths.library.music;
+  existingSoulSyncDir = paths.library.musicSoulSync;
   downloadDir = paths.downloads.soulsync;
   stagingDir = "${stateDir}/staging";
   musicVideosDir = "${stateDir}/music-videos";
@@ -85,12 +86,13 @@ let
     config.setdefault("soulseek", {})
     config["soulseek"]["download_path"] = "${downloadDir}"
     config["soulseek"]["transfer_path"] = "${outputDir}"
+    config["active_media_server"] = "soulsync"
 
     config.setdefault("import", {})
     config["import"]["staging_path"] = "${stagingDir}"
 
     config.setdefault("library", {})
-    config["library"]["music_paths"] = ["${outputDir}"]
+    config["library"]["music_paths"] = ["${existingSoulSyncDir}"]
     config["library"]["music_videos_path"] = "${musicVideosDir}"
     config["library"]["podcasts_path"] = "${podcastsDir}"
     config["library"]["audiobooks_path"] = "${audiobooksDir}"
@@ -139,7 +141,8 @@ in
     "d ${musicVideosDir} 0700 soulsync media - -"
     "d ${podcastsDir} 0700 soulsync media - -"
     "d ${audiobooksDir} 0700 soulsync media - -"
-    "d ${outputDir} 2775 soulsync media - -"
+    "d ${outputDir} 2775 root media - -"
+    "d ${existingSoulSyncDir} 2775 soulsync media - -"
     "d ${downloadDir} 2775 soulsync media - -"
   ];
 
@@ -193,6 +196,7 @@ in
       ReadWritePaths = [
         stateDir
         outputDir
+        existingSoulSyncDir
         downloadDir
       ];
 

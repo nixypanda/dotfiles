@@ -6,7 +6,6 @@ _: {
     ./hledger.nix
     ./home-assistant.nix
     ./media
-    ./music.nix
     ./onepacerr
     ./pihole.nix
     ./reverse-proxy.nix
