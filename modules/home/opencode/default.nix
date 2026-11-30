@@ -1,5 +1,12 @@
-{ pkgs, opencode-rex-status, ... }:
+{
+  lib,
+  pkgs,
+  opencode-rex-status,
+  ...
+}:
 let
+  caBundle = "/etc/ssl/certs/ca-certificates.crt";
+
   # Paths outside the active project prompt for approval by default (the
   # `external_directory` base policy asks). Allow /tmp read+write and
   # /nix/store read-only. Global `permissions` are inherited by every agent,
@@ -87,18 +94,29 @@ let
   };
 in
 {
-  home.packages = [ pkgs.playwright-mcp ];
+  home = {
+    packages = [ pkgs.playwright-mcp ];
 
-  home.file = {
-    ".config/opencode/opencode.jsonc".text = builtins.toJSON opencodeConfig;
-    ".config/opencode/cache-hit.json".text = builtins.toJSON {
-      currency = "USD";
-      costUnit = "USD";
-      display.panelBorder = false;
+    # Standalone servers inherit the shell environment; the shared service does
+    # not, so persist its copy through OpenCode's CLI rather than owning service.json.
+    sessionVariables.NODE_EXTRA_CA_CERTS = caBundle;
+    activation.opencodeCertificates = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      if [ "$(${lib.getExe pkgs.opencode} service get env NODE_EXTRA_CA_CERTS)" != ${lib.escapeShellArg caBundle} ]; then
+        run ${lib.getExe pkgs.opencode} service set env NODE_EXTRA_CA_CERTS ${lib.escapeShellArg caBundle}
+      fi
+    '';
+
+    file = {
+      ".config/opencode/opencode.jsonc".text = builtins.toJSON opencodeConfig;
+      ".config/opencode/cache-hit.json".text = builtins.toJSON {
+        currency = "USD";
+        costUnit = "USD";
+        display.panelBorder = false;
+      };
+      # OpenCode discovers TUI plugins as directories under its global config
+      # directory, so this needs no `cli.json` entry. Symlinking the pinned
+      # source tree keeps the entrypoint beside its `package.json` exports.
+      ".config/opencode/plugins/opencode-rex-status".source = opencode-rex-status;
     };
-    # OpenCode discovers TUI plugins as directories under its global config
-    # directory, so this needs no `cli.json` entry. Symlinking the pinned
-    # source tree keeps the entrypoint beside its `package.json` exports.
-    ".config/opencode/plugins/opencode-rex-status".source = opencode-rex-status;
   };
 }

@@ -21,6 +21,15 @@ subagents. Other failures retain OpenCode's retry policy.
 The `~/.config/opencode/cli.json` file is not managed by Home Manager; selected
 terminal preferences are overridden through Nushell as described below.
 
+## Certificate trust
+
+Home Manager sets `NODE_EXTRA_CA_CERTS` to the Nix-managed CA bundle at
+`/etc/ssl/certs/ca-certificates.crt` for shell-launched processes and persists
+the same setting for OpenCode's shared service using `opencode service set env`.
+This lets Claude agents trust the bundle even when they bypass Claude's settings.
+Activation only updates the service when the value differs; an update stops the
+service, which OpenCode starts again on its next launch.
+
 ## Browser automation
 
 This module installs `playwright-mcp` from nixpkgs and configures it globally
