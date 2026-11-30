@@ -1,44 +1,157 @@
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   inherit (config) xdg;
+  inherit (config.home) homeDirectory;
+
+  personalDir = "${xdg.configHome}/claude";
+  workDir = "${xdg.configHome}/claude-bh";
+  workRoots = [
+    "${homeDirectory}/Documents/uplift"
+    "${homeDirectory}/Library/Mobile Documents/iCloud~md~obsidian/Documents/work-current"
+  ];
+
+  # Each config dir gets its own Keychain login (the entry name hashes the
+  # path), so the dir alone decides which account a session uses. The choice
+  # is exported so a claude spawned from inside a session keeps that account
+  # even when it runs from a directory outside the work roots.
+  accountRouter = pkgs.writeShellScript "claude-account-router" ''
+    case "''${CLAUDE_ACCOUNT:-}" in
+      bh | personal) ;;
+      *)
+        CLAUDE_ACCOUNT=personal
+        case "$PWD/" in
+          ${lib.concatMapStringsSep " | " (root: "${lib.escapeShellArg "${root}/"}*") workRoots})
+            CLAUDE_ACCOUNT=bh
+            ;;
+        esac
+        ;;
+    esac
+    if [ "$CLAUDE_ACCOUNT" = bh ]; then
+      CLAUDE_CONFIG_DIR=${lib.escapeShellArg workDir}
+    else
+      CLAUDE_CONFIG_DIR=${lib.escapeShellArg personalDir}
+    fi
+    export CLAUDE_ACCOUNT CLAUDE_CONFIG_DIR
+    exec -a "$0" ${lib.getExe pkgs.claude-code} "$@"
+  '';
+
+  routedClaudeCode = pkgs.symlinkJoin {
+    name = "claude-code-${pkgs.claude-code.version}";
+    paths = [ pkgs.claude-code ];
+    postBuild = ''
+      rm "$out/bin/claude"
+      ln -s ${accountRouter} "$out/bin/claude"
+    '';
+    inherit (pkgs.claude-code) version meta;
+  };
+
+  claudeBh = pkgs.writeShellScriptBin "claude-bh" ''
+    CLAUDE_ACCOUNT=bh exec ${routedClaudeCode}/bin/claude "$@"
+  '';
+
+  # Falls back to the config dir so sessions started without the router (for
+  # example via an IDE extension) still show the right account.
+  statusLine = pkgs.writeShellScript "claude-statusline" ''
+    input=$(cat)
+    model=$(printf '%s' "$input" | ${lib.getExe pkgs.jq} -r '.model.display_name // empty')
+    dir=$(printf '%s' "$input" | ${lib.getExe pkgs.jq} -r '.workspace.current_dir // .cwd // empty')
+
+    case "''${CLAUDE_CONFIG_DIR:-}" in
+      ${lib.escapeShellArg workDir}) badge=$'\e[1;30;43m WORK \e[0m' ;;
+      *) badge=$'\e[1;30;42m PERSONAL \e[0m' ;;
+    esac
+
+    branch=$(git -C "$dir" branch --show-current 2>/dev/null || true)
+    printf '%s \e[2m%s\e[0m  %s%s' "$badge" "$model" "''${dir/#$HOME/\~}" "''${branch:+  $branch}"
+  '';
+
+  playwrightMcp = {
+    type = "stdio";
+    command = lib.getExe pkgs.playwright-mcp;
+    args = [
+      "--headless"
+      "--isolated"
+    ]
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+      "--browser"
+      "chrome"
+      "--executable-path"
+      "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    ];
+  };
+
+  personalMcpServers = {
+    playwright = playwrightMcp;
+  };
+
+  workMcpServers = {
+    sentry = {
+      type = "http";
+      url = "https://mcp.sentry.dev/mcp";
+    };
+    atlassian = {
+      type = "http";
+      url = "https://mcp.atlassian.com/v2/mcp";
+    };
+    figma = {
+      type = "http";
+      url = "https://mcp.figma.com/mcp";
+    };
+    playwright = playwrightMcp;
+  };
+
+  # Home Manager only generates its MCP plugin for configDir, so the work dir
+  # gets a hand-built twin. It keeps the manifest name `hm` because Claude Code
+  # namespaces tools as mcp__plugin_<name>_<server>__*, and existing
+  # references to those tool names should keep working.
+  workMcpPlugin =
+    let
+      json = pkgs.formats.json { };
+    in
+    pkgs.runCommand "claude-code-bh-plugin" { } ''
+      install -Dm644 ${json.generate "plugin.json" { name = "hm"; }} $out/.claude-plugin/plugin.json
+      install -Dm644 ${json.generate "mcp.json" { mcpServers = workMcpServers; }} $out/.mcp.json
+    '';
+
+  # Home Manager only writes these into configDir; the work dir links back to
+  # them so both accounts share one declarative settings/context setup.
+  sharedManagedFiles = [
+    "settings.json"
+    "CLAUDE.md"
+  ];
 in
 {
+  home = {
+    packages = [ claudeBh ];
+    file =
+      lib.listToAttrs (
+        map (
+          name:
+          lib.nameValuePair "${workDir}/${name}" {
+            source = config.lib.file.mkOutOfStoreSymlink "${personalDir}/${name}";
+          }
+        ) sharedManagedFiles
+      )
+      // {
+        "${workDir}/skills/claude-code-home-manager".source = workMcpPlugin;
+      };
+  };
+
   programs.claude-code = {
     enable = true;
-    configDir = "${xdg.configHome}/claude";
+    package = routedClaudeCode;
+    configDir = personalDir;
 
     context = ./CLAUDE.md;
 
     # Written into a synthetic plugin dir passed as --plugin-dir, not into
     # .claude.json, so this coexists with the state file Claude Code mutates.
-    mcpServers = {
-      sentry = {
-        type = "http";
-        url = "https://mcp.sentry.dev/mcp";
-      };
-      atlassian = {
-        type = "http";
-        url = "https://mcp.atlassian.com/v2/mcp";
-      };
-      figma = {
-        type = "http";
-        url = "https://mcp.figma.com/mcp";
-      };
-      playwright = {
-        type = "stdio";
-        command = pkgs.lib.getExe pkgs.playwright-mcp;
-        args = [
-          "--headless"
-          "--isolated"
-        ]
-        ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
-          "--browser"
-          "chrome"
-          "--executable-path"
-          "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-        ];
-      };
-    };
+    mcpServers = personalMcpServers;
 
     # Whole-file store symlink, so Claude Code can no longer persist anything
     # here: /model, /fast and /config stop sticking. Change them by editing
@@ -55,6 +168,10 @@ in
       # The terminal's settings determine how the alert is presented.
       preferredNotifChannel = "terminal_bell";
       tui = "fullscreen";
+      statusLine = {
+        type = "command";
+        command = "${statusLine}";
+      };
       # The Nix wrapper pins CLAUDE_CODE_CERT_STORE=system, and its macOS
       # "system" store only surfaces a handful of anchors, so api.anthropic.com
       # (GTS Root R4 -> GlobalSign) fails to verify when the wrapper does not
