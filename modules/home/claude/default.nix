@@ -59,21 +59,28 @@ let
     CLAUDE_ACCOUNT=bh exec ${routedClaudeCode}/bin/claude "$@"
   '';
 
-  # Falls back to the config dir so sessions started without the router (for
-  # example via an IDE extension) still show the right account.
-  statusLine = pkgs.writeShellScript "claude-statusline" ''
-    input=$(cat)
-    model=$(printf '%s' "$input" | ${lib.getExe pkgs.jq} -r '.model.display_name // empty')
-    dir=$(printf '%s' "$input" | ${lib.getExe pkgs.jq} -r '.workspace.current_dir // .cwd // empty')
-
-    case "''${CLAUDE_CONFIG_DIR:-}" in
-      ${lib.escapeShellArg workDir}) badge=$'\e[1;30;43m WORK \e[0m' ;;
-      *) badge=$'\e[1;30;42m PERSONAL \e[0m' ;;
-    esac
-
-    branch=$(git -C "$dir" branch --show-current 2>/dev/null || true)
-    printf '%s \e[2m%s\e[0m  %s%s' "$badge" "$model" "''${dir/#$HOME/\~}" "''${branch:+  $branch}"
-  '';
+  # A mod in a config dir's skills folder auto-loads, so each account gets its
+  # own copy with the badge baked in rather than detecting the account at runtime.
+  accountBadge =
+    { label, color }:
+    let
+      json = pkgs.formats.json { };
+    in
+    pkgs.runCommand "claude-account-badge-${lib.toLower label}" { } ''
+      install -Dm644 ${
+        json.generate "plugin.json" {
+          name = "account-badge";
+          version = "0.1.0";
+          description = "Account badge at the right end of the permission-mode row";
+        }
+      } $out/.claude-plugin/plugin.json
+      install -Dm644 ${
+        json.generate "hooks.json" { modules = [ "./register.tsx" ]; }
+      } $out/hooks/hooks.json
+      substitute ${./account-badge/register.tsx} $out/hooks/register.tsx \
+        --subst-var-by label ${label} \
+        --subst-var-by color ${color}
+    '';
 
   playwrightMcp = {
     type = "stdio";
@@ -144,6 +151,14 @@ in
       )
       // {
         "${workDir}/skills/claude-code-home-manager".source = workMcpPlugin;
+        "${workDir}/skills/account-badge".source = accountBadge {
+          label = "WORK";
+          color = "yellow";
+        };
+        "${personalDir}/skills/account-badge".source = accountBadge {
+          label = "PERSONAL";
+          color = "green";
+        };
       };
   };
 
@@ -165,18 +180,19 @@ in
       includeCoAuthoredBy = false;
       permissions.allow = [ "Bash(*)" ];
       model = "opus[1m]";
+      extraKnownMarketplaces.claude-kit.source = {
+        source = "github";
+        repo = "JohnnyVizz/claude-kit";
+      };
       enabledPlugins = {
         "typescript-lsp@claude-plugins-official" = true;
+        "savvy-progress@claude-kit" = true;
       };
       effortLevel = "medium";
       # Ring the terminal bell on completion and permission prompts.
       # The terminal's settings determine how the alert is presented.
       preferredNotifChannel = "terminal_bell";
       tui = "fullscreen";
-      statusLine = {
-        type = "command";
-        command = "${statusLine}";
-      };
       # The Nix wrapper pins CLAUDE_CODE_CERT_STORE=system, and its macOS
       # "system" store only surfaces a handful of anchors, so api.anthropic.com
       # (GTS Root R4 -> GlobalSign) fails to verify when the wrapper does not
