@@ -22,8 +22,6 @@ Selected endpoints at `https://srt-n01-rivendell.taila65e7f.ts.net:<port>`:
 | Service | HTTPS port | Application listener |
 | --- | --- | --- |
 | Hedger | 9450 | `127.0.0.1:8083` (nginx) |
-| Lidarr | 9471 | `127.0.0.1:8686` |
-| Navidrome | 9472 | `127.0.0.1:4533` |
 | Stremio Local Debrid | 9474 | `127.0.0.1:7810` |
 | SoulSync | 9476 | `127.0.0.1:8008` |
 | Home Assistant | 9477 | LAN port 8123 |
@@ -34,39 +32,35 @@ allows direct LAN access for onboarding and device control.
 
 ## SoulSync
 
-SoulSync runs as `soulsync` in the shared `media` group. Application state lives
-in `/srv/.state/soulsync`, raw downloads in `/srv/media/downloads/soulsync`, and
-organized music in `/srv/media/library/music-soulsync`. Its sandbox permits
-persistent writes only to these directories and keeps Lidarr's
-`/srv/media/library/music` read-only.
-
-Navidrome has read-only access to the SoulSync library; register it as described
-in [First Setup](#first-setup).
-
-When connecting Navidrome in SoulSync, select `All Libraries` instead of the
-default first-library behavior. Selecting only the first library can make the
-existing Lidarr tracks appear missing even though Navidrome serves them. In the
-connection's `Additional Music Libraries` setting, add
-`/srv/media/library/music` while keeping
-`/srv/media/library/music-soulsync`; the extra path lets SoulSync resolve the
-existing files locally. SoulSync's systemd sandbox keeps the Lidarr tree
-read-only, so adding it does not grant write access to that library.
-Duplicate-file counts are normal when a track exists in more than one library;
-use unique-track totals when comparing libraries.
+SoulSync handles music requests, downloads, library management, and playback in
+Standalone mode. It runs in the shared `media` group. Application state lives in
+`/srv/.state/soulsync`, raw downloads in `/srv/media/downloads/soulsync`, and new
+imports in `/srv/media/library/music`. Keep `/srv/media/library/music-soulsync`
+as an additional music library so earlier downloads remain available in place.
+The service sandbox allows writes to both music roots. Existing hard links
+are left intact, so in-place edits may also affect their linked copies.
 
 Hiding podcasts, audiobooks, or video in the setup wizard is a UI preference;
 it does not disable their backends.
 
-Nix seeds paths into the initial `config.json`. SoulSync 3.6.4 uses its database
-as the primary configuration store after first boot, so UI changes persist and
-are not reset on restart.
+Nix seeds paths and Standalone mode into `config.json`. SoulSync uses its
+database as the primary configuration store after first boot, so apply changes
+to an existing instance in the UI or API as well:
+
+1. In **Settings → Library → Folders → Music**, set the main music library to
+   `/srv/media/library/music` and keep `/srv/media/library/music-soulsync`
+   under **Additional music libraries**.
+2. In **Settings → Connections**, select **Standalone** as the music server.
+   Run a library scan from **Tools** and verify an existing track plays.
+3. Set the **Music requests** policy for each profile and verify a request
+   downloads and imports into the main library. Remove any stale Lidarr
+   application entry in Prowlarr.
 
 yt-dlp is provided and updated through the Nix package. SoulSync's in-app
 runtime updater is not compatible with this deployment and should not be used.
 
-Configure connections and credentials in SoulSync → Settings → Connections.
-Secrets live in its encrypted state database, outside the Nix store. Use
-`http://127.0.0.1:4533` for the Navidrome connection.
+Configure download connections and credentials in SoulSync → Settings →
+Connections. Secrets live in its encrypted state database, outside the Nix store.
 
 ## Home Assistant
 
@@ -201,7 +195,7 @@ modules, and separate application modules. Deployment handles:
 - Media users/groups and state directories.
 - qBittorrent paths, Web UI username, and PBKDF2 password hash.
 - qBittorrent download-client registration in Radarr and Sonarr.
-- Radarr, Sonarr, and Lidarr registration in Prowlarr, plus Bazarr connections
+- Radarr and Sonarr registration in Prowlarr, plus Bazarr connections
   to Radarr and Sonarr.
 - Radarr/Sonarr quality profiles, custom formats, quality sizes, and Jellyfin
   naming through daily Recyclarr sync.
@@ -255,26 +249,16 @@ The following still needs one-time manual setup in the web UI:
    `/srv/media/library/movies`
 2. Sonarr — Settings → Media Management → add root folder
    `/srv/media/library/shows`
-3. Lidarr — open `https://srt-n01-rivendell.taila65e7f.ts.net:9471`, then:
-   - add `/srv/media/library/music` as the root folder
-   - add qBittorrent as the download client at `localhost:8085`, using username
-     `qbittorrent_admin` and the password from
-     `sudo cat /run/agenix/qbittorrentPassword`; use the `lidarr` category
-   - choose the desired metadata profile and quality profile before adding artists
-4. Navidrome — open `https://srt-n01-rivendell.taila65e7f.ts.net:9472` and create
-   the initial administrator account. In Settings → Libraries, add a library
-   named `SoulSync` at `/srv/media/library/music-soulsync` and grant it to
-   non-admin users alongside the existing Lidarr library. Then use the same URL
-   and credentials to add a Subsonic account in Amperfy.
-5. Jellyfin — first-run wizard: create an administrator, then add
+3. [SoulSync](#soulsync) — configure download sources and music request policies.
+4. Jellyfin — first-run wizard: create an administrator, then add
    `/srv/media/library/movies` as Movies and `/srv/media/library/shows` as TV
    Shows
-6. Seerr — first-run wizard: connect Jellyfin URL, connect Radarr/Sonarr (API keys from `sudo nixarr list-api-keys`)
-7. BookOrbit — follow the bootstrap instructions above and add libraries at
+5. Seerr — first-run wizard: connect Jellyfin URL, connect Radarr/Sonarr (API keys from `sudo nixarr list-api-keys`)
+6. BookOrbit — follow the bootstrap instructions above and add libraries at
    `/books/books`, `/books/manga`, and `/books/audiobooks`.
-8. Prowlarr indexers — add them via the web UI, or declare them under
+7. Prowlarr indexers — add them via the web UI, or declare them under
    `nixarr.prowlarr.settings-sync.indexers` in `services/media/default.nix`
-9. Bazarr — open `https://srt-n01-rivendell.taila65e7f.ts.net:9470`, then:
+8. Bazarr — open `https://srt-n01-rivendell.taila65e7f.ts.net:9470`, then:
    - add the desired subtitle languages and create default language profiles
      for movies and series
    - enable subtitle providers such as OpenSubtitles.com
@@ -283,7 +267,7 @@ The following still needs one-time manual setup in the web UI:
      profile
    - leave `Use Original Format` disabled in the language profiles to save
      downloaded text subtitles as SRT
-10. After Recyclarr's first sync, select `[SQP] SQP-1 WEB (2160p)` as Seerr's
+9. After Recyclarr's first sync, select `[SQP] SQP-1 WEB (2160p)` as Seerr's
     Radarr quality profile and `WEB-2160p + 1080p fallback` as its Sonarr quality
     profile. Bulk-edit existing movies and series in Radarr and Sonarr to use the
     corresponding profiles; Recyclarr manages profiles but does not assign them

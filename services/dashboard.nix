@@ -143,18 +143,10 @@ in
             };
           }
           {
-            Navidrome = {
-              icon = "navidrome.png";
-              href = tailnetUrl services.navidrome.tailnet;
-              description = "Music streaming";
-              siteMonitor = localUrl services.navidrome.local;
-            };
-          }
-          {
             SoulSync = {
               icon = "${tailnetUrl services.soulsync.tailnet}/static/favicon.png";
               href = tailnetUrl services.soulsync.tailnet;
-              description = "Music discovery and collection";
+              description = "Music library, playback, and requests";
               siteMonitor = localUrl services.soulsync.local;
             };
           }
@@ -184,14 +176,6 @@ in
               href = tailnetUrl services.sonarr.tailnet;
               description = "TV and anime automation";
               siteMonitor = localUrl services.sonarr.local;
-            };
-          }
-          {
-            Lidarr = {
-              icon = "lidarr.png";
-              href = tailnetUrl services.lidarr.tailnet;
-              description = "Music automation";
-              siteMonitor = localUrl services.lidarr.local;
             };
           }
           {

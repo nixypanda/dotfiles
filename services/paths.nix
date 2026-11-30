@@ -28,7 +28,6 @@ in
   state = {
     nixarr = "${stateRoot}/nixarr";
     soulsync = "${stateRoot}/soulsync";
-    navidrome = "${stateRoot}/navidrome";
     homeAssistant = "${stateRoot}/home-assistant";
     bookorbit = "${stateRoot}/bookorbit";
   };
