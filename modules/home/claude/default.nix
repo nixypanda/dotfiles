@@ -16,9 +16,12 @@ let
   ];
 
   # Each config dir gets its own Keychain login (the entry name hashes the
-  # path), so the dir alone decides which account a session uses. The choice
-  # is exported so a claude spawned from inside a session keeps that account
-  # even when it runs from a directory outside the work roots.
+  # path), but Claude Code falls back to the Anthropic profile store
+  # (~/.config/anthropic), which is shared across config dirs and holds the
+  # work login. Personal therefore needs its own ANTHROPIC_CONFIG_DIR too;
+  # work keeps the default so other Anthropic tools stay on the work login.
+  # The choice is exported so a claude spawned from inside a session keeps
+  # that account even when it runs from a directory outside the work roots.
   accountRouter = pkgs.writeShellScript "claude-account-router" ''
     case "''${CLAUDE_ACCOUNT:-}" in
       bh | personal) ;;
@@ -33,8 +36,10 @@ let
     esac
     if [ "$CLAUDE_ACCOUNT" = bh ]; then
       CLAUDE_CONFIG_DIR=${lib.escapeShellArg workDir}
+      unset ANTHROPIC_CONFIG_DIR
     else
       CLAUDE_CONFIG_DIR=${lib.escapeShellArg personalDir}
+      export ANTHROPIC_CONFIG_DIR=${lib.escapeShellArg "${xdg.configHome}/anthropic-personal"}
     fi
     export CLAUDE_ACCOUNT CLAUDE_CONFIG_DIR
     exec -a "$0" ${lib.getExe pkgs.claude-code} "$@"
