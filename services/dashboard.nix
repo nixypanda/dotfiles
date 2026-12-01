@@ -102,10 +102,6 @@ in
               siteMonitor = localUrl finance.mine.paisa;
             };
           }
-        ];
-      }
-      {
-        Services = [
           {
             "Home Assistant" = {
               icon = "home-assistant.png";
@@ -216,6 +212,31 @@ in
               href = "{{HOMEPAGE_VAR_STREMIO_LOCAL_DEBRID_URL}}";
               description = "Torrent cache and download dashboard";
               siteMonitor = "{{HOMEPAGE_VAR_STREMIO_LOCAL_DEBRID_MONITOR}}";
+            };
+          }
+        ];
+      }
+      {
+        "External Links" = [
+          {
+            "TP-Link Modem" = {
+              icon = "mdi-router-wireless";
+              href = "http://192.168.0.1";
+              description = "Modem administration";
+            };
+          }
+          {
+            "Native TV" = {
+              icon = "mdi-television";
+              href = "http://192.168.0.135:8080/";
+              description = "Native TV dashboard";
+            };
+          }
+          {
+            Tailscale = {
+              icon = "tailscale.png";
+              href = "https://console.tailscale.com/admin/machines";
+              description = "Tailnet devices and administration";
             };
           }
         ];
