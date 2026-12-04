@@ -139,7 +139,6 @@ in
           RemainAfterExit = true;
         };
         script = ''
-          ${pkgs.coreutils}/bin/install -d -m 0755 -o root -g root /books
           ${pkgs.coreutils}/bin/install -d -m 2775 -o ${appUser} -g media ${dockPath}
         '';
       };
