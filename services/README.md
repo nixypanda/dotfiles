@@ -267,7 +267,7 @@ The following still needs one-time manual setup in the web UI:
    - leave `Use Original Format` disabled in the language profiles to save
      downloaded text subtitles as SRT
 9. After Recyclarr's first sync, select `[SQP] SQP-1 WEB (2160p)` as Seerr's
-    Radarr quality profile and `WEB-2160p + 1080p fallback` as its Sonarr quality
-    profile. Bulk-edit existing movies and series in Radarr and Sonarr to use the
-    corresponding profiles; Recyclarr manages profiles but does not assign them
-    to library items.
+   Radarr quality profile and `WEB-2160p + 1080p fallback` as its Sonarr quality
+   profile. Bulk-edit existing movies and series in Radarr and Sonarr to use the
+   corresponding profiles; Recyclarr manages profiles but does not assign them
+   to library items.
