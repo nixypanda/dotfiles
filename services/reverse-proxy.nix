@@ -37,6 +37,23 @@ let
     reverse_proxy 127.0.0.1:${toString port}
   '';
 
+  staticFiles = root: matcher: cacheControl: ''
+    handle ${matcher} {
+      root * ${root}
+      header Cache-Control "${cacheControl}"
+      file_server
+    }
+  '';
+
+  singlePageApp = root: ''
+    handle {
+      root * ${root}
+      header Cache-Control "no-cache"
+      try_files {path} /index.html
+      file_server
+    }
+  '';
+
   hedgerProxy = hostName: ''
     ${tlsConfig}
     import ${financeAuthFile}
@@ -87,32 +104,11 @@ let
       handle /api* {
         reverse_proxy 127.0.0.1:${toString services.calco.local}
       }
-      handle /assets/* {
-        root * ${calcoWebRoot}
-        header Cache-Control "public, max-age=31536000, immutable"
-        file_server
-      }
-      handle /version.json {
-        root * ${calcoWebRoot}
-        header Cache-Control "no-store"
-        file_server
-      }
-      handle /site.webmanifest {
-        root * ${calcoWebRoot}
-        header Cache-Control "no-cache"
-        file_server
-      }
-      handle /index.html {
-        root * ${calcoWebRoot}
-        header Cache-Control "no-cache"
-        file_server
-      }
-      handle {
-        root * ${calcoWebRoot}
-        header Cache-Control "no-cache"
-        try_files {path} /index.html
-        file_server
-      }
+      ${staticFiles calcoWebRoot "/assets/*" "public, max-age=31536000, immutable"}
+      ${staticFiles calcoWebRoot "/version.json" "no-store"}
+      ${staticFiles calcoWebRoot "/site.webmanifest" "no-cache"}
+      ${staticFiles calcoWebRoot "/index.html" "no-cache"}
+      ${singlePageApp calcoWebRoot}
     '';
   };
 
@@ -123,17 +119,8 @@ let
         uri replace /api/ /api/v1/
         reverse_proxy 127.0.0.1:${toString services.onepacerr.local}
       }
-      handle /assets/* {
-        root * ${onepacerrWebRoot}
-        header Cache-Control "public, max-age=31536000, immutable"
-        file_server
-      }
-      handle {
-        root * ${onepacerrWebRoot}
-        header Cache-Control "no-cache"
-        try_files {path} /index.html
-        file_server
-      }
+      ${staticFiles onepacerrWebRoot "/assets/*" "public, max-age=31536000, immutable"}
+      ${singlePageApp onepacerrWebRoot}
     '';
   };
 in
