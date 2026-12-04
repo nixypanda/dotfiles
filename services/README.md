@@ -5,9 +5,9 @@ inside each application's state directory.
 
 ## Paths
 
-The canonical media and state paths are defined in `paths.nix`. Their resolved
-values are also written to `/etc/homelab/media-paths` and
-`/etc/homelab/bookorbit-paths` on the host.
+The canonical media and state paths are defined in `services/paths.nix`.
+`services/default.nix` passes it to every service module as the `paths`
+argument; no copies are written under `/etc/homelab`.
 
 Run `media-unlinked` on Rivendell to list files larger than 50 MiB under
 `/srv/media` whose hardlink count is one. It accepts optional root and minimum

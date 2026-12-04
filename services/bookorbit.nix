@@ -228,13 +228,4 @@ in
       "d /books/audiobooks 0755 root root - -"
     ];
   };
-
-  environment.etc."homelab/bookorbit-paths".text = ''
-    app_state=${appState}
-    data_dir=${dataDir}
-    dock_path=${dockPath}
-    books_library=${paths.library.books}
-    manga_library=${paths.library.manga}
-    audiobooks_library=${paths.library.audiobooks}
-  '';
 }
