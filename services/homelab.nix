@@ -68,7 +68,7 @@ in
     };
 
     pihole = {
-      web = 8081;
+      local = 8081;
       tailnet = 9448;
     };
 
