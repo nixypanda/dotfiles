@@ -20,20 +20,10 @@ let
     self.addEventListener("install", () => self.skipWaiting());
     self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
   '';
-  # Caddy serves this host only on the tailnet. Tailscale owns the certificate
-  # lifecycle, so a systemd unit fetches cert files with `tailscale cert`.
-  certDir = "/var/lib/caddy/tailscale-certs";
-  certFile = "${certDir}/${tailnetHost}.crt";
-  keyFile = "${certDir}/${tailnetHost}.key";
   financeAuthDir = "/var/lib/finance-auth";
   financeAuthFile = "${financeAuthDir}/caddy";
 
-  tlsConfig = ''
-    tls ${certFile} ${keyFile}
-  '';
-
   proxy = port: ''
-    ${tlsConfig}
     reverse_proxy 127.0.0.1:${toString port}
   '';
 
@@ -55,7 +45,6 @@ let
   '';
 
   hedgerProxy = hostName: ''
-    ${tlsConfig}
     import ${financeAuthFile}
     handle /sw.js {
       root * ${hedgerServiceWorker}
@@ -92,7 +81,6 @@ let
       hedgerProxy config.services.hedger.instances.mine.hostName;
 
     "${tailnetUrl finance.mine.paisaTailnet}".extraConfig = ''
-      ${tlsConfig}
       import ${financeAuthFile}
       reverse_proxy 127.0.0.1:${toString finance.mine.paisa}
     '';
@@ -100,7 +88,6 @@ let
 
   calcoHost = {
     "${tailnetUrl services.calco.tailnet}".extraConfig = ''
-      ${tlsConfig}
       handle /api* {
         reverse_proxy 127.0.0.1:${toString services.calco.local}
       }
@@ -114,7 +101,6 @@ let
 
   onepacerrHost = {
     "${tailnetUrl services.onepacerr.tailnet}".extraConfig = ''
-      ${tlsConfig}
       handle /api/* {
         uri replace /api/ /api/v1/
         reverse_proxy 127.0.0.1:${toString services.onepacerr.local}
@@ -125,6 +111,9 @@ let
   };
 in
 {
+  # Let Caddy fetch this node's certificate from the local tailscaled.
+  services.tailscale.permitCertUid = "caddy";
+
   services.caddy = {
     enable = true;
     openFirewall = false;
@@ -136,16 +125,10 @@ in
   systemd = {
     services = {
       caddy = {
-        # Caddy reads static cert files, so it must wait until the Tailscale cert
-        # fetch has populated /var/lib/caddy/tailscale-certs.
-        after = [
-          "tailscale-cert-rivendell.service"
-          "finance-auth.service"
-        ];
-        requires = [
-          "tailscale-cert-rivendell.service"
-          "finance-auth.service"
-        ];
+        # Caddy obtains its certificate from tailscaled, but needs the generated
+        # Basic Auth file for the finance hosts.
+        after = [ "finance-auth.service" ];
+        requires = [ "finance-auth.service" ];
       };
 
       finance-auth = {
@@ -172,56 +155,6 @@ in
           chmod 0640 "$config_file"
           mv -f "$config_file" ${financeAuthFile}
         '';
-      };
-
-      tailscale-cert-rivendell = {
-        description = "Fetch Tailscale TLS certificate for Rivendell";
-        after = [
-          "network-online.target"
-          "tailscaled.service"
-        ];
-        wants = [ "network-online.target" ];
-        path = [
-          pkgs.coreutils
-          pkgs.jq
-          pkgs.systemd
-          pkgs.tailscale
-        ];
-        serviceConfig = {
-          Type = "oneshot";
-          StateDirectory = "caddy/tailscale-certs";
-          StateDirectoryMode = "0755";
-          UMask = "0077";
-        };
-        script = ''
-          # tailscaled.service can be active before Tailscale has a usable
-          # netmap; wait for that before asking Tailscale for TLS certs.
-          for _ in $(seq 1 30); do
-            if tailscale status --json \
-              | jq -e '.BackendState == "Running" and (.Self.Online // false)' \
-              >/dev/null; then
-              tailscale cert --cert-file ${certFile} --key-file ${keyFile} ${tailnetHost}
-
-              chown caddy:caddy ${certFile} ${keyFile}
-              chmod 0640 ${certFile} ${keyFile}
-              exit 0
-            fi
-
-            sleep 2
-          done
-
-          echo "Tailscale did not become ready within 60 seconds"
-          exit 1
-        '';
-      };
-    };
-
-    timers.tailscale-cert-rivendell = {
-      wantedBy = [ "timers.target" ];
-      timerConfig = {
-        OnCalendar = "daily";
-        RandomizedDelaySec = "1h";
-        Persistent = true;
       };
     };
   };
