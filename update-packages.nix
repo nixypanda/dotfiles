@@ -9,7 +9,12 @@ let
   flake = builtins.getFlake (toString ./.);
   pkgs = flake.inputs.nixpkgs.legacyPackages.${system}.extend (
     import ./pkgs {
-      inherit (flake.inputs) nowplaying-cli-src ropify-src;
+      inherit (flake.inputs)
+        nowplaying-cli-src
+        ropify-src
+        vim-dadbod-ssh-src
+        tokyonight-merino-src
+        ;
     }
   );
 in
