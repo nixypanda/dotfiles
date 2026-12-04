@@ -10,12 +10,6 @@
 let
   inherit (pkgs) onepacerr;
   ports = homelab.services;
-
-  startOnepacerr = import ./start-onepacerr.nix {
-    inherit pkgs onepacerr;
-    torrentPassword = config.age.secrets.qbittorrentPassword.path;
-    jellyfinPassword = config.age.secrets.onepacerrJellyfinPassword.path;
-  };
 in
 {
   homelab.mediaServices = [ "onepacerr" ];
@@ -103,12 +97,21 @@ in
         TORRENT_CHECK_INTERVAL = "60";
       };
 
+      script = ''
+        TORRENT_PASSWORD="$(< "$CREDENTIALS_DIRECTORY/torrent-password")"
+        JELLYFIN_PASSWORD="$(< "$CREDENTIALS_DIRECTORY/jellyfin-password")"
+        export TORRENT_PASSWORD JELLYFIN_PASSWORD
+        exec ${lib.getExe pkgs.onepacerr}
+      '';
+
       serviceConfig = {
         Type = "simple";
         User = "qbittorrent";
         Group = "media";
-        SupplementaryGroups = [ "arr-secrets" ];
-        ExecStart = startOnepacerr;
+        LoadCredential = [
+          "torrent-password:${config.age.secrets.qbittorrentPassword.path}"
+          "jellyfin-password:${config.age.secrets.onepacerrJellyfinPassword.path}"
+        ];
         Restart = "always";
         RestartSec = "15s";
         UMask = "0002";
