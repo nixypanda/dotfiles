@@ -27,13 +27,14 @@
       nix-forecast
       age
       agenix
-      home-manager
 
       # Document conversion
       pandoc
       msoffcrypto-tool
     ]
     ++ lib.optionals stdenv.hostPlatform.isDarwin [
+      # Rivendell runs Home Manager as a NixOS module, so it needs no CLI.
+      home-manager
       nowplaying-cli # Custom source tracks macOS 15.4+ compatibility fixes.
     ]
     ++ lib.optionals stdenv.hostPlatform.isLinux [
