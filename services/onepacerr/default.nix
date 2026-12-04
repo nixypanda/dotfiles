@@ -18,6 +18,13 @@ let
   };
 in
 {
+  age.secrets.onepacerrJellyfinPassword = {
+    file = ../secrets/onepacerr-jellyfin-password.age;
+    group = "arr-secrets";
+    mode = "0440";
+    owner = "root";
+  };
+
   systemd.services = {
     onepacerr-media-permissions = {
       description = "Normalize One Pace shared media permissions";

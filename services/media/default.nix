@@ -35,6 +35,13 @@ let
   mediaUnlinked = import ./media-unlinked.nix { inherit pkgs; };
 in
 {
+  age.secrets.qbittorrentPassword = {
+    file = ../secrets/qbittorrent-password.age;
+    group = "arr-secrets";
+    mode = "0440";
+    owner = "root";
+  };
+
   nixarr = {
     enable = true;
     mediaDir = mediaRoot;

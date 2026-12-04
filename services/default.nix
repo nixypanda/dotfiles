@@ -5,6 +5,10 @@ let
   allRegisteredPorts = lib.collect builtins.isInt homelab;
 in
 {
+  age.identityPaths = [
+    "/etc/ssh/ssh_host_ed25519_key"
+  ];
+
   _module.args = {
     inherit homelab;
     paths = import ./paths.nix;
@@ -29,7 +33,6 @@ in
     ./reverse-proxy.nix
     ./rex.nix
     ./soulsync.nix
-    ./secrets.nix
     ./stremio-local-debrid.nix
   ];
 }
