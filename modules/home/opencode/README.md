@@ -1,7 +1,7 @@
 # OpenCode Home Manager module
 
-`modules/home/programming.nix` installs OpenCode from nixpkgs on macOS and
-Linux. Its version follows the nixpkgs input pinned in `flake.lock`.
+`modules/home/opencode/` installs OpenCode from nixpkgs on macOS and Linux.
+Its version follows the nixpkgs input pinned in `flake.lock`.
 
 `modules/home/opencode/` manages these files on `srt-l03-shire`:
 
