@@ -192,7 +192,7 @@ in
           ];
           BindReadOnlyPaths = [
             "${paths.library.manga}:/books/manga"
-            "/srv/media/downloads/torrents/complete:/srv/media/downloads/torrents/complete"
+            "${paths.downloads.torrents}/complete:${paths.downloads.torrents}/complete"
           ];
           BindPaths = [
             "${dockPath}:/books/dock"
