@@ -124,6 +124,9 @@
         };
       };
 
+      # Every system the flake's package outputs are generated for.
+      systems = lib.unique (lib.mapAttrsToList (_: host: host.system) hostRegistry);
+
       hostsOf = platform: lib.filterAttrs (_: host: host.platform == platform) hostRegistry;
 
       # Flat alias -> canonical-name map for CLI lookup: `shire` and
@@ -211,12 +214,15 @@
 
       nixosConfigurations = lib.mapAttrs mkNixos (hostsOf "nixos");
 
-      # Exposed for build tests. The package itself is defined under pkgs/soulsync.
-      packages = {
-        x86_64-linux = {
-          soulsync = nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/soulsync { };
-          inherit (nixpkgs.legacyPackages.x86_64-linux) bookorbit;
-        };
-      };
+      # Every package the repository defines, filtered to those available on
+      # each system the host registry uses.
+      packages = lib.genAttrs systems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system}.extend localPackages;
+          names = lib.attrNames (localPackages pkgs pkgs);
+        in
+        lib.filterAttrs (_: lib.meta.availableOn pkgs.stdenv.hostPlatform) (lib.getAttrs names pkgs)
+      );
     };
 }
