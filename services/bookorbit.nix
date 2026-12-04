@@ -31,6 +31,8 @@ let
   '';
 in
 {
+  homelab.mediaServices = [ "bookorbit" ];
+
   users.users.${appUser} = {
     isSystemUser = true;
     group = appGroup;

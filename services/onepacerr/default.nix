@@ -18,6 +18,8 @@ let
   };
 in
 {
+  homelab.mediaServices = [ "onepacerr" ];
+
   age.secrets.onepacerrJellyfinPassword = {
     file = ../secrets/onepacerr-jellyfin-password.age;
     group = "arr-secrets";
