@@ -8,7 +8,7 @@
 }:
 
 let
-  onepacerr = pkgs.callPackage ../../pkgs/onepacerr { };
+  inherit (pkgs) onepacerr;
   ports = homelab.services;
 
   startOnepacerr = import ./start-onepacerr.nix {

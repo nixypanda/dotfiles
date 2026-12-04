@@ -12,7 +12,7 @@ let
   # build or modify it; it only consumes the contract documented there:
   #   - bin/soulsync launches Gunicorn
   #   - Gunicorn accepts the standard --bind option
-  package = pkgs.callPackage ../pkgs/soulsync { };
+  package = pkgs.soulsync;
 
   stateDir = paths.state.soulsync;
   outputDir = paths.library.music;
