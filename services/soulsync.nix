@@ -58,28 +58,18 @@ let
         config_file="${stateDir}/config/config.json"
 
         # Seed from the upstream example exactly once. Never overwrite a config
-        # that already exists, including one created by a previous run. The
-        # package is expected to ship config/config.example.json (or the
-        # share/soulsync path); fail loudly instead of starting with unsafe
-        # defaults if none of those templates exists.
+        # that already exists, including one created by a previous run. Fail
+        # loudly instead of starting with unsafe defaults if the package's
+        # template is missing.
         if [ ! -f "$config_file" ]; then
-          seeded=0
-          for candidate in \
-            "${package}/config/config.example.json" \
-            "${package}/share/soulsync/config/config.example.json" \
-            "${package}/share/soulsync/config.example.json"; do
-            if [ -f "$candidate" ]; then
-              # The store template is read-only; install with a writable mode
-              # because the patch step below rewrites this file.
-              install -m 0600 "$candidate" "$config_file"
-              seeded=1
-              break
-            fi
-          done
-          if [ "$seeded" -ne 1 ]; then
+          template="${package}/share/soulsync/config/config.example.json"
+          if [ ! -f "$template" ]; then
             echo "soulsync: no config template found in ${package}; refusing to start with defaults" >&2
             exit 1
           fi
+          # The store template is read-only; install with a writable mode
+          # because the patch step below rewrites this file.
+          install -m 0600 "$template" "$config_file"
         fi
 
         # Patch the filesystem locations used by this deployment in the seed
