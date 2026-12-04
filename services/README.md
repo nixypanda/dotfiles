@@ -219,10 +219,9 @@ a download client.
 
 OnePacerr runs directly as a native Node.js systemd service. It monitors One
 Pace releases, queues missing or updated episodes in qBittorrent, and hard-links
-completed downloads into the Jellyfin shows library. Its dedicated Jellyfin
-account password is decrypted to
-`/run/agenix/onepacerrJellyfinPassword`; neither credential is copied into the
-Nix store.
+completed downloads into the Jellyfin shows library. Both its qBittorrent and
+Jellyfin passwords are decrypted by agenix under `/run/agenix/` and passed to
+the service with systemd `LoadCredential`; neither is copied into the Nix store.
 
 The PBKDF2-SHA512 hash in `services/media/default.nix` is what qBittorrent stores — this is a
 one-way hash, not a plaintext secret, and is safe in the Nix store.
