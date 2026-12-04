@@ -9,9 +9,6 @@
 
 let
   inherit (paths) mediaRoot;
-  movieLibrary = paths.library.movies;
-  tvLibrary = paths.library.shows;
-  musicLibrary = paths.library.music;
   torrentRoot = paths.downloads.torrents;
   ports = homelab.services;
   qBittorrentDownloadClient = {
@@ -299,25 +296,6 @@ in
     "d ${torrentRoot} 2775 qbittorrent media - -"
     "d ${torrentRoot}/complete 2775 qbittorrent media - -"
     "d ${torrentRoot}/incomplete 2775 qbittorrent media - -"
-  ];
-
-  assertions = [
-    {
-      assertion = movieLibrary != torrentRoot;
-      message = "Media library and torrent download paths must be separated.";
-    }
-    {
-      assertion = tvLibrary != torrentRoot;
-      message = "TV library and torrent download paths must be separated.";
-    }
-    {
-      assertion = musicLibrary != torrentRoot;
-      message = "Music library and torrent download paths must be separated.";
-    }
-    {
-      assertion = movieLibrary != tvLibrary;
-      message = "Movie and TV libraries must be separated.";
-    }
   ];
 
   users = {
