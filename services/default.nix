@@ -1,7 +1,7 @@
 { lib, ... }:
 
 let
-  homelab = import ./ports.nix;
+  homelab = import ./homelab.nix;
   allRegisteredPorts = lib.collect builtins.isInt homelab;
 in
 {
