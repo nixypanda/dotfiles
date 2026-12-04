@@ -242,10 +242,10 @@ in
     };
   };
 
-  services = {
+  services = lib.genAttrs [ "radarr" "sonarr" "prowlarr" ] (_: {
     # These apps are reached locally or through the tailnet Caddy proxy, not
     # directly from the public internet.
-    radarr.settings = {
+    settings = {
       auth.required = "DisabledForLocalAddresses";
       log.analyticsEnabled = false;
       update = {
@@ -253,23 +253,7 @@ in
         mechanism = "external";
       };
     };
-    sonarr.settings = {
-      auth.required = "DisabledForLocalAddresses";
-      log.analyticsEnabled = false;
-      update = {
-        automatically = false;
-        mechanism = "external";
-      };
-    };
-    prowlarr.settings = {
-      auth.required = "DisabledForLocalAddresses";
-      log.analyticsEnabled = false;
-      update = {
-        automatically = false;
-        mechanism = "external";
-      };
-    };
-  };
+  });
 
   systemd.services = {
     # Jellyfin and the media automation services share the media group. Keep
