@@ -95,7 +95,10 @@ let
 in
 {
   home = {
-    packages = [ pkgs.playwright-mcp ];
+    packages = [
+      pkgs.opencode
+      pkgs.playwright-mcp
+    ];
 
     # Standalone servers inherit the shell environment; the shared service does
     # not, so persist its copy through OpenCode's CLI rather than owning service.json.
