@@ -8,6 +8,6 @@ final: _prev: {
   hledger-lsp = final.callPackage ./hledger-lsp.nix { };
   nowplaying-cli = final.callPackage ./nowplaying-cli.nix { src = nowplaying-cli-src; };
   onepacerr = final.callPackage ./onepacerr { };
-  ropify = final.callPackage ./ropecli.nix { src = ropify-src; };
+  ropify = final.callPackage ./ropify.nix { src = ropify-src; };
   soulsync = final.callPackage ./soulsync { };
 }
