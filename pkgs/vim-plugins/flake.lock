@@ -1,21 +1,5 @@
 {
   "nodes": {
-    "nvim-cronex-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1794445387,
-        "narHash": "sha256-5zbwC6c8F+HrLJladYd8e2krfOly/wZ6JBDCGEWLpMg=",
-        "owner": "fabridamicelli",
-        "repo": "cronex.nvim",
-        "rev": "e8ffabfa0956f91adb6e9a6f76f43ba7cade2161",
-        "type": "github"
-      },
-      "original": {
-        "owner": "fabridamicelli",
-        "repo": "cronex.nvim",
-        "type": "github"
-      }
-    },
     "nvim-dadbod-ssh": {
       "flake": false,
       "locked": {
@@ -34,7 +18,6 @@
     },
     "root": {
       "inputs": {
-        "nvim-cronex-src": "nvim-cronex-src",
         "nvim-dadbod-ssh": "nvim-dadbod-ssh",
         "tokyonight-merino-src": "tokyonight-merino-src"
       }
