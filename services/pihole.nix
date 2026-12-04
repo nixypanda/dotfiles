@@ -169,12 +169,6 @@ in
           ];
           hosts = [
             "${homelab.lanAddress} ${homelab.hostName} rivendell"
-            "${homelab.lanAddress} jellyfin"
-            "${homelab.lanAddress} radarr"
-            "${homelab.lanAddress} sonarr"
-            "${homelab.lanAddress} prowlarr"
-            "${homelab.lanAddress} qbittorrent"
-            "${homelab.lanAddress} jellyseerr seerr"
           ];
         };
       };
