@@ -286,12 +286,3 @@ check-layout:
         exit 1
     fi
     echo 'layout: dependency-direction check OK'
-
-# Deprecated aliases.
-alias apply-user := apply-home
-alias apply-darwin := apply-system
-
-# Deprecated: use `just apply rivendell`.
-[private]
-apply-rivendell:
-    @just apply rivendell
