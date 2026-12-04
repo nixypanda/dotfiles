@@ -24,7 +24,6 @@
       jaq # jq
 
       # Nix related
-      nixVersions.latest
       nix-forecast
       age
       agenix
