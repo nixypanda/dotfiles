@@ -7,5 +7,7 @@
       # Keep Caddy's HTTPS endpoint on port 443 available.
       httpsPort = homelab.services.rex.tailnet;
     };
+    accounts.nixypanda.principals = [ "tailscale:nixypanda@github" ];
+    defaults."tailscale:nixypanda@github" = "nixypanda";
   };
 }

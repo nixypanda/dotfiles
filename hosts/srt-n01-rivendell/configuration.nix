@@ -52,11 +52,6 @@
   nixpkgs.config.allowUnfree = true;
 
   services = {
-    rex.loginServer = {
-      accounts.nixypanda.principals = [ "tailscale:nixypanda@github" ];
-      defaults."tailscale:nixypanda@github" = "nixypanda";
-    };
-
     xserver = {
       enable = true;
       displayManager.lightdm.enable = true;
