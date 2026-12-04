@@ -32,6 +32,15 @@ host_helpers := '''
     host_record() {
         nix eval --raw ".#hosts.${1}" --apply 'h: "${h.platform} ${h.user}"'
     }
+
+    require_home_manager() {
+        local recipe=$1 host=$2 platform
+        read -r platform _ <<<"$(host_record "$host")"
+        if [ "$platform" != "darwin" ]; then
+            echo "${recipe}: '${host}' has no standalone Home Manager config" >&2
+            exit 1
+        fi
+    }
     '''
 
 # List available recipes.
@@ -62,12 +71,7 @@ apply-home host="":
     {{ host_helpers }}
 
     host=$(resolve_host "{{ host }}")
-    read -r platform _ <<<"$(host_record "$host")"
-
-    if [ "$platform" != "darwin" ]; then
-        echo "apply-home: '$host' has no standalone Home Manager config" >&2
-        exit 1
-    fi
+    require_home_manager apply-home "$host"
 
     nix run --no-write-lock-file --inputs-from . home-manager#home-manager -- switch --flake "./#${host}" -b backup
 
@@ -135,12 +139,7 @@ build-home host="":
     {{ host_helpers }}
 
     host=$(resolve_host "{{ host }}")
-    read -r platform _ <<<"$(host_record "$host")"
-
-    if [ "$platform" != "darwin" ]; then
-        echo "build-home: '$host' has no standalone Home Manager config" >&2
-        exit 1
-    fi
+    require_home_manager build-home "$host"
 
     nix build --no-link ".#homeConfigurations.${host}.activationPackage"
 
@@ -186,23 +185,18 @@ build-system host="":
 # Preview which packages a Home Manager switch would build.
 forecast-home host="":
     #!/usr/bin/env bash
-    set -eu
+    set -euo pipefail
     cd "{{ repo }}"
     {{ host_helpers }}
 
     host=$(resolve_host "{{ host }}")
-    read -r platform _ <<<"$(host_record "$host")"
-
-    if [ "$platform" != "darwin" ]; then
-        echo "forecast-home: '$host' has no standalone Home Manager config" >&2
-        exit 1
-    fi
+    require_home_manager forecast-home "$host"
 
     out_file="/tmp/nix-forecast.txt"
 
     nix-forecast -s --home "{{ repo }}#homeConfigurations.${host}" |
         tee "$out_file" |
-        head -4
+        sed -n '1,4p'
 
     echo
     echo "Packages to be built:"
