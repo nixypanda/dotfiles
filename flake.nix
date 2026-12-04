@@ -95,16 +95,13 @@
     let
       inherit (nixpkgs) lib;
       agenixOverlay = final: _: { agenix = agenix.packages.${final.stdenv.hostPlatform.system}.default; };
-      sourceOverlay = final: _: {
-        nowplaying-cli = final.callPackage ./pkgs/nowplaying-cli.nix { src = nowplaying-cli-src; };
-        ropify = final.callPackage ./pkgs/ropecli.nix { src = ropify-src; };
-      };
+      localPackages = import ./pkgs { inherit nowplaying-cli-src ropify-src; };
 
       # These overlays are scoped to the Home Manager package set. nix-darwin
       # intentionally keeps plain nixpkgs for system configuration.
       darwinOverlays = [
         agenixOverlay
-        sourceOverlay
+        localPackages
         nur.overlays.default
         vim-plugins.overlay
       ];
@@ -196,7 +193,7 @@
             {
               nixpkgs.overlays = [
                 agenixOverlay
-                sourceOverlay
+                localPackages
                 vim-plugins.overlay
               ];
             }
