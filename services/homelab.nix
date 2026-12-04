@@ -1,8 +1,16 @@
 let
-  tailnetHost = "srt-n01-rivendell.taila65e7f.ts.net";
+  hostName = "srt-n01-rivendell";
+  lanAddress = "192.168.1.76";
+  tailnetAddress = "100.127.3.54";
+  tailnetHost = "${hostName}.taila65e7f.ts.net";
 in
 {
-  inherit tailnetHost;
+  inherit
+    hostName
+    lanAddress
+    tailnetAddress
+    tailnetHost
+    ;
 
   # Build the tailnet/local URLs from the ports below so callers do not
   # re-implement the string formatting.
