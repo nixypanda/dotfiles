@@ -115,6 +115,8 @@ let
   '';
 in
 {
+  homelab.mediaServices = [ "soulsync" ];
+
   users.users.soulsync = {
     isSystemUser = true;
     group = "media";

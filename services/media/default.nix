@@ -35,6 +35,19 @@ let
   mediaUnlinked = import ./media-unlinked.nix { inherit pkgs; };
 in
 {
+  homelab.mediaServices = [
+    "bazarr"
+    "bazarr-sync-config"
+    "jellyfin"
+    "prowlarr-sync-config"
+    "qbittorrent"
+    "qui"
+    "radarr"
+    "radarr-sync-config"
+    "sonarr"
+    "sonarr-sync-config"
+  ];
+
   age.secrets.qbittorrentPassword = {
     file = ../secrets/qbittorrent-password.age;
     group = "arr-secrets";
