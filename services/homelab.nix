@@ -114,15 +114,5 @@ in
       paisa = 5101;
       paisaTailnet = 9460;
     };
-
-    wife = {
-      paisa = 5102;
-      paisaTailnet = 9461;
-    };
-
-    combined = {
-      paisa = 5103;
-      paisaTailnet = 9462;
-    };
   };
 }
