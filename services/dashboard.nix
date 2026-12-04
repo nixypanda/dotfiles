@@ -115,7 +115,7 @@ in
               icon = "pi-hole.png";
               href = tailnetUrl services.pihole.tailnet;
               description = "DNS and ad blocking";
-              siteMonitor = localUrl services.pihole.web;
+              siteMonitor = localUrl services.pihole.local;
             };
           }
         ];

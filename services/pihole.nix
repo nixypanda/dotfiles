@@ -183,7 +183,7 @@ in
     pihole-web = {
       enable = true;
       hostName = "pi.hole";
-      ports = [ homelab.services.pihole.web ];
+      ports = [ homelab.services.pihole.local ];
     };
   };
 

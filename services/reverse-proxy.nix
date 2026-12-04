@@ -63,7 +63,7 @@ let
     "${tailnetUrl services.qbittorrent.tailnet}".extraConfig = proxy services.qbittorrent.webui;
     "${tailnetUrl services.radarr.tailnet}".extraConfig = proxy services.radarr.local;
     "${tailnetUrl services.prowlarr.tailnet}".extraConfig = proxy services.prowlarr.local;
-    "${tailnetUrl services.pihole.tailnet}".extraConfig = proxy services.pihole.web;
+    "${tailnetUrl services.pihole.tailnet}".extraConfig = proxy services.pihole.local;
     "${tailnetUrl services.sonarr.tailnet}".extraConfig = proxy services.sonarr.local;
     "${tailnetUrl services.bookorbit.tailnet}".extraConfig = proxy services.bookorbit.local;
     "${tailnetUrl services.stremioLocalDebrid.tailnet}".extraConfig =
