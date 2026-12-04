@@ -15,7 +15,7 @@ size arguments, for example `media-unlinked /srv/media/library 100M`.
 
 ## Services
 
-`ports.nix` defines service ports and the tailnet host. Homepage publishes the
+`homelab.nix` defines service ports and the tailnet host. Homepage publishes the
 service links; `reverse-proxy.nix` configures Caddy's tailnet HTTPS access.
 Selected endpoints at `https://srt-n01-rivendell.taila65e7f.ts.net:<port>`:
 
