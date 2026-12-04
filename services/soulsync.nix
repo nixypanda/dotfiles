@@ -30,6 +30,26 @@ let
   podcastsDir = "${stateDir}/podcasts";
   audiobooksDir = "${stateDir}/audiobooks";
 
+  privateDirs = [
+    stateDir
+    "${stateDir}/config"
+    "${stateDir}/data"
+    "${stateDir}/database"
+    "${stateDir}/logs"
+    "${stateDir}/storage"
+    imageCacheDir
+    numbaCacheDir
+    playlistCoverDir
+    avatarDir
+    stagingDir
+    playlistsDir
+    samplesDir
+    streamDir
+    musicVideosDir
+    podcastsDir
+    audiobooksDir
+  ];
+
   localPort = ports.soulsync.local;
 
   seedConfig = pkgs.writeShellScript "soulsync-seed-config" ''
@@ -125,24 +145,7 @@ in
     shell = "${pkgs.shadow}/bin/nologin";
   };
 
-  systemd.tmpfiles.rules = [
-    "d ${stateDir} 0700 soulsync media - -"
-    "d ${stateDir}/config 0700 soulsync media - -"
-    "d ${stateDir}/data 0700 soulsync media - -"
-    "d ${stateDir}/database 0700 soulsync media - -"
-    "d ${stateDir}/logs 0700 soulsync media - -"
-    "d ${stateDir}/storage 0700 soulsync media - -"
-    "d ${imageCacheDir} 0700 soulsync media - -"
-    "d ${numbaCacheDir} 0700 soulsync media - -"
-    "d ${playlistCoverDir} 0700 soulsync media - -"
-    "d ${avatarDir} 0700 soulsync media - -"
-    "d ${stagingDir} 0700 soulsync media - -"
-    "d ${playlistsDir} 0700 soulsync media - -"
-    "d ${samplesDir} 0700 soulsync media - -"
-    "d ${streamDir} 0700 soulsync media - -"
-    "d ${musicVideosDir} 0700 soulsync media - -"
-    "d ${podcastsDir} 0700 soulsync media - -"
-    "d ${audiobooksDir} 0700 soulsync media - -"
+  systemd.tmpfiles.rules = map (dir: "d ${dir} 0700 soulsync media - -") privateDirs ++ [
     "d ${outputDir} 2775 root media - -"
     "d ${existingSoulSyncDir} 2775 soulsync media - -"
     "d ${downloadDir} 2775 soulsync media - -"
