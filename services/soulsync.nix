@@ -55,12 +55,6 @@ let
   seedConfig = pkgs.writeShellScript "soulsync-seed-config" ''
         set -eu
 
-        install -d -m 0700 "${stateDir}" "${stateDir}/config" "${stateDir}/data" \
-          "${stateDir}/database" "${stateDir}/logs" "${stateDir}/storage" "${imageCacheDir}" \
-          "${numbaCacheDir}" "${playlistCoverDir}" "${avatarDir}" "${stagingDir}" \
-          "${playlistsDir}" "${samplesDir}" "${streamDir}" "${musicVideosDir}" \
-          "${podcastsDir}" "${audiobooksDir}"
-
         config_file="${stateDir}/config/config.json"
 
         # Seed from the upstream example exactly once. Never overwrite a config
