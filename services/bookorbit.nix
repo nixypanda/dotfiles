@@ -31,7 +31,10 @@ let
   '';
 in
 {
-  homelab.mediaServices = [ "bookorbit" ];
+  homelab.mediaServices = [
+    "bookorbit"
+    "bookorbit-media-directories"
+  ];
 
   users.users.${appUser} = {
     isSystemUser = true;
@@ -125,14 +128,7 @@ in
 
       bookorbit-media-directories = {
         description = "Create BookOrbit directories on the mounted media disk";
-        bindsTo = [ "srv-media.mount" ];
-        after = [ "media-directories.service" ];
-        requires = [ "media-directories.service" ];
         wantedBy = [ "multi-user.target" ];
-        unitConfig = {
-          RequiresMountsFor = paths.mediaRoot;
-          ConditionPathIsMountPoint = paths.mediaRoot;
-        };
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
@@ -156,12 +152,7 @@ in
           "bookorbit-secrets.service"
           "postgresql.service"
         ];
-        bindsTo = [ "srv-media.mount" ];
         wantedBy = [ "multi-user.target" ];
-        unitConfig = {
-          RequiresMountsFor = paths.mediaRoot;
-          ConditionPathIsMountPoint = paths.mediaRoot;
-        };
         path = [
           pkgs.coreutils
           pkgs.ffmpeg
