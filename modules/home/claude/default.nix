@@ -8,6 +8,8 @@ let
   inherit (config) xdg;
   inherit (config.home) homeDirectory;
 
+  common = import ../ai-common.nix { inherit lib pkgs; };
+
   personalDir = "${xdg.configHome}/claude";
   workDir = "${xdg.configHome}/claude-bh";
   workRoots = [
@@ -84,17 +86,8 @@ let
 
   playwrightMcp = {
     type = "stdio";
-    command = lib.getExe pkgs.playwright-mcp;
-    args = [
-      "--headless"
-      "--isolated"
-    ]
-    ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
-      "--browser"
-      "chrome"
-      "--executable-path"
-      "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-    ];
+    command = builtins.head common.playwrightCommand;
+    args = builtins.tail common.playwrightCommand;
   };
 
   personalMcpServers = {
@@ -212,7 +205,7 @@ in
       # (GTS Root R4 -> GlobalSign) fails to verify when the wrapper does not
       # inherit NIX_SSL_CERT_FILE. Appending the Nix CA bundle here fixes that
       # for every launch path, including ones that bypass the shell.
-      env.NODE_EXTRA_CA_CERTS = "/etc/ssl/certs/ca-certificates.crt";
+      env.NODE_EXTRA_CA_CERTS = common.caBundle;
     };
   };
 }

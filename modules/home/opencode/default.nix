@@ -5,7 +5,9 @@
   ...
 }:
 let
-  caBundle = "/etc/ssl/certs/ca-certificates.crt";
+  common = import ../ai-common.nix { inherit lib pkgs; };
+
+  inherit (common) caBundle;
 
   # Paths outside the active project prompt for approval by default (the
   # `external_directory` base policy asks). Allow /tmp read+write and
@@ -73,17 +75,7 @@ let
     ];
     mcp.servers.playwright = {
       type = "local";
-      command = [
-        (pkgs.lib.getExe pkgs.playwright-mcp)
-        "--headless"
-        "--isolated"
-      ]
-      ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
-        "--browser"
-        "chrome"
-        "--executable-path"
-        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-      ];
+      command = common.playwrightCommand;
     };
     agents = {
       build.permissions = permissions;
