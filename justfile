@@ -12,8 +12,9 @@
 
 repo := justfile_directory()
 
-# Shared host lookup helpers. The flake publishes `hostAliases` and `hosts`,
-# so these stay in sync with the machine registry.
+# Shared just helpers: host lookup, the Home Manager guard, and the remote
+# NixOS rebuild. The flake publishes `hostAliases` and `hosts`, so lookups
+# stay in sync with the machine registry.
 host_helpers := '''
     resolve_host() {
         local input="${1:-$(hostname -s)}"
@@ -40,6 +41,20 @@ host_helpers := '''
             echo "${recipe}: '${host}' has no standalone Home Manager config" >&2
             exit 1
         fi
+    }
+
+    remote_nixos_rebuild() {
+        local host=$1 user=$2 verb=$3
+        shift 3
+        local remote="${user}@${host}"
+        NIX_SSHOPTS="-i ${HOME}/.ssh/github-key -o StrictHostKeyChecking=accept-new" \
+            nix run --no-write-lock-file --inputs-from . nixpkgs#nixos-rebuild -- "$verb" \
+            --flake ".#${host}" \
+            --build-host "${remote}" \
+            --target-host "${remote}" \
+            --no-reexec \
+            --use-substitutes \
+            "$@"
     }
     '''
 
@@ -98,15 +113,7 @@ apply-system host="":
             if [ "$host" = "$local_host" ]; then
                 sudo nixos-rebuild switch --flake ".#${host}"
             else
-                remote="${user}@${host}"
-                NIX_SSHOPTS="-i ${HOME}/.ssh/github-key -o StrictHostKeyChecking=accept-new" \
-                    nix run --no-write-lock-file --inputs-from . nixpkgs#nixos-rebuild -- switch \
-                    --flake ".#${host}" \
-                    --build-host "${remote}" \
-                    --target-host "${remote}" \
-                    --no-reexec \
-                    --use-substitutes \
-                    --ask-sudo-password
+                remote_nixos_rebuild "$host" "$user" switch --ask-sudo-password
             fi
             ;;
         *)
@@ -166,14 +173,7 @@ build-system host="":
             if [ "$host" = "$local_host" ]; then
                 nix build --no-link ".#nixosConfigurations.${host}.config.system.build.toplevel"
             else
-                remote="${user}@${host}"
-                NIX_SSHOPTS="-i ${HOME}/.ssh/github-key -o StrictHostKeyChecking=accept-new" \
-                    nix run --no-write-lock-file --inputs-from . nixpkgs#nixos-rebuild -- build \
-                    --flake ".#${host}" \
-                    --build-host "${remote}" \
-                    --target-host "${remote}" \
-                    --no-reexec \
-                    --use-substitutes
+                remote_nixos_rebuild "$host" "$user" build
             fi
             ;;
         *)
