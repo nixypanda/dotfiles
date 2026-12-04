@@ -378,7 +378,8 @@
         "rex": "rex",
         "ropify-src": "ropify-src",
         "stremio-local-debrid": "stremio-local-debrid",
-        "vim-plugins": "vim-plugins"
+        "vim-dadbod-ssh-src": "nvim-dadbod-ssh",
+        "tokyonight-merino-src": "tokyonight-merino-src"
       }
     },
     "ropify-src": {
@@ -522,22 +523,6 @@
         "owner": "numtide",
         "repo": "treefmt-nix",
         "type": "github"
-      }
-    },
-    "vim-plugins": {
-      "inputs": {
-        "nvim-dadbod-ssh": "nvim-dadbod-ssh",
-        "tokyonight-merino-src": "tokyonight-merino-src"
-      },
-      "locked": {
-        "lastModified": 1796402966,
-        "narHash": "sha256-RKq3evfEOaw2DHoeHnuXobI1Fb/jNJ1D01t0DWzj+as=",
-        "path": "/Users/nixypanda/.dotfiles/pkgs/vim-plugins",
-        "type": "path"
-      },
-      "original": {
-        "path": "/Users/nixypanda/.dotfiles/pkgs/vim-plugins",
-        "type": "path"
       }
     },
     "vpnconfinement": {

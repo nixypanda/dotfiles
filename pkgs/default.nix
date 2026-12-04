@@ -3,11 +3,25 @@
 {
   nowplaying-cli-src,
   ropify-src,
+  vim-dadbod-ssh-src,
+  tokyonight-merino-src,
 }:
-final: _prev: {
+final: prev: {
   hledger-lsp = final.callPackage ./hledger-lsp.nix { };
   nowplaying-cli = final.callPackage ./nowplaying-cli.nix { src = nowplaying-cli-src; };
   onepacerr = final.callPackage ./onepacerr { };
   ropify = final.callPackage ./ropify.nix { src = ropify-src; };
   soulsync = final.callPackage ./soulsync { };
+  vimPlugins = prev.vimPlugins // {
+    nvim-dadbod-ssh = prev.vimUtils.buildVimPlugin {
+      pname = "nvim-dadbod-ssh";
+      version = "custom";
+      src = vim-dadbod-ssh-src;
+    };
+    tokyonight-merino-nvim = prev.vimUtils.buildVimPlugin {
+      pname = "tokyonight-merino.nvim";
+      version = "custom";
+      src = tokyonight-merino-src;
+    };
+  };
 }

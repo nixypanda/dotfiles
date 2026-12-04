@@ -59,22 +59,24 @@
       url = "github:nixypanda/ropify";
       flake = false;
     };
+    vim-dadbod-ssh-src = {
+      url = "github:pbogut/vim-dadbod-ssh";
+      flake = false;
+    };
+    tokyonight-merino-src = {
+      url = "github:LosFarmosCTL/tokyonight-merino.nvim";
+      flake = false;
+    };
     # OpenCode TUI plugin that reports done and error states to Rex over
     # OSC 7501. Consumed as a plain source tree by modules/home/opencode.
     opencode-rex-status = {
       url = "github:martinmiglio/opencode-rex-status";
       flake = false;
     };
-    # Applying the configuration happens from the.dotfiles directory so the
-    # relative path is defined accordingly. This has potential of causing issues.
-    vim-plugins = {
-      url = "path:/Users/nixypanda/.dotfiles/pkgs/vim-plugins";
-    };
   };
   outputs =
     {
       nur,
-      vim-plugins,
       nixpkgs,
       home-manager,
       agenix,
@@ -90,12 +92,21 @@
       opencode-rex-status,
       nowplaying-cli-src,
       ropify-src,
+      vim-dadbod-ssh-src,
+      tokyonight-merino-src,
       ...
     }:
     let
       inherit (nixpkgs) lib;
       agenixOverlay = final: _: { agenix = agenix.packages.${final.stdenv.hostPlatform.system}.default; };
-      localPackages = import ./pkgs { inherit nowplaying-cli-src ropify-src; };
+      localPackages = import ./pkgs {
+        inherit
+          nowplaying-cli-src
+          ropify-src
+          vim-dadbod-ssh-src
+          tokyonight-merino-src
+          ;
+      };
 
       # These overlays are scoped to the Home Manager package set. nix-darwin
       # intentionally keeps plain nixpkgs for system configuration.
@@ -103,7 +114,6 @@
         agenixOverlay
         localPackages
         nur.overlays.default
-        vim-plugins.overlay
       ];
 
       # Single source of truth for every machine this flake manages. The
@@ -197,7 +207,6 @@
               nixpkgs.overlays = [
                 agenixOverlay
                 localPackages
-                vim-plugins.overlay
               ];
             }
           ];
@@ -215,12 +224,13 @@
       nixosConfigurations = lib.mapAttrs mkNixos (hostsOf "nixos");
 
       # Every package the repository defines, filtered to those available on
-      # each system the host registry uses.
+      # each system the host registry uses. vimPlugins is an attribute set of
+      # plugins, not a package, so it is excluded here.
       packages = lib.genAttrs systems (
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system}.extend localPackages;
-          names = lib.attrNames (localPackages pkgs pkgs);
+          names = lib.attrNames (lib.filterAttrs (_: lib.isDerivation) (localPackages pkgs pkgs));
         in
         lib.filterAttrs (_: lib.meta.availableOn pkgs.stdenv.hostPlatform) (lib.getAttrs names pkgs)
       );
