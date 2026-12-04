@@ -79,25 +79,5 @@
 
     # AI coding assistants
     opencode
-    # Keep the package here and let programs.codex manage its settings.
-    codex
   ];
-
-  programs.codex = {
-    enable = true;
-    package = null;
-    settings = {
-      sandbox_mode = "workspace-write";
-      approval_policy = "on-request";
-      approvals_reviewer = "auto_review";
-      tui = {
-        notifications = [
-          "agent-turn-complete"
-          "approval-requested"
-        ];
-        notification_method = "bel";
-        notification_condition = "always";
-      };
-    };
-  };
 }
