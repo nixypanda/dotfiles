@@ -459,11 +459,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795795003,
-        "narHash": "sha256-TogFgkV56ZleeRbnEzh8fYGLPTTN/Y1nUbN3b1yXRrw=",
+        "lastModified": 1796245666,
+        "narHash": "sha256-v5RXWvrb3DBS+4zeiJW2e2TXLspy3vhxkPmrZRHkTCg=",
         "owner": "nixypanda",
         "repo": "stremio-local-debrid",
-        "rev": "304e70d679d1eb74a869cb2589c1e9edc31b55c3",
+        "rev": "ab6e3f5fc023eb585f96ff4c70cd615928b12e4d",
         "type": "github"
       },
       "original": {
