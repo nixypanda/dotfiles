@@ -132,6 +132,13 @@ let
 
   # Home Manager only writes these into configDir; the work dir links back to
   # them so both accounts share one declarative settings/context setup.
+  workSkills = [
+    "adv-review"
+    "orchestrate"
+    "pr-followup"
+    "test-audit"
+  ];
+
   sharedManagedFiles = [
     "settings.json"
     "CLAUDE.md"
@@ -159,7 +166,14 @@ in
           label = "PERSONAL";
           color = "green";
         };
-      };
+      }
+      # Work-only: they encode uplift conventions (learning docs, ai-reviewed
+      # label, development base, Jira keys).
+      // lib.listToAttrs (
+        map (
+          name: lib.nameValuePair "${workDir}/skills/${name}" { source = ./skills + "/${name}"; }
+        ) workSkills
+      );
   };
 
   programs.claude-code = {
