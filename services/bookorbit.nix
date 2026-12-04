@@ -102,7 +102,6 @@ in
         script = ''
           set -eu
           dir=${secretsDir}
-          ${pkgs.coreutils}/bin/install -d -m 0700 -o ${appUser} -g ${appGroup} "$dir"
           for name in jwt_secret setup_bootstrap_token; do
             file="$dir/$name"
             if [ ! -s "$file" ]; then
