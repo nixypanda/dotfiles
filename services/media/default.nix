@@ -242,9 +242,11 @@ in
     };
   };
 
+  # DisabledForLocalAddresses skips the login for LAN clients and for tailnet
+  # requests that go through Caddy, which forwards from 127.0.0.1. This is
+  # intentional: the apps are only reachable from the LAN and the tailnet,
+  # never the public internet.
   services = lib.genAttrs [ "radarr" "sonarr" "prowlarr" ] (_: {
-    # These apps are reached locally or through the tailnet Caddy proxy, not
-    # directly from the public internet.
     settings = {
       auth.required = "DisabledForLocalAddresses";
       log.analyticsEnabled = false;
