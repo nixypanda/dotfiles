@@ -76,8 +76,5 @@
     # Git / Build tools
     # committed # gitlint
     just
-
-    # AI coding assistants
-    opencode
   ];
 }
