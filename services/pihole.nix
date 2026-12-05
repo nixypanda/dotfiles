@@ -120,8 +120,8 @@ let
       description = "Echap's Stalkerware Indicators";
     }
     {
-      url = "https://urlhaus.abuse.ch/downloads/hostfile/";
-      description = "URLhaus Malicious URL blocklist";
+      url = "https://netapi.com/api2/netapi-compromised-domains.txt";
+      description = "NetAPI compromised domains";
     }
     {
       url = "https://lists.cyberhost.uk/malware.txt";
