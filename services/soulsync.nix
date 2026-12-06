@@ -12,7 +12,7 @@ let
   # build or modify it; it only consumes the contract documented there:
   #   - bin/soulsync launches Gunicorn
   #   - Gunicorn accepts the standard --bind option
-  package = pkgs.callPackage ../pkgs/soulsync { };
+  package = pkgs.soulsync;
 
   stateDir = paths.state.soulsync;
   outputDir = paths.library.music;
@@ -30,42 +30,46 @@ let
   podcastsDir = "${stateDir}/podcasts";
   audiobooksDir = "${stateDir}/audiobooks";
 
+  privateDirs = [
+    stateDir
+    "${stateDir}/config"
+    "${stateDir}/data"
+    "${stateDir}/database"
+    "${stateDir}/logs"
+    "${stateDir}/storage"
+    imageCacheDir
+    numbaCacheDir
+    playlistCoverDir
+    avatarDir
+    stagingDir
+    playlistsDir
+    samplesDir
+    streamDir
+    musicVideosDir
+    podcastsDir
+    audiobooksDir
+  ];
+
   localPort = ports.soulsync.local;
 
   seedConfig = pkgs.writeShellScript "soulsync-seed-config" ''
         set -eu
 
-        install -d -m 0700 "${stateDir}" "${stateDir}/config" "${stateDir}/data" \
-          "${stateDir}/database" "${stateDir}/logs" "${stateDir}/storage" "${imageCacheDir}" \
-          "${numbaCacheDir}" "${playlistCoverDir}" "${avatarDir}" "${stagingDir}" \
-          "${playlistsDir}" "${samplesDir}" "${streamDir}" "${musicVideosDir}" \
-          "${podcastsDir}" "${audiobooksDir}"
-
         config_file="${stateDir}/config/config.json"
 
         # Seed from the upstream example exactly once. Never overwrite a config
-        # that already exists, including one created by a previous run. The
-        # package is expected to ship config/config.example.json (or the
-        # share/soulsync path); fail loudly instead of starting with unsafe
-        # defaults if none of those templates exists.
+        # that already exists, including one created by a previous run. Fail
+        # loudly instead of starting with unsafe defaults if the package's
+        # template is missing.
         if [ ! -f "$config_file" ]; then
-          seeded=0
-          for candidate in \
-            "${package}/config/config.example.json" \
-            "${package}/share/soulsync/config/config.example.json" \
-            "${package}/share/soulsync/config.example.json"; do
-            if [ -f "$candidate" ]; then
-              # The store template is read-only; install with a writable mode
-              # because the patch step below rewrites this file.
-              install -m 0600 "$candidate" "$config_file"
-              seeded=1
-              break
-            fi
-          done
-          if [ "$seeded" -ne 1 ]; then
+          template="${package}/share/soulsync/config/config.example.json"
+          if [ ! -f "$template" ]; then
             echo "soulsync: no config template found in ${package}; refusing to start with defaults" >&2
             exit 1
           fi
+          # The store template is read-only; install with a writable mode
+          # because the patch step below rewrites this file.
+          install -m 0600 "$template" "$config_file"
         fi
 
         # Patch the filesystem locations used by this deployment in the seed
@@ -115,6 +119,8 @@ let
   '';
 in
 {
+  homelab.mediaServices = [ "soulsync" ];
+
   users.users.soulsync = {
     isSystemUser = true;
     group = "media";
@@ -123,24 +129,7 @@ in
     shell = "${pkgs.shadow}/bin/nologin";
   };
 
-  systemd.tmpfiles.rules = [
-    "d ${stateDir} 0700 soulsync media - -"
-    "d ${stateDir}/config 0700 soulsync media - -"
-    "d ${stateDir}/data 0700 soulsync media - -"
-    "d ${stateDir}/database 0700 soulsync media - -"
-    "d ${stateDir}/logs 0700 soulsync media - -"
-    "d ${stateDir}/storage 0700 soulsync media - -"
-    "d ${imageCacheDir} 0700 soulsync media - -"
-    "d ${numbaCacheDir} 0700 soulsync media - -"
-    "d ${playlistCoverDir} 0700 soulsync media - -"
-    "d ${avatarDir} 0700 soulsync media - -"
-    "d ${stagingDir} 0700 soulsync media - -"
-    "d ${playlistsDir} 0700 soulsync media - -"
-    "d ${samplesDir} 0700 soulsync media - -"
-    "d ${streamDir} 0700 soulsync media - -"
-    "d ${musicVideosDir} 0700 soulsync media - -"
-    "d ${podcastsDir} 0700 soulsync media - -"
-    "d ${audiobooksDir} 0700 soulsync media - -"
+  systemd.tmpfiles.rules = map (dir: "d ${dir} 0700 soulsync media - -") privateDirs ++ [
     "d ${outputDir} 2775 root media - -"
     "d ${existingSoulSyncDir} 2775 soulsync media - -"
     "d ${downloadDir} 2775 soulsync media - -"

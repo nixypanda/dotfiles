@@ -1,8 +1,16 @@
 let
-  tailnetHost = "srt-n01-rivendell.taila65e7f.ts.net";
+  hostName = "srt-n01-rivendell";
+  lanAddress = "192.168.1.76";
+  tailnetAddress = "100.127.3.54";
+  tailnetHost = "${hostName}.taila65e7f.ts.net";
 in
 {
-  inherit tailnetHost;
+  inherit
+    hostName
+    lanAddress
+    tailnetAddress
+    tailnetHost
+    ;
 
   # Build the tailnet/local URLs from the ports below so callers do not
   # re-implement the string formatting.
@@ -60,7 +68,7 @@ in
     };
 
     pihole = {
-      web = 8081;
+      local = 8081;
       tailnet = 9448;
     };
 
@@ -105,16 +113,6 @@ in
       hedgerTailnet = 9450;
       paisa = 5101;
       paisaTailnet = 9460;
-    };
-
-    wife = {
-      paisa = 5102;
-      paisaTailnet = 9461;
-    };
-
-    combined = {
-      paisa = 5103;
-      paisaTailnet = 9462;
     };
   };
 }

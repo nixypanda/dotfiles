@@ -5,9 +5,9 @@ inside each application's state directory.
 
 ## Paths
 
-The canonical media and state paths are defined in `paths.nix`. Their resolved
-values are also written to `/etc/homelab/media-paths` and
-`/etc/homelab/bookorbit-paths` on the host.
+The canonical media and state paths are defined in `services/paths.nix`.
+`services/default.nix` passes it to every service module as the `paths`
+argument; no copies are written under `/etc/homelab`.
 
 Run `media-unlinked` on Rivendell to list files larger than 50 MiB under
 `/srv/media` whose hardlink count is one. It accepts optional root and minimum
@@ -15,7 +15,7 @@ size arguments, for example `media-unlinked /srv/media/library 100M`.
 
 ## Services
 
-`ports.nix` defines service ports and the tailnet host. Homepage publishes the
+`homelab.nix` defines service ports and the tailnet host. Homepage publishes the
 service links; `reverse-proxy.nix` configures Caddy's tailnet HTTPS access.
 Selected endpoints at `https://srt-n01-rivendell.taila65e7f.ts.net:<port>`:
 
@@ -219,10 +219,9 @@ a download client.
 
 OnePacerr runs directly as a native Node.js systemd service. It monitors One
 Pace releases, queues missing or updated episodes in qBittorrent, and hard-links
-completed downloads into the Jellyfin shows library. Its dedicated Jellyfin
-account password is decrypted to
-`/run/agenix/onepacerrJellyfinPassword`; neither credential is copied into the
-Nix store.
+completed downloads into the Jellyfin shows library. Both its qBittorrent and
+Jellyfin passwords are decrypted by agenix under `/run/agenix/` and passed to
+the service with systemd `LoadCredential`; neither is copied into the Nix store.
 
 The PBKDF2-SHA512 hash in `services/media/default.nix` is what qBittorrent stores — this is a
 one-way hash, not a plaintext secret, and is safe in the Nix store.
@@ -268,7 +267,7 @@ The following still needs one-time manual setup in the web UI:
    - leave `Use Original Format` disabled in the language profiles to save
      downloaded text subtitles as SRT
 9. After Recyclarr's first sync, select `[SQP] SQP-1 WEB (2160p)` as Seerr's
-    Radarr quality profile and `WEB-2160p + 1080p fallback` as its Sonarr quality
-    profile. Bulk-edit existing movies and series in Radarr and Sonarr to use the
-    corresponding profiles; Recyclarr manages profiles but does not assign them
-    to library items.
+   Radarr quality profile and `WEB-2160p + 1080p fallback` as its Sonarr quality
+   profile. Bulk-edit existing movies and series in Radarr and Sonarr to use the
+   corresponding profiles; Recyclarr manages profiles but does not assign them
+   to library items.

@@ -1,8 +1,4 @@
 { lib, pkgs, ... }:
-let
-  # hledger-lsp is not packaged in nixpkgs yet.
-  hledger-lsp = pkgs.callPackage ../../pkgs/hledger-lsp.nix { };
-in
 {
   home.packages = with pkgs; [
     hledger
@@ -14,6 +10,7 @@ in
     paisa
 
     hledger-fmt
+    # hledger-lsp is not packaged in nixpkgs yet.
     hledger-lsp
   ];
 }

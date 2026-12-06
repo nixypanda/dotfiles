@@ -1,26 +1,10 @@
 {
-  lib,
+  homelab,
   pkgs,
   ...
 }:
 
-let
-  homelab = import ../../services/ports.nix;
-  allRegisteredPorts = lib.collect builtins.isInt homelab;
-in
 {
-  _module.args = {
-    inherit homelab;
-    paths = import ../../services/paths.nix;
-  };
-
-  assertions = [
-    {
-      assertion = builtins.length allRegisteredPorts == builtins.length (lib.unique allRegisteredPorts);
-      message = "Rivendell's central homelab port registry contains a duplicate port.";
-    }
-  ];
-
   imports = [
     ./hardware-configuration.nix
     ./storage.nix
@@ -68,11 +52,6 @@ in
   nixpkgs.config.allowUnfree = true;
 
   services = {
-    rex.loginServer = {
-      accounts.nixypanda.principals = [ "tailscale:sherub.thakur@gmail.com" ];
-      defaults."tailscale:sherub.thakur@gmail.com" = "nixypanda";
-    };
-
     xserver = {
       enable = true;
       displayManager.lightdm.enable = true;
@@ -81,8 +60,6 @@ in
         layout = "us";
       };
     };
-
-    printing.enable = true;
 
     pipewire = {
       enable = true;
