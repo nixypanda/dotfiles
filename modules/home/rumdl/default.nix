@@ -1,7 +1,5 @@
 { pkgs, ... }:
 {
-  home = {
-    packages = [ pkgs.rumdl ];
-    file.".config/rumdl/rumdl.toml".source = ./rumdl.toml;
-  };
+  home.packages = [ pkgs.rumdl ];
+  xdg.configFile."rumdl/rumdl.toml".source = ./rumdl.toml;
 }

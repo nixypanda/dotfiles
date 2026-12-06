@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   paths,
   pkgs,
@@ -9,22 +10,6 @@ let
   mediaMount = paths.mediaRoot;
   mediaDirectoriesUnit = "media-directories.service";
   mediaMountUnit = "srv-media.mount";
-  mediaServices = [
-    "bookorbit"
-    "bazarr"
-    "bazarr-sync-config"
-    "jellyfin"
-    "onepacerr"
-    "prowlarr-sync-config"
-    "qbittorrent"
-    "qui"
-    "radarr"
-    "radarr-sync-config"
-    "soulsync"
-    "sonarr"
-    "sonarr-sync-config"
-    "stremio-local-debrid"
-  ];
 
   requireMediaMount =
     name:
@@ -56,7 +41,7 @@ in
     ];
   };
 
-  systemd.services = builtins.listToAttrs (map requireMediaMount mediaServices) // {
+  systemd.services = builtins.listToAttrs (map requireMediaMount config.homelab.mediaServices) // {
     media-directories = {
       description = "Create directories on the mounted media disk";
       bindsTo = [ mediaMountUnit ];

@@ -290,22 +290,6 @@
         "type": "github"
       }
     },
-    "nvim-cronex-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1794445387,
-        "narHash": "sha256-5zbwC6c8F+HrLJladYd8e2krfOly/wZ6JBDCGEWLpMg=",
-        "owner": "fabridamicelli",
-        "repo": "cronex.nvim",
-        "rev": "e8ffabfa0956f91adb6e9a6f76f43ba7cade2161",
-        "type": "github"
-      },
-      "original": {
-        "owner": "fabridamicelli",
-        "repo": "cronex.nvim",
-        "type": "github"
-      }
-    },
     "nvim-dadbod-ssh": {
       "flake": false,
       "locked": {
@@ -394,7 +378,8 @@
         "rex": "rex",
         "ropify-src": "ropify-src",
         "stremio-local-debrid": "stremio-local-debrid",
-        "vim-plugins": "vim-plugins"
+        "vim-dadbod-ssh-src": "nvim-dadbod-ssh",
+        "tokyonight-merino-src": "tokyonight-merino-src"
       }
     },
     "ropify-src": {
@@ -538,22 +523,6 @@
         "owner": "numtide",
         "repo": "treefmt-nix",
         "type": "github"
-      }
-    },
-    "vim-plugins": {
-      "inputs": {
-        "nvim-cronex-src": "nvim-cronex-src",
-        "nvim-dadbod-ssh": "nvim-dadbod-ssh",
-        "tokyonight-merino-src": "tokyonight-merino-src"
-      },
-      "locked": {
-        "narHash": "sha256-L6SfWNYst+Tj1nuE7tU3HS9kmbWslktF0rF1HxKZVf4=",
-        "path": "/Users/nixypanda/.dotfiles/pkgs/vim-plugins",
-        "type": "path"
-      },
-      "original": {
-        "path": "/Users/nixypanda/.dotfiles/pkgs/vim-plugins",
-        "type": "path"
       }
     },
     "vpnconfinement": {

@@ -5,31 +5,29 @@
     withRuby = true;
     withPython3 = true;
     plugins = with pkgs.vimPlugins; [
-      nvim-nio
-      neotest-python
-      plenary-nvim
       pkgs.vimPlugins.${colorscheme.vim-plugin}
 
       {
         plugin = nvim-treesitter.withPlugins (
           plugins: with plugins; [
-            python
+            bash
+            json
+            lua
+            markdown
+            markdown-inline
+            nix
+            yaml
           ]
         );
         type = "lua";
-        config = "require'nvim-treesitter.configs'.setup {}";
-      }
-      {
-        plugin = neotest;
         config = # lua
           ''
-            require("neotest").setup({
-                adapters = {
-                    require("neotest-python")({ dap = { justMyCode = true } }),
-                },
+            vim.api.nvim_create_autocmd("FileType", {
+              callback = function(args)
+                pcall(vim.treesitter.start, args.buf)
+              end,
             })
           '';
-        type = "lua";
       }
     ];
     initLua = import ./theme.nix colorscheme;

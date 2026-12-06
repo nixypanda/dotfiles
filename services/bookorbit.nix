@@ -31,6 +31,11 @@ let
   '';
 in
 {
+  homelab.mediaServices = [
+    "bookorbit"
+    "bookorbit-media-directories"
+  ];
+
   users.users.${appUser} = {
     isSystemUser = true;
     group = appGroup;
@@ -100,7 +105,6 @@ in
         script = ''
           set -eu
           dir=${secretsDir}
-          ${pkgs.coreutils}/bin/install -d -m 0700 -o ${appUser} -g ${appGroup} "$dir"
           for name in jwt_secret setup_bootstrap_token; do
             file="$dir/$name"
             if [ ! -s "$file" ]; then
@@ -124,20 +128,12 @@ in
 
       bookorbit-media-directories = {
         description = "Create BookOrbit directories on the mounted media disk";
-        bindsTo = [ "srv-media.mount" ];
-        after = [ "media-directories.service" ];
-        requires = [ "media-directories.service" ];
         wantedBy = [ "multi-user.target" ];
-        unitConfig = {
-          RequiresMountsFor = paths.mediaRoot;
-          ConditionPathIsMountPoint = paths.mediaRoot;
-        };
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
         };
         script = ''
-          ${pkgs.coreutils}/bin/install -d -m 0755 -o root -g root /books
           ${pkgs.coreutils}/bin/install -d -m 2775 -o ${appUser} -g media ${dockPath}
         '';
       };
@@ -156,12 +152,7 @@ in
           "bookorbit-secrets.service"
           "postgresql.service"
         ];
-        bindsTo = [ "srv-media.mount" ];
         wantedBy = [ "multi-user.target" ];
-        unitConfig = {
-          RequiresMountsFor = paths.mediaRoot;
-          ConditionPathIsMountPoint = paths.mediaRoot;
-        };
         path = [
           pkgs.coreutils
           pkgs.ffmpeg
@@ -190,7 +181,7 @@ in
           ];
           BindReadOnlyPaths = [
             "${paths.library.manga}:/books/manga"
-            "/srv/media/downloads/torrents/complete:/srv/media/downloads/torrents/complete"
+            "${paths.downloads.torrents}/complete:${paths.downloads.torrents}/complete"
           ];
           BindPaths = [
             "${dockPath}:/books/dock"
@@ -226,13 +217,4 @@ in
       "d /books/audiobooks 0755 root root - -"
     ];
   };
-
-  environment.etc."homelab/bookorbit-paths".text = ''
-    app_state=${appState}
-    data_dir=${dataDir}
-    dock_path=${dockPath}
-    books_library=${paths.library.books}
-    manga_library=${paths.library.manga}
-    audiobooks_library=${paths.library.audiobooks}
-  '';
 }

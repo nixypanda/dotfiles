@@ -23,8 +23,8 @@ in
     allowedHosts = builtins.concatStringsSep "," [
       "localhost:${toString services.homepage.local}"
       "127.0.0.1:${toString services.homepage.local}"
-      "srt-n01-rivendell:${toString services.homepage.local}"
-      "100.127.3.54:${toString services.homepage.local}"
+      "${homelab.hostName}:${toString services.homepage.local}"
+      "${homelab.tailnetAddress}:${toString services.homepage.local}"
       tailnetHost
       "${tailnetHost}:${toString services.homepage.local}"
     ];
@@ -115,7 +115,7 @@ in
               icon = "pi-hole.png";
               href = tailnetUrl services.pihole.tailnet;
               description = "DNS and ad blocking";
-              siteMonitor = localUrl services.pihole.web;
+              siteMonitor = localUrl services.pihole.local;
             };
           }
         ];

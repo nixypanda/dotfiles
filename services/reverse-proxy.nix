@@ -20,25 +20,31 @@ let
     self.addEventListener("install", () => self.skipWaiting());
     self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
   '';
-  # Caddy serves this host only on the tailnet. Tailscale owns the certificate
-  # lifecycle, so a systemd unit fetches cert files with `tailscale cert`.
-  certDir = "/var/lib/caddy/tailscale-certs";
-  certFile = "${certDir}/${tailnetHost}.crt";
-  keyFile = "${certDir}/${tailnetHost}.key";
   financeAuthDir = "/var/lib/finance-auth";
   financeAuthFile = "${financeAuthDir}/caddy";
 
-  tlsConfig = ''
-    tls ${certFile} ${keyFile}
-  '';
-
   proxy = port: ''
-    ${tlsConfig}
     reverse_proxy 127.0.0.1:${toString port}
   '';
 
+  staticFiles = root: matcher: cacheControl: ''
+    handle ${matcher} {
+      root * ${root}
+      header Cache-Control "${cacheControl}"
+      file_server
+    }
+  '';
+
+  singlePageApp = root: ''
+    handle {
+      root * ${root}
+      header Cache-Control "no-cache"
+      try_files {path} /index.html
+      file_server
+    }
+  '';
+
   hedgerProxy = hostName: ''
-    ${tlsConfig}
     import ${financeAuthFile}
     handle /sw.js {
       root * ${hedgerServiceWorker}
@@ -63,7 +69,7 @@ let
     "${tailnetUrl services.qbittorrent.tailnet}".extraConfig = proxy services.qbittorrent.webui;
     "${tailnetUrl services.radarr.tailnet}".extraConfig = proxy services.radarr.local;
     "${tailnetUrl services.prowlarr.tailnet}".extraConfig = proxy services.prowlarr.local;
-    "${tailnetUrl services.pihole.tailnet}".extraConfig = proxy services.pihole.web;
+    "${tailnetUrl services.pihole.tailnet}".extraConfig = proxy services.pihole.local;
     "${tailnetUrl services.sonarr.tailnet}".extraConfig = proxy services.sonarr.local;
     "${tailnetUrl services.bookorbit.tailnet}".extraConfig = proxy services.bookorbit.local;
     "${tailnetUrl services.stremioLocalDebrid.tailnet}".extraConfig =
@@ -75,7 +81,6 @@ let
       hedgerProxy config.services.hedger.instances.mine.hostName;
 
     "${tailnetUrl finance.mine.paisaTailnet}".extraConfig = ''
-      ${tlsConfig}
       import ${financeAuthFile}
       reverse_proxy 127.0.0.1:${toString finance.mine.paisa}
     '';
@@ -83,61 +88,32 @@ let
 
   calcoHost = {
     "${tailnetUrl services.calco.tailnet}".extraConfig = ''
-      ${tlsConfig}
       handle /api* {
         reverse_proxy 127.0.0.1:${toString services.calco.local}
       }
-      handle /assets/* {
-        root * ${calcoWebRoot}
-        header Cache-Control "public, max-age=31536000, immutable"
-        file_server
-      }
-      handle /version.json {
-        root * ${calcoWebRoot}
-        header Cache-Control "no-store"
-        file_server
-      }
-      handle /site.webmanifest {
-        root * ${calcoWebRoot}
-        header Cache-Control "no-cache"
-        file_server
-      }
-      handle /index.html {
-        root * ${calcoWebRoot}
-        header Cache-Control "no-cache"
-        file_server
-      }
-      handle {
-        root * ${calcoWebRoot}
-        header Cache-Control "no-cache"
-        try_files {path} /index.html
-        file_server
-      }
+      ${staticFiles calcoWebRoot "/assets/*" "public, max-age=31536000, immutable"}
+      ${staticFiles calcoWebRoot "/version.json" "no-store"}
+      ${staticFiles calcoWebRoot "/site.webmanifest" "no-cache"}
+      ${staticFiles calcoWebRoot "/index.html" "no-cache"}
+      ${singlePageApp calcoWebRoot}
     '';
   };
 
   onepacerrHost = {
     "${tailnetUrl services.onepacerr.tailnet}".extraConfig = ''
-      ${tlsConfig}
       handle /api/* {
         uri replace /api/ /api/v1/
         reverse_proxy 127.0.0.1:${toString services.onepacerr.local}
       }
-      handle /assets/* {
-        root * ${onepacerrWebRoot}
-        header Cache-Control "public, max-age=31536000, immutable"
-        file_server
-      }
-      handle {
-        root * ${onepacerrWebRoot}
-        header Cache-Control "no-cache"
-        try_files {path} /index.html
-        file_server
-      }
+      ${staticFiles onepacerrWebRoot "/assets/*" "public, max-age=31536000, immutable"}
+      ${singlePageApp onepacerrWebRoot}
     '';
   };
 in
 {
+  # Let Caddy fetch this node's certificate from the local tailscaled.
+  services.tailscale.permitCertUid = "caddy";
+
   services.caddy = {
     enable = true;
     openFirewall = false;
@@ -149,16 +125,10 @@ in
   systemd = {
     services = {
       caddy = {
-        # Caddy reads static cert files, so it must wait until the Tailscale cert
-        # fetch has populated /var/lib/caddy/tailscale-certs.
-        after = [
-          "tailscale-cert-rivendell.service"
-          "finance-auth.service"
-        ];
-        requires = [
-          "tailscale-cert-rivendell.service"
-          "finance-auth.service"
-        ];
+        # Caddy obtains its certificate from tailscaled, but needs the generated
+        # Basic Auth file for the finance hosts.
+        after = [ "finance-auth.service" ];
+        requires = [ "finance-auth.service" ];
       };
 
       finance-auth = {
@@ -185,56 +155,6 @@ in
           chmod 0640 "$config_file"
           mv -f "$config_file" ${financeAuthFile}
         '';
-      };
-
-      tailscale-cert-rivendell = {
-        description = "Fetch Tailscale TLS certificate for Rivendell";
-        after = [
-          "network-online.target"
-          "tailscaled.service"
-        ];
-        wants = [ "network-online.target" ];
-        path = [
-          pkgs.coreutils
-          pkgs.jq
-          pkgs.systemd
-          pkgs.tailscale
-        ];
-        serviceConfig = {
-          Type = "oneshot";
-          StateDirectory = "caddy/tailscale-certs";
-          StateDirectoryMode = "0755";
-          UMask = "0077";
-        };
-        script = ''
-          # tailscaled.service can be active before Tailscale has a usable
-          # netmap; wait for that before asking Tailscale for TLS certs.
-          for _ in $(seq 1 30); do
-            if tailscale status --json \
-              | jq -e '.BackendState == "Running" and (.Self.Online // false)' \
-              >/dev/null; then
-              tailscale cert --cert-file ${certFile} --key-file ${keyFile} ${tailnetHost}
-
-              chown caddy:caddy ${certFile} ${keyFile}
-              chmod 0640 ${certFile} ${keyFile}
-              exit 0
-            fi
-
-            sleep 2
-          done
-
-          echo "Tailscale did not become ready within 60 seconds"
-          exit 1
-        '';
-      };
-    };
-
-    timers.tailscale-cert-rivendell = {
-      wantedBy = [ "timers.target" ];
-      timerConfig = {
-        OnCalendar = "daily";
-        RandomizedDelaySec = "1h";
-        Persistent = true;
       };
     };
   };

@@ -12,6 +12,8 @@ let
   stateDir = "/var/lib/stremio-local-debrid";
 in
 {
+  homelab.mediaServices = [ "stremio-local-debrid" ];
+
   services.stremio-local-debrid = {
     enable = true;
     user = "stremio";

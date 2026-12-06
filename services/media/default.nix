@@ -9,10 +9,6 @@
 
 let
   inherit (paths) mediaRoot;
-  movieLibrary = paths.library.movies;
-  tvLibrary = paths.library.shows;
-  musicLibrary = paths.library.music;
-  soulsyncMusicLibrary = paths.library.musicSoulSync;
   torrentRoot = paths.downloads.torrents;
   ports = homelab.services;
   qBittorrentDownloadClient = {
@@ -35,6 +31,26 @@ let
   mediaUnlinked = import ./media-unlinked.nix { inherit pkgs; };
 in
 {
+  homelab.mediaServices = [
+    "bazarr"
+    "bazarr-sync-config"
+    "jellyfin"
+    "prowlarr-sync-config"
+    "qbittorrent"
+    "qui"
+    "radarr"
+    "radarr-sync-config"
+    "sonarr"
+    "sonarr-sync-config"
+  ];
+
+  age.secrets.qbittorrentPassword = {
+    file = ../secrets/qbittorrent-password.age;
+    group = "arr-secrets";
+    mode = "0440";
+    owner = "root";
+  };
+
   nixarr = {
     enable = true;
     mediaDir = mediaRoot;
@@ -222,10 +238,12 @@ in
     };
   };
 
-  services = {
-    # These apps are reached locally or through the tailnet Caddy proxy, not
-    # directly from the public internet.
-    radarr.settings = {
+  # DisabledForLocalAddresses skips the login for LAN clients and for tailnet
+  # requests that go through Caddy, which forwards from 127.0.0.1. This is
+  # intentional: the apps are only reachable from the LAN and the tailnet,
+  # never the public internet.
+  services = lib.genAttrs [ "radarr" "sonarr" "prowlarr" ] (_: {
+    settings = {
       auth.required = "DisabledForLocalAddresses";
       log.analyticsEnabled = false;
       update = {
@@ -233,23 +251,7 @@ in
         mechanism = "external";
       };
     };
-    sonarr.settings = {
-      auth.required = "DisabledForLocalAddresses";
-      log.analyticsEnabled = false;
-      update = {
-        automatically = false;
-        mechanism = "external";
-      };
-    };
-    prowlarr.settings = {
-      auth.required = "DisabledForLocalAddresses";
-      log.analyticsEnabled = false;
-      update = {
-        automatically = false;
-        mechanism = "external";
-      };
-    };
-  };
+  });
 
   systemd.services = {
     # Jellyfin and the media automation services share the media group. Keep
@@ -296,40 +298,11 @@ in
     "d ${torrentRoot}/incomplete 2775 qbittorrent media - -"
   ];
 
-  assertions = [
-    {
-      assertion = movieLibrary != torrentRoot;
-      message = "Media library and torrent download paths must be separated.";
-    }
-    {
-      assertion = tvLibrary != torrentRoot;
-      message = "TV library and torrent download paths must be separated.";
-    }
-    {
-      assertion = musicLibrary != torrentRoot;
-      message = "Music library and torrent download paths must be separated.";
-    }
-    {
-      assertion = movieLibrary != tvLibrary;
-      message = "Movie and TV libraries must be separated.";
-    }
-  ];
-
   users = {
     groups.arr-secrets = { };
     users = {
       radarr.extraGroups = [ "arr-secrets" ];
       sonarr.extraGroups = [ "arr-secrets" ];
     };
-  };
-
-  environment.etc."homelab/media-paths".text = lib.generators.toKeyValue { } {
-    movie_library = movieLibrary;
-    tv_library = tvLibrary;
-    music_library = musicLibrary;
-    soulsync_music_library = soulsyncMusicLibrary;
-    torrent_downloads = torrentRoot;
-    torrent_complete = "${torrentRoot}/complete";
-    torrent_incomplete = "${torrentRoot}/incomplete";
   };
 }

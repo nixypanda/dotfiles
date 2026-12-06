@@ -12,8 +12,9 @@
 
 repo := justfile_directory()
 
-# Shared host lookup helpers. The flake publishes `hostAliases` and `hosts`,
-# so these stay in sync with the machine registry.
+# Shared just helpers: host lookup, the Home Manager guard, and the remote
+# NixOS rebuild. The flake publishes `hostAliases` and `hosts`, so lookups
+# stay in sync with the machine registry.
 host_helpers := '''
     resolve_host() {
         local input="${1:-$(hostname -s)}"
@@ -31,6 +32,29 @@ host_helpers := '''
 
     host_record() {
         nix eval --raw ".#hosts.${1}" --apply 'h: "${h.platform} ${h.user}"'
+    }
+
+    require_home_manager() {
+        local recipe=$1 host=$2 platform
+        read -r platform _ <<<"$(host_record "$host")"
+        if [ "$platform" != "darwin" ]; then
+            echo "${recipe}: '${host}' has no standalone Home Manager config" >&2
+            exit 1
+        fi
+    }
+
+    remote_nixos_rebuild() {
+        local host=$1 user=$2 verb=$3
+        shift 3
+        local remote="${user}@${host}"
+        NIX_SSHOPTS="-i ${HOME}/.ssh/github-key -o StrictHostKeyChecking=accept-new" \
+            nix run --no-write-lock-file --inputs-from . nixpkgs#nixos-rebuild -- "$verb" \
+            --flake ".#${host}" \
+            --build-host "${remote}" \
+            --target-host "${remote}" \
+            --no-reexec \
+            --use-substitutes \
+            "$@"
     }
     '''
 
@@ -62,12 +86,7 @@ apply-home host="":
     {{ host_helpers }}
 
     host=$(resolve_host "{{ host }}")
-    read -r platform _ <<<"$(host_record "$host")"
-
-    if [ "$platform" != "darwin" ]; then
-        echo "apply-home: '$host' has no standalone Home Manager config" >&2
-        exit 1
-    fi
+    require_home_manager apply-home "$host"
 
     nix run --no-write-lock-file --inputs-from . home-manager#home-manager -- switch --flake "./#${host}" -b backup
 
@@ -94,15 +113,7 @@ apply-system host="":
             if [ "$host" = "$local_host" ]; then
                 sudo nixos-rebuild switch --flake ".#${host}"
             else
-                remote="${user}@${host}"
-                NIX_SSHOPTS="-i ${HOME}/.ssh/github-key -o StrictHostKeyChecking=accept-new" \
-                    nix run --no-write-lock-file --inputs-from . nixpkgs#nixos-rebuild -- switch \
-                    --flake ".#${host}" \
-                    --build-host "${remote}" \
-                    --target-host "${remote}" \
-                    --no-reexec \
-                    --use-substitutes \
-                    --ask-sudo-password
+                remote_nixos_rebuild "$host" "$user" switch --ask-sudo-password
             fi
             ;;
         *)
@@ -135,12 +146,7 @@ build-home host="":
     {{ host_helpers }}
 
     host=$(resolve_host "{{ host }}")
-    read -r platform _ <<<"$(host_record "$host")"
-
-    if [ "$platform" != "darwin" ]; then
-        echo "build-home: '$host' has no standalone Home Manager config" >&2
-        exit 1
-    fi
+    require_home_manager build-home "$host"
 
     nix build --no-link ".#homeConfigurations.${host}.activationPackage"
 
@@ -167,14 +173,7 @@ build-system host="":
             if [ "$host" = "$local_host" ]; then
                 nix build --no-link ".#nixosConfigurations.${host}.config.system.build.toplevel"
             else
-                remote="${user}@${host}"
-                NIX_SSHOPTS="-i ${HOME}/.ssh/github-key -o StrictHostKeyChecking=accept-new" \
-                    nix run --no-write-lock-file --inputs-from . nixpkgs#nixos-rebuild -- build \
-                    --flake ".#${host}" \
-                    --build-host "${remote}" \
-                    --target-host "${remote}" \
-                    --no-reexec \
-                    --use-substitutes
+                remote_nixos_rebuild "$host" "$user" build
             fi
             ;;
         *)
@@ -186,23 +185,18 @@ build-system host="":
 # Preview which packages a Home Manager switch would build.
 forecast-home host="":
     #!/usr/bin/env bash
-    set -eu
+    set -euo pipefail
     cd "{{ repo }}"
     {{ host_helpers }}
 
     host=$(resolve_host "{{ host }}")
-    read -r platform _ <<<"$(host_record "$host")"
-
-    if [ "$platform" != "darwin" ]; then
-        echo "forecast-home: '$host' has no standalone Home Manager config" >&2
-        exit 1
-    fi
+    require_home_manager forecast-home "$host"
 
     out_file="/tmp/nix-forecast.txt"
 
     nix-forecast -s --home "{{ repo }}#homeConfigurations.${host}" |
         tee "$out_file" |
-        head -4
+        sed -n '1,4p'
 
     echo
     echo "Packages to be built:"
@@ -286,12 +280,3 @@ check-layout:
         exit 1
     fi
     echo 'layout: dependency-direction check OK'
-
-# Deprecated aliases.
-alias apply-user := apply-home
-alias apply-darwin := apply-system
-
-# Deprecated: use `just apply rivendell`.
-[private]
-apply-rivendell:
-    @just apply rivendell
