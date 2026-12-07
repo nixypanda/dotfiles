@@ -15,7 +15,7 @@ size arguments, for example `media-unlinked /srv/media/library 100M`.
 
 ## Services
 
-`homelab.nix` defines service ports and the tailnet host. Homepage publishes the
+`homelab.nix` defines service ports and the tailnet host. Glance publishes the
 service links; `reverse-proxy.nix` configures Caddy's tailnet HTTPS access.
 Selected endpoints at `https://srt-n01-rivendell.taila65e7f.ts.net:<port>`:
 
@@ -88,7 +88,7 @@ tailnet.
 - Status dashboard: `https://srt-n01-rivendell.taila65e7f.ts.net:9474/<token>/`
 - The token and both URLs are generated on first start. Read them with
   `sudo cat /var/lib/stremio-local-debrid/addon-url.txt`.
-- Homepage links to the status dashboard through a runtime-generated
+- Glance links to the status dashboard through a runtime-generated
   environment file, so the token never enters the Nix store or the repo.
 - Cache: `/srv/media/cache/stremio-debrid` (100 GiB budget, 10 GiB free-space
   reserve). The upstream module keeps the cache private to the `stremio` user
@@ -101,7 +101,7 @@ tailnet.
   Pick a "Local Cache" source to download and stream from Rivendell.
 - The package and hardened NixOS service come from the `stremio-local-debrid`
   flake input, tracking `main` with a lockfile pin. Local configuration adds the
-  Homepage environment-file adapter and Rivendell's media-mount safeguards.
+  Glance environment-file adapter and Rivendell's media-mount safeguards.
 - Torrent transfers use TCP; native uTP and WebRTC are intentionally unavailable.
 - Migration reuses `/var/lib/stremio-local-debrid/token`, so addon URLs do not
   change and clients do not need to reinstall the addon. Back up this token and
@@ -193,7 +193,7 @@ reloads `hedger-mine` after synchronizing journals or prices.
 Nix declares the services through [nixarr](https://nixarr.com), native NixOS
 modules, and separate application modules. Deployment handles:
 
-- Service/firewall ports, Caddy access, and Homepage links.
+- Service/firewall ports, Caddy access, and Glance links.
 - Media users/groups and state directories.
 - qBittorrent paths, Web UI username, and PBKDF2 password hash.
 - qBittorrent availability for Scryer's download client.

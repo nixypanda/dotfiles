@@ -60,7 +60,7 @@ let
   '';
 
   proxiedHosts = {
-    "${tailnetHost}".extraConfig = proxy services.homepage.local;
+    "${tailnetHost}".extraConfig = proxy services.dashboard.local;
     "${tailnetUrl services.ferrofin.tailnet}".extraConfig = proxy services.ferrofin.local;
     "${tailnetUrl services.soulsync.tailnet}".extraConfig = proxy services.soulsync.local;
     "${tailnetUrl services.homeAssistant.tailnet}".extraConfig = proxy services.homeAssistant.local;
