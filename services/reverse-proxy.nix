@@ -61,16 +61,13 @@ let
 
   proxiedHosts = {
     "${tailnetHost}".extraConfig = proxy services.homepage.local;
-    "${tailnetUrl services.bazarr.tailnet}".extraConfig = proxy services.bazarr.local;
-    "${tailnetUrl services.jellyfin.tailnet}".extraConfig = proxy services.jellyfin.local;
+    "${tailnetUrl services.ferrofin.tailnet}".extraConfig = proxy services.ferrofin.local;
     "${tailnetUrl services.soulsync.tailnet}".extraConfig = proxy services.soulsync.local;
     "${tailnetUrl services.homeAssistant.tailnet}".extraConfig = proxy services.homeAssistant.local;
-    "${tailnetUrl services.seerr.tailnet}".extraConfig = proxy services.seerr.local;
     "${tailnetUrl services.qbittorrent.tailnet}".extraConfig = proxy services.qbittorrent.webui;
-    "${tailnetUrl services.radarr.tailnet}".extraConfig = proxy services.radarr.local;
     "${tailnetUrl services.prowlarr.tailnet}".extraConfig = proxy services.prowlarr.local;
     "${tailnetUrl services.pihole.tailnet}".extraConfig = proxy services.pihole.local;
-    "${tailnetUrl services.sonarr.tailnet}".extraConfig = proxy services.sonarr.local;
+    "${tailnetUrl services.scryer.tailnet}".extraConfig = proxy services.scryer.local;
     "${tailnetUrl services.bookorbit.tailnet}".extraConfig = proxy services.bookorbit.local;
     "${tailnetUrl services.stremioLocalDebrid.tailnet}".extraConfig =
       proxy services.stremioLocalDebrid.local;

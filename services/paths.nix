@@ -27,6 +27,8 @@ in
 
   state = {
     nixarr = "${stateRoot}/nixarr";
+    ferrofin = "${stateRoot}/ferrofin";
+    scryer = "${stateRoot}/scryer";
     soulsync = "${stateRoot}/soulsync";
     homeAssistant = "${stateRoot}/home-assistant";
     bookorbit = "${stateRoot}/bookorbit";

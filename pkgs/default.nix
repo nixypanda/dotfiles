@@ -7,10 +7,12 @@
   tokyonight-merino-src,
 }:
 final: prev: {
+  ferrofin = final.callPackage ./ferrofin.nix { };
   hledger-lsp = final.callPackage ./hledger-lsp.nix { };
   nowplaying-cli = final.callPackage ./nowplaying-cli.nix { src = nowplaying-cli-src; };
   onepacerr = final.callPackage ./onepacerr { };
   ropify = final.callPackage ./ropify.nix { src = ropify-src; };
+  scryer = final.callPackage ./scryer.nix { };
   soulsync = final.callPackage ./soulsync { };
   vimPlugins = prev.vimPlugins // {
     nvim-dadbod-ssh = prev.vimUtils.buildVimPlugin {

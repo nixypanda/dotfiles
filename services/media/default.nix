@@ -1,5 +1,4 @@
 {
-  config,
   homelab,
   lib,
   paths,
@@ -11,37 +10,20 @@ let
   inherit (paths) mediaRoot;
   torrentRoot = paths.downloads.torrents;
   ports = homelab.services;
-  qBittorrentDownloadClient = {
-    name = "qBittorrent";
-    implementation = "QBittorrent";
-    fields = {
-      host = "localhost";
-      port = ports.qbittorrent.syncApi;
-      username = "qbittorrent_admin";
-      password.secret = config.age.secrets.qbittorrentPassword.path;
-    };
-  };
-  bazarrSyncArrSettings = import ./bazarr-sync-arr-settings.nix {
-    inherit pkgs;
-    stateDir = config.nixarr.stateDir;
-    sonarrPort = ports.sonarr.local;
-    radarrPort = ports.radarr.local;
-    bazarrPort = ports.bazarr.local;
-  };
   mediaUnlinked = import ./media-unlinked.nix { inherit pkgs; };
 in
 {
+  imports = [
+    ./ferrofin.nix
+    ./scryer.nix
+  ];
+
   homelab.mediaServices = [
-    "bazarr"
-    "bazarr-sync-config"
-    "jellyfin"
+    "ferrofin"
     "prowlarr-sync-config"
     "qbittorrent"
     "qui"
-    "radarr"
-    "radarr-sync-config"
-    "sonarr"
-    "sonarr-sync-config"
+    "scryer"
   ];
 
   age.secrets.qbittorrentPassword = {
@@ -57,148 +39,11 @@ in
     stateDir = paths.state.nixarr;
     mediaUsers = [ "nixypanda" ];
 
-    jellyfin = {
-      enable = true;
-      openFirewall = true;
-    };
-
-    bazarr = {
-      enable = true;
-      openFirewall = true;
-      port = ports.bazarr.local;
-      settings-sync = {
-        radarr = {
-          enable = true;
-          config.sync_only_monitored_movies = true;
-        };
-        sonarr = {
-          enable = true;
-          config = {
-            sync_only_monitored_series = true;
-            sync_only_monitored_episodes = true;
-          };
-        };
-      };
-    };
-
-    radarr = {
-      enable = true;
-      openFirewall = true;
-      port = ports.radarr.local;
-      settings-sync.downloadClients = [ qBittorrentDownloadClient ];
-    };
-
-    sonarr = {
-      enable = true;
-      openFirewall = true;
-      port = ports.sonarr.local;
-      settings-sync.downloadClients = [ qBittorrentDownloadClient ];
-    };
-
-    recyclarr = {
-      enable = true;
-      schedule = "daily";
-      configuration = {
-        radarr.movies = {
-          base_url = "http://127.0.0.1:${toString ports.radarr.local}";
-          api_key = "!env_var RADARR_API_KEY";
-
-          # Use the maintained TRaSH UHD profile. Only its existing 1080p
-          # Bluray/WEB qualities are enabled as fallback; CAM, telesync, DVD,
-          # SD, Remux, and other unwanted sources remain disabled. Radarr's
-          # global indexer limit provides the separate absolute 25 GB ceiling.
-          quality_definition.type = "movie";
-          quality_profiles = [
-            {
-              trash_id = "64fb5f9858489bdac2af690e27c8f42f"; # UHD Bluray + WEB
-              reset_unmatched_scores.enabled = true;
-              qualities = [
-                { name = "Bluray-2160p"; }
-                {
-                  name = "WEB 2160p";
-                  qualities = [
-                    "WEBDL-2160p"
-                    "WEBRip-2160p"
-                  ];
-                }
-                { name = "Bluray-1080p"; }
-                {
-                  name = "WEB 1080p";
-                  qualities = [
-                    "WEBDL-1080p"
-                    "WEBRip-1080p"
-                  ];
-                }
-              ];
-            }
-          ];
-
-          # Remove formats previously managed by profiles no longer configured.
-          delete_old_custom_formats = true;
-
-          media_naming = {
-            folder = "jellyfin-tmdb";
-            movie = {
-              rename = true;
-              standard = "standard";
-            };
-          };
-          media_management.propers_and_repacks = "do_not_prefer";
-        };
-
-        sonarr.shows = {
-          base_url = "http://127.0.0.1:${toString ports.sonarr.local}";
-          api_key = "!env_var SONARR_API_KEY";
-
-          # Use the maintained standard WEB profile, with only its existing
-          # 1080p WEB qualities enabled as fallback. Lower-quality sources and
-          # Bluray/Remux releases remain disabled.
-          quality_definition.type = "series";
-          quality_profiles = [
-            {
-              trash_id = "d1498e7d189fbe6c7110ceaabb7473e6"; # WEB-2160p
-              reset_unmatched_scores.enabled = true;
-              qualities = [
-                {
-                  name = "WEB 2160p";
-                  qualities = [
-                    "WEBRip-2160p"
-                    "WEBDL-2160p"
-                  ];
-                }
-                {
-                  name = "WEB 1080p";
-                  qualities = [
-                    "WEBRip-1080p"
-                    "WEBDL-1080p"
-                  ];
-                }
-              ];
-            }
-          ];
-
-          delete_old_custom_formats = true;
-
-          media_naming = {
-            series = "jellyfin-tvdb";
-            season = "default";
-            episodes = {
-              rename = true;
-              standard = "default";
-              daily = "default";
-              anime = "default";
-            };
-          };
-          media_management.propers_and_repacks = "do_not_prefer";
-        };
-      };
-    };
-
     prowlarr = {
       enable = true;
       openFirewall = true;
       port = ports.prowlarr.local;
-      settings-sync.enable-nixarr-apps = true;
+      settings-sync.enable-nixarr-apps = false;
     };
 
     qbittorrent = {
@@ -230,34 +75,22 @@ in
         };
       };
     };
-
-    seerr = {
-      enable = true;
-      openFirewall = true;
-      port = ports.seerr.local;
-    };
   };
 
   # DisabledForLocalAddresses skips the login for LAN clients and for tailnet
   # requests that go through Caddy, which forwards from 127.0.0.1. This is
-  # intentional: the apps are only reachable from the LAN and the tailnet,
-  # never the public internet.
-  services = lib.genAttrs [ "radarr" "sonarr" "prowlarr" ] (_: {
-    settings = {
-      auth.required = "DisabledForLocalAddresses";
-      log.analyticsEnabled = false;
-      update = {
-        automatically = false;
-        mechanism = "external";
-      };
+  # intentional: Prowlarr is only reachable from the LAN and the tailnet, never
+  # the public internet.
+  services.prowlarr.settings = {
+    auth.required = "DisabledForLocalAddresses";
+    log.analyticsEnabled = false;
+    update = {
+      automatically = false;
+      mechanism = "external";
     };
-  });
+  };
 
   systemd.services = {
-    # Jellyfin and the media automation services share the media group. Keep
-    # downloaded media, artwork, and metadata group-writable so the separate
-    # service users can create hardlinks and refresh files in place.
-    jellyfin.serviceConfig.UMask = lib.mkForce "0002";
     # qBittorrent's single-instance guard (ApplicationInstanceManager) protects
     # a PID lock file. To recognise a stale lock left behind by a crashed or
     # rebooted instance, Qt's QLockFile compares the recorded PID against
@@ -279,11 +112,6 @@ in
       Restart = "on-failure";
       RestartSec = 5;
     };
-
-    # The pinned nixarr helper sends JSON, but Bazarr 1.6 only reads form data
-    # on this endpoint. Keep nixarr's ordering and credential groups while
-    # replacing only the incompatible command.
-    bazarr-sync-config.serviceConfig.ExecStart = lib.mkForce "${lib.getExe bazarrSyncArrSettings}";
   };
 
   networking.firewall.allowedUDPPorts = [
@@ -293,16 +121,32 @@ in
   environment.systemPackages = [ mediaUnlinked ];
 
   systemd.tmpfiles.rules = [
+    "d ${paths.mediaRoot}/library 2775 root media - -"
+    "d ${paths.library.movies} 2775 root media - -"
+    "d ${paths.library.shows} 2775 root media - -"
+    "d ${paths.mediaRoot}/library/anime 2775 root media - -"
     "d ${torrentRoot} 2775 qbittorrent media - -"
     "d ${torrentRoot}/complete 2775 qbittorrent media - -"
     "d ${torrentRoot}/incomplete 2775 qbittorrent media - -"
   ];
 
   users = {
-    groups.arr-secrets = { };
+    groups = {
+      arr-secrets = { };
+      # Keep the shared media gid stable even if qBittorrent is disabled.
+      media.gid = 169;
+    };
     users = {
-      radarr.extraGroups = [ "arr-secrets" ];
-      sonarr.extraGroups = [ "arr-secrets" ];
+      ferrofin = {
+        isSystemUser = true;
+        group = "media";
+        description = "Ferrofin media server";
+      };
+      scryer = {
+        isSystemUser = true;
+        group = "media";
+        description = "Scryer media manager";
+      };
     };
   };
 }

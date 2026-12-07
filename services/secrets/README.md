@@ -19,7 +19,12 @@ Current secrets:
   for the CalCo assistant's OpenCode Go API key.
 - `onepacerr-jellyfin-password.age`: wired as
   `age.secrets.onepacerrJellyfinPassword` for the dedicated `onepacerr`
-  Jellyfin service account.
+  Ferrofin (Jellyfin-compatible) service account.
 - `qbittorrent-password.age`: wired as `age.secrets.qbittorrentPassword` and
-  readable by the `arr-secrets` group so Radarr and Sonarr settings-sync can
-  read it.
+  owned by `root:arr-secrets` with mode `0440`. The group has no login members,
+  so read it with `sudo cat /run/agenix/qbittorrentPassword` when configuring
+  Scryer's qBittorrent download client.
+- `scryer-admin-password.age`: wired as `age.secrets.scryerAdminPassword` for
+  Scryer's temporary bootstrap password for the `scryer_admin` user. It only
+  seeds a new database, but the credential must remain configured on every
+  start because `LoadCredential` is unconditional.
