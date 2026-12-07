@@ -22,7 +22,7 @@ in
   };
 
   services = {
-    homepage = {
+    dashboard = {
       local = 8082;
     };
 

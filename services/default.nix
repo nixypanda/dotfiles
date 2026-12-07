@@ -8,7 +8,7 @@ in
   imports = [
     ./bookorbit.nix
     ./calco.nix
-    ./dashboard.nix
+    ./dashboard
     ./hledger.nix
     ./home-assistant.nix
     ./media

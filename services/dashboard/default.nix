@@ -1,0 +1,232 @@
+{ homelab, pkgs, ... }:
+let
+  inherit (homelab)
+    finance
+    localUrl
+    services
+    tailnetUrl
+    ;
+
+  # Static files served by Glance under /assets/.
+  assets = pkgs.runCommand "glance-assets" { } ''
+    mkdir -p $out
+    cp ${pkgs.paisa.src}/brand/logo.svg $out/paisa.svg
+    cp ${pkgs.bookorbit}/lib/bookorbit/public/pwa-icon-source.svg $out/bookorbit.svg
+    cp ${./theme-sync.js} $out/theme-sync.js
+  '';
+
+  # Cache-bust the asset URL when theme-sync.js changes.
+  themeSyncVersion = builtins.substring 0 12 (builtins.hashFile "sha256" ./theme-sync.js);
+
+  site =
+    {
+      title,
+      url,
+      check-url,
+      icon,
+    }:
+    {
+      inherit
+        title
+        url
+        check-url
+        icon
+        ;
+    };
+in
+{
+  services.glance = {
+    enable = true;
+    # The Stremio link comes from the env file written by
+    # stremio-local-debrid, so its token never enters the Nix store.
+    environmentFile = "/var/lib/stremio-local-debrid/dashboard.env";
+
+    settings = {
+      server = {
+        host = "127.0.0.1";
+        port = services.dashboard.local;
+        proxied = true;
+        assets-path = "${assets}";
+      };
+
+      document.head = ''<script src="/assets/theme-sync.js?v=${themeSyncVersion}"></script>'';
+
+      pages = [
+        {
+          name = "Rivendell";
+          hide-desktop-navigation = true;
+          columns = [
+            {
+              size = "small";
+              widgets = [
+                {
+                  type = "server-stats";
+                  servers = [
+                    {
+                      type = "local";
+                      name = "Rivendell";
+                      hide-mountpoints-by-default = true;
+                      mountpoints."/" = {
+                        name = "Root";
+                        hide = false;
+                      };
+                    }
+                  ];
+                }
+              ];
+            }
+            {
+              size = "full";
+              widgets = [
+                {
+                  type = "search";
+                  search-engine = "duckduckgo";
+                }
+                {
+                  type = "monitor";
+                  title = "Apps";
+                  cache = "1m";
+                  sites = [
+                    (site {
+                      title = "CalCo";
+                      url = tailnetUrl services.calco.tailnet;
+                      check-url = "${localUrl services.calco.local}/api/health";
+                      icon = "${tailnetUrl services.calco.tailnet}/favicon-32x32.png";
+                    })
+                    (site {
+                      title = "Hedger";
+                      url = tailnetUrl finance.mine.hedgerTailnet;
+                      check-url = "${localUrl finance.mine.hedger}/api/v1/health/ready";
+                      icon = "${tailnetUrl finance.mine.hedgerTailnet}/icon.svg";
+                    })
+                    (site {
+                      title = "Paisa";
+                      url = tailnetUrl finance.mine.paisaTailnet;
+                      check-url = localUrl finance.mine.paisa;
+                      icon = "/assets/paisa.svg";
+                    })
+                    (site {
+                      title = "Home Assistant";
+                      url = tailnetUrl services.homeAssistant.tailnet;
+                      check-url = localUrl services.homeAssistant.local;
+                      icon = "di:home-assistant";
+                    })
+                    (site {
+                      title = "Pi-hole";
+                      url = tailnetUrl services.pihole.tailnet;
+                      check-url = localUrl services.pihole.local;
+                      icon = "di:pi-hole";
+                    })
+                  ];
+                }
+                {
+                  type = "monitor";
+                  title = "Media";
+                  cache = "1m";
+                  sites = [
+                    (site {
+                      title = "BookOrbit";
+                      url = tailnetUrl services.bookorbit.tailnet;
+                      check-url = localUrl services.bookorbit.local;
+                      icon = "/assets/bookorbit.svg";
+                    })
+                    (site {
+                      title = "Ferrofin";
+                      url = tailnetUrl services.ferrofin.tailnet;
+                      check-url = "${localUrl services.ferrofin.local}/web/";
+                      icon = "di:jellyfin";
+                    })
+                    (site {
+                      title = "SoulSync";
+                      url = tailnetUrl services.soulsync.tailnet;
+                      check-url = localUrl services.soulsync.local;
+                      icon = "${tailnetUrl services.soulsync.tailnet}/static/favicon.png";
+                    })
+                  ];
+                }
+                {
+                  type = "monitor";
+                  title = "Automation";
+                  cache = "1m";
+                  sites = [
+                    (site {
+                      title = "Scryer";
+                      url = tailnetUrl services.scryer.tailnet;
+                      check-url = localUrl services.scryer.local;
+                      icon = "${tailnetUrl services.scryer.tailnet}/favicon.ico";
+                    })
+                    (site {
+                      title = "Prowlarr";
+                      url = tailnetUrl services.prowlarr.tailnet;
+                      check-url = localUrl services.prowlarr.local;
+                      icon = "di:prowlarr";
+                    })
+                    (site {
+                      title = "OnePacerr";
+                      url = tailnetUrl services.onepacerr.tailnet;
+                      check-url = "${localUrl services.onepacerr.local}/api/v1/healthz";
+                      icon = "mdi:pirate";
+                    })
+                    (site {
+                      title = "qBittorrent";
+                      url = tailnetUrl services.qbittorrent.tailnet;
+                      check-url = localUrl services.qbittorrent.webui;
+                      icon = "di:qbittorrent";
+                    })
+                    (site {
+                      title = "Stremio Local Debrid";
+                      url = "\${STREMIO_LOCAL_DEBRID_URL}";
+                      check-url = "\${STREMIO_LOCAL_DEBRID_MONITOR}";
+                      icon = "di:stremio";
+                    })
+                  ];
+                }
+                {
+                  type = "bookmarks";
+                  title = "External Links";
+                  groups = [
+                    {
+                      links = [
+                        {
+                          title = "TP-Link Modem";
+                          url = "http://192.168.0.1";
+                          description = "Modem administration";
+                          icon = "mdi:router-wireless";
+                        }
+                        {
+                          title = "Native TV";
+                          url = "http://192.168.0.135:8080/";
+                          description = "Native TV dashboard";
+                          icon = "mdi:television";
+                        }
+                        {
+                          title = "Tailscale";
+                          url = "https://console.tailscale.com/admin/machines";
+                          description = "Tailnet devices and administration";
+                          icon = "di:tailscale";
+                        }
+                      ];
+                    }
+                  ];
+                }
+              ];
+            }
+          ];
+        }
+      ];
+    };
+  };
+
+  # The dashboard link comes from a runtime-generated environment file, so
+  # start it after the addon has written the current tokenized URL.
+  systemd.services.glance = {
+    wants = [ "stremio-local-debrid.service" ];
+    after = [ "stremio-local-debrid.service" ];
+    # Fallbacks so Glance still starts (Stremio shown as down) when the env
+    # file has not been written yet; values from the env file override these.
+    environment = {
+      STREMIO_LOCAL_DEBRID_URL = tailnetUrl services.stremioLocalDebrid.tailnet;
+      STREMIO_LOCAL_DEBRID_MONITOR = localUrl services.stremioLocalDebrid.local;
+    };
+  };
+}

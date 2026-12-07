@@ -43,22 +43,26 @@ in
     };
   };
 
-  # Keep the environment file available even before the first successful start.
-  systemd.tmpfiles.rules = [ "f ${stateDir}/homepage.env 0600 stremio media - -" ];
+  systemd.tmpfiles.rules = [
+    # Keep the environment file available even before the first successful start.
+    "f ${stateDir}/dashboard.env 0600 stremio media - -"
+    # Remove the pre-Glance env file, which held a token-bearing URL.
+    "r ${stateDir}/homepage.env"
+  ];
 
   # Upstream prepares the private config and preserves the existing token first.
-  # Only this Homepage-specific adapter remains local; no secret enters the store.
+  # Only this dashboard (Glance) adapter remains local; no secret enters the store.
   systemd.services.stremio-local-debrid.preStart = lib.mkAfter ''
     umask 077
-    homepage_env=${lib.escapeShellArg "${stateDir}/homepage.env"}
-    trap 'rm -f "$homepage_env.tmp"' EXIT
+    dashboard_env=${lib.escapeShellArg "${stateDir}/dashboard.env"}
+    trap 'rm -f "$dashboard_env.tmp"' EXIT
     ${lib.getExe pkgs.jq} -r \
       --arg monitor "http://127.0.0.1:${toString ports.stremioLocalDebrid.local}" \
-      '"HOMEPAGE_VAR_STREMIO_LOCAL_DEBRID_URL=\(.baseUrl | rtrimstr("/"))/\(.token)/",
-       "HOMEPAGE_VAR_STREMIO_LOCAL_DEBRID_MONITOR=\($monitor)/\(.token)/"' \
-      "$STREMIO_LOCAL_DEBRID_CONFIG" > "$homepage_env.tmp"
-    chmod 600 "$homepage_env.tmp"
-    mv -f "$homepage_env.tmp" "$homepage_env"
+      '"STREMIO_LOCAL_DEBRID_URL=\(.baseUrl | rtrimstr("/"))/\(.token)/",
+       "STREMIO_LOCAL_DEBRID_MONITOR=\($monitor)/\(.token)/"' \
+      "$STREMIO_LOCAL_DEBRID_CONFIG" > "$dashboard_env.tmp"
+    chmod 600 "$dashboard_env.tmp"
+    mv -f "$dashboard_env.tmp" "$dashboard_env"
     trap - EXIT
   '';
 }
