@@ -47,15 +47,15 @@ in
     };
 
     onepacerr = {
-      description = "One Pace automatic downloader and Jellyfin organizer";
+      description = "One Pace automatic downloader and Ferrofin organizer";
       wantedBy = [ "multi-user.target" ];
       after = [
-        "jellyfin.service"
+        "ferrofin.service"
         "network-online.target"
         "qbittorrent.service"
       ];
       wants = [
-        "jellyfin.service"
+        "ferrofin.service"
         "network-online.target"
         "qbittorrent.service"
       ];
@@ -85,7 +85,7 @@ in
         LIBRARY_CREATE_SHOW_IF_NOT_FOUND = "true";
         LIBRARY_USE_HARDLINKS = "true";
 
-        JELLYFIN_URL = "http://127.0.0.1:${toString ports.jellyfin.local}";
+        JELLYFIN_URL = "http://127.0.0.1:${toString ports.ferrofin.local}";
         JELLYFIN_USERNAME = "onepacerr";
         JELLYFIN_LIBRARY_NAME = "Shows";
 

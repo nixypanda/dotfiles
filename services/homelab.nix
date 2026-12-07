@@ -22,11 +22,6 @@ in
   };
 
   services = {
-    bazarr = {
-      local = 6767;
-      tailnet = 9470;
-    };
-
     homepage = {
       local = 8082;
     };
@@ -36,14 +31,9 @@ in
       tailnet = 9477;
     };
 
-    jellyfin = {
+    ferrofin = {
       local = 8096;
       tailnet = 9443;
-    };
-
-    seerr = {
-      local = 5055;
-      tailnet = 9444;
     };
 
     qbittorrent = {
@@ -51,11 +41,6 @@ in
       syncApi = 8085;
       peer = 58181;
       tailnet = 9445;
-    };
-
-    radarr = {
-      local = 7878;
-      tailnet = 9446;
     };
 
     rex = {
@@ -72,9 +57,9 @@ in
       tailnet = 9448;
     };
 
-    sonarr = {
-      local = 8989;
-      tailnet = 9449;
+    scryer = {
+      local = 8686;
+      tailnet = 9471;
     };
 
     onepacerr = {

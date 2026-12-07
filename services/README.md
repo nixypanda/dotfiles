@@ -21,7 +21,9 @@ Selected endpoints at `https://srt-n01-rivendell.taila65e7f.ts.net:<port>`:
 
 | Service | HTTPS port | Application listener |
 | --- | --- | --- |
+| Ferrofin | 9443 | `127.0.0.1:8096` |
 | Hedger | 9450 | `127.0.0.1:8083` (nginx) |
+| Scryer | 9471 | `127.0.0.1:8686` |
 | Stremio Local Debrid | 9474 | `127.0.0.1:7810` |
 | SoulSync | 9476 | `127.0.0.1:8008` |
 | Home Assistant | 9477 | LAN port 8123 |
@@ -194,34 +196,68 @@ modules, and separate application modules. Deployment handles:
 - Service/firewall ports, Caddy access, and Homepage links.
 - Media users/groups and state directories.
 - qBittorrent paths, Web UI username, and PBKDF2 password hash.
-- qBittorrent download-client registration in Radarr and Sonarr.
-- Radarr and Sonarr registration in Prowlarr, plus Bazarr connections
-  to Radarr and Sonarr.
-- Radarr/Sonarr quality profiles, custom formats, quality sizes, and Jellyfin
-  naming through daily Recyclarr sync.
+- qBittorrent availability for Scryer's download client.
+- Scryer service, state, library roots, and bootstrap administrator secret.
+- Ferrofin service and in-place adoption of the Jellyfin database.
 - BookOrbit service, runtime secrets, and shared library directories.
 - Pi-hole upstreams and local DNS records.
 
-Application accounts, pairing, and first-run database state require the manual
-steps below. Back up state after setup and before upgrades. Media-stack state
-is under `/srv/.state/nixarr/`; BookOrbit uses `/srv/.state/bookorbit` plus its
-PostgreSQL database and runtime secrets. Other application state
-paths are listed in `paths.nix`, with Hedger paths documented above. State
-backups do not include media libraries such as `/srv/media/library/audiobooks`;
-back up media separately.
+Application accounts, pairing, and first-run database state are configured
+through each service's section or its live UI. Back up state after setup and
+before upgrades. Ferrofin keeps the
+adopted Jellyfin state in `/srv/.state/ferrofin`, Scryer in
+`/srv/.state/scryer`, and the remaining nixarr services (qBittorrent and
+Prowlarr) in `/srv/.state/nixarr`. BookOrbit uses `/srv/.state/bookorbit` plus
+its PostgreSQL database and runtime secrets. Other application state paths are
+listed in `paths.nix`, with Hedger paths documented above. State backups do not
+include media libraries such as `/srv/media/library/audiobooks`; back up media
+separately.
+
+## Media stack
+
+Ferrofin and Scryer replace Jellyfin, Sonarr, Radarr, Bazarr, Seerr, and
+Recyclarr. qBittorrent and Prowlarr remain.
+
+- Ferrofin serves the adopted Jellyfin 12.4 database from
+  `/srv/.state/ferrofin/data/data/jellyfin.db`. It listens on `0.0.0.0:8096`
+  for LAN clients and at
+  `https://srt-n01-rivendell.taila65e7f.ts.net:9443` through Caddy. It uses
+  the upstream `jellyfin-web` and `jellyfin-ffmpeg`; those are frontend and
+  transcode dependencies, not the Jellyfin server.
+- Scryer uses `/srv/.state/scryer` and is exposed at
+  `https://srt-n01-rivendell.taila65e7f.ts.net:9471`. The administrator is
+  `scryer_admin`; the reserved `admin` account is disabled. Movies and Series
+  use `/srv/media/library/{movies,shows}`, the global quality profile is `4k`
+  with the Balanced persona, and qBittorrent, Prowlarr, and Ferrofin are
+  connected. Keep `One Pace` unmonitored because OnePacerr owns that
+  hardlinked tree.
+- Pre-cutover backups remain in `/srv/.state/cutover-backups`; remove them
+  after the soak period.
 
 ## Secrets
 
 The qBittorrent Web UI password is encrypted with agenix and decrypted at
-runtime to `/run/agenix/qbittorrentPassword`. It is used both as the qBittorrent
-login credential and by the Radarr/Sonarr settings-sync jobs to authenticate as
-a download client.
+runtime to `/run/agenix/qbittorrentPassword`. Read it with
+`sudo cat /run/agenix/qbittorrentPassword` when adding qBittorrent as Scryer's
+download client; the qBittorrent username is `qbittorrent_admin`. The
+`arr-secrets` group remains on the file for compatibility but currently has no
+login users, so use `sudo`.
+
+The Scryer bootstrap administrator username is `scryer_admin`; the password is
+decrypted to `/run/agenix/scryerAdminPassword`. Scryer reads it through a
+systemd credential when it seeds a new database. First login requires a
+different password; later restarts keep the database password. The reserved
+`admin` account is disabled by `SCRYER_DISABLE_DEFAULT_ADMIN` and does not
+accept logins. Keep the agenix secret configured even after first login:
+`LoadCredential` is evaluated on every start, and a missing secret leaves
+Scryer unable to start.
 
 OnePacerr runs directly as a native Node.js systemd service. It monitors One
 Pace releases, queues missing or updated episodes in qBittorrent, and hard-links
-completed downloads into the Jellyfin shows library. Both its qBittorrent and
-Jellyfin passwords are decrypted by agenix under `/run/agenix/` and passed to
-the service with systemd `LoadCredential`; neither is copied into the Nix store.
+completed downloads into the Ferrofin (Jellyfin-compatible) shows library. Both
+its qBittorrent and Ferrofin passwords are decrypted by agenix under
+`/run/agenix/` and passed to the service with systemd `LoadCredential`; neither
+is copied into the Nix store.
 
 The PBKDF2-SHA512 hash in `services/media/default.nix` is what qBittorrent stores — this is a
 one-way hash, not a plaintext secret, and is safe in the Nix store.
@@ -237,37 +273,5 @@ dk = hashlib.pbkdf2_hmac("sha512", password, salt, 100000)
 print(f"@ByteArray({base64.b64encode(salt).decode()}:{base64.b64encode(dk).decode()})")
 ```
 
-API keys for the *arr stack are managed internally by nixarr. Use
+Prowlarr API keys are managed internally by nixarr. Use
 `sudo nixarr list-api-keys` on the server to view them.
-
-## First Setup
-
-The following still needs one-time manual setup in the web UI:
-
-1. Radarr — Settings → Media Management → add root folder
-   `/srv/media/library/movies`
-2. Sonarr — Settings → Media Management → add root folder
-   `/srv/media/library/shows`
-3. [SoulSync](#soulsync) — configure download sources and music request policies.
-4. Jellyfin — first-run wizard: create an administrator, then add
-   `/srv/media/library/movies` as Movies and `/srv/media/library/shows` as TV
-   Shows
-5. Seerr — first-run wizard: connect Jellyfin URL, connect Radarr/Sonarr (API keys from `sudo nixarr list-api-keys`)
-6. BookOrbit — follow the bootstrap instructions above and add libraries at
-   `/books/books`, `/books/manga`, and `/books/audiobooks`.
-7. Prowlarr indexers — add them via the web UI, or declare them under
-   `nixarr.prowlarr.settings-sync.indexers` in `services/media/default.nix`
-8. Bazarr — open `https://srt-n01-rivendell.taila65e7f.ts.net:9470`, then:
-   - add the desired subtitle languages and create default language profiles
-     for movies and series
-   - enable subtitle providers such as OpenSubtitles.com
-   - keep `Use Embedded Subtitles` enabled and enable
-     `Ignore Embedded PGS Subtitles`, so bitmap PGS tracks do not satisfy the
-     profile
-   - leave `Use Original Format` disabled in the language profiles to save
-     downloaded text subtitles as SRT
-9. After Recyclarr's first sync, select `[SQP] SQP-1 WEB (2160p)` as Seerr's
-   Radarr quality profile and `WEB-2160p + 1080p fallback` as its Sonarr quality
-   profile. Bulk-edit existing movies and series in Radarr and Sonarr to use the
-   corresponding profiles; Recyclarr manages profiles but does not assign them
-   to library items.

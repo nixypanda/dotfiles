@@ -131,11 +131,11 @@ in
             };
           }
           {
-            Jellyfin = {
+            Ferrofin = {
               icon = "jellyfin.png";
-              href = tailnetUrl services.jellyfin.tailnet;
+              href = tailnetUrl services.ferrofin.tailnet;
               description = "Movies, TV, and anime";
-              siteMonitor = localUrl services.jellyfin.local;
+              siteMonitor = "${localUrl services.ferrofin.local}/web/";
             };
           }
           {
@@ -146,32 +146,16 @@ in
               siteMonitor = localUrl services.soulsync.local;
             };
           }
-          {
-            Seerr = {
-              icon = "jellyseerr.png";
-              href = tailnetUrl services.seerr.tailnet;
-              description = "Media requests";
-              siteMonitor = localUrl services.seerr.local;
-            };
-          }
         ];
       }
       {
         Automation = [
           {
-            Radarr = {
-              icon = "radarr.png";
-              href = tailnetUrl services.radarr.tailnet;
-              description = "Movie automation";
-              siteMonitor = localUrl services.radarr.local;
-            };
-          }
-          {
-            Sonarr = {
-              icon = "sonarr.png";
-              href = tailnetUrl services.sonarr.tailnet;
-              description = "TV and anime automation";
-              siteMonitor = localUrl services.sonarr.local;
+            Scryer = {
+              icon = "mdi-movie-search";
+              href = tailnetUrl services.scryer.tailnet;
+              description = "Movies and TV automation";
+              siteMonitor = localUrl services.scryer.local;
             };
           }
           {
@@ -183,18 +167,10 @@ in
             };
           }
           {
-            Bazarr = {
-              icon = "bazarr.png";
-              href = tailnetUrl services.bazarr.tailnet;
-              description = "Subtitle automation";
-              siteMonitor = localUrl services.bazarr.local;
-            };
-          }
-          {
             OnePacerr = {
               icon = "onepacerr.png";
               href = tailnetUrl services.onepacerr.tailnet;
-              description = "One Pace automatic downloader and Jellyfin organizer";
+              description = "One Pace automatic downloader and Ferrofin organizer";
               siteMonitor = "${localUrl services.onepacerr.local}/api/v1/healthz";
             };
           }
