@@ -120,10 +120,6 @@ let
       description = "Echap's Stalkerware Indicators";
     }
     {
-      url = "https://urlhaus.abuse.ch/downloads/hostfile/";
-      description = "URLhaus Malicious URL blocklist";
-    }
-    {
       url = "https://lists.cyberhost.uk/malware.txt";
       description = "CyberHost.uk Malware Domains";
     }
@@ -176,7 +172,10 @@ in
 
     pihole-web = {
       enable = true;
-      hostName = "pi.hole";
+      # FTL 6.8+ rejects requests whose Host header is not a name it knows when
+      # no password is set. Caddy forwards the tailnet hostname, so make that
+      # Pi-hole's webserver domain. IPs and pi.hole remain accepted.
+      hostName = homelab.tailnetHost;
       ports = [ homelab.services.pihole.local ];
     };
   };
