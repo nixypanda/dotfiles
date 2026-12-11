@@ -22,7 +22,7 @@ in
   };
 
   cache = {
-    stremioDebrid = "${mediaRoot}/cache/stremio-debrid";
+    stremioDebrief = "${mediaRoot}/cache/stremio-debrief";
   };
 
   state = {

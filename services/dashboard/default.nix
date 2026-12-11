@@ -38,8 +38,8 @@ in
   services.glance = {
     enable = true;
     # The Stremio link comes from the env file written by
-    # stremio-local-debrid, so its token never enters the Nix store.
-    environmentFile = "/var/lib/stremio-local-debrid/dashboard.env";
+    # stremio-debrief, so its token never enters the Nix store.
+    environmentFile = "/var/lib/stremio-debrief/dashboard.env";
 
     settings = {
       server = {
@@ -174,9 +174,9 @@ in
                       icon = "di:qbittorrent";
                     })
                     (site {
-                      title = "Stremio Local Debrid";
-                      url = "\${STREMIO_LOCAL_DEBRID_URL}";
-                      check-url = "\${STREMIO_LOCAL_DEBRID_MONITOR}";
+                      title = "Stremio Debrief";
+                      url = "\${STREMIO_DEBRIEF_URL}";
+                      check-url = "\${STREMIO_DEBRIEF_MONITOR}";
                       icon = "di:stremio";
                     })
                   ];
@@ -220,13 +220,13 @@ in
   # The dashboard link comes from a runtime-generated environment file, so
   # start it after the addon has written the current tokenized URL.
   systemd.services.glance = {
-    wants = [ "stremio-local-debrid.service" ];
-    after = [ "stremio-local-debrid.service" ];
+    wants = [ "stremio-debrief.service" ];
+    after = [ "stremio-debrief.service" ];
     # Fallbacks so Glance still starts (Stremio shown as down) when the env
     # file has not been written yet; values from the env file override these.
     environment = {
-      STREMIO_LOCAL_DEBRID_URL = tailnetUrl services.stremioLocalDebrid.tailnet;
-      STREMIO_LOCAL_DEBRID_MONITOR = localUrl services.stremioLocalDebrid.local;
+      STREMIO_DEBRIEF_URL = tailnetUrl services.stremioDebrief.tailnet;
+      STREMIO_DEBRIEF_MONITOR = localUrl services.stremioDebrief.local;
     };
   };
 }

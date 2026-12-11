@@ -17,7 +17,7 @@ in
     ./reverse-proxy.nix
     ./rex.nix
     ./soulsync.nix
-    ./stremio-local-debrid.nix
+    ./stremio-debrief.nix
   ];
 
   options.homelab.mediaServices = lib.mkOption {

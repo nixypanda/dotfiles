@@ -81,9 +81,10 @@ in
       tailnet = 9478;
     };
 
-    stremioLocalDebrid = {
-      local = 7810;
-      tailnet = 9474;
+    stremioDebrief = {
+      local = 7811;
+      tailnet = 9479;
+      peer = 4240;
     };
 
     soulsync = {

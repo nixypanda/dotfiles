@@ -290,22 +290,6 @@
         "type": "github"
       }
     },
-    "nvim-dadbod-ssh": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1716107841,
-        "narHash": "sha256-AU7I/zqeTR0Im0URi35yfMSqjZZL3uQsjmZziUjaGkw=",
-        "owner": "pbogut",
-        "repo": "vim-dadbod-ssh",
-        "rev": "9bce775ee76c3dd6d7508dcd9eb276b36133d710",
-        "type": "github"
-      },
-      "original": {
-        "owner": "pbogut",
-        "repo": "vim-dadbod-ssh",
-        "type": "github"
-      }
-    },
     "onepacerr-ui": {
       "inputs": {
         "flake-utils": "flake-utils_2",
@@ -377,9 +361,9 @@
         "opencode-rex-status": "opencode-rex-status",
         "rex": "rex",
         "ropify-src": "ropify-src",
-        "stremio-local-debrid": "stremio-local-debrid",
-        "vim-dadbod-ssh-src": "nvim-dadbod-ssh",
-        "tokyonight-merino-src": "tokyonight-merino-src"
+        "stremio-debrief": "stremio-debrief",
+        "tokyonight-merino-src": "tokyonight-merino-src",
+        "vim-dadbod-ssh-src": "vim-dadbod-ssh-src"
       }
     },
     "ropify-src": {
@@ -437,24 +421,24 @@
         "type": "github"
       }
     },
-    "stremio-local-debrid": {
+    "stremio-debrief": {
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1796245666,
-        "narHash": "sha256-v5RXWvrb3DBS+4zeiJW2e2TXLspy3vhxkPmrZRHkTCg=",
+        "lastModified": 1796973576,
+        "narHash": "sha256-nEhRlhKTtnxIkyn3gjWGrt2toCOFfvGWpQN2xV9kqos=",
         "owner": "nixypanda",
-        "repo": "stremio-local-debrid",
-        "rev": "ab6e3f5fc023eb585f96ff4c70cd615928b12e4d",
+        "repo": "stremio-debrief",
+        "rev": "bb63b956a632641ae95421c291c07e72d0494c7d",
         "type": "github"
       },
       "original": {
         "owner": "nixypanda",
         "ref": "main",
-        "repo": "stremio-local-debrid",
+        "repo": "stremio-debrief",
         "type": "github"
       }
     },
@@ -522,6 +506,22 @@
       "original": {
         "owner": "numtide",
         "repo": "treefmt-nix",
+        "type": "github"
+      }
+    },
+    "vim-dadbod-ssh-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1716107841,
+        "narHash": "sha256-AU7I/zqeTR0Im0URi35yfMSqjZZL3uQsjmZziUjaGkw=",
+        "owner": "pbogut",
+        "repo": "vim-dadbod-ssh",
+        "rev": "9bce775ee76c3dd6d7508dcd9eb276b36133d710",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pbogut",
+        "repo": "vim-dadbod-ssh",
         "type": "github"
       }
     },
