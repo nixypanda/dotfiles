@@ -6,3 +6,5 @@ result
 PLAN_*
 
 passes
+
+.playwright-mcp/
