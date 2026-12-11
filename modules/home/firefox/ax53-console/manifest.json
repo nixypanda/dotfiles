@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "AX53 local profile controls",
+  "version": "0.3.0",
+  "browser_specific_settings": {"gecko":{"id":"ax53-console@local.invalid","strict_min_version":"140.0","data_collection_permissions":{"required":["none"]}}},
+  "description": "Show local AX53 profiles using the signed-in router console.",
+  "content_scripts": [{
+    "matches": ["http://192.168.0.1/webpages/*", "https://192.168.0.1/webpages/*"],
+    "js": ["panel.js"],
+    "world": "MAIN",
+    "run_at": "document_idle"
+  }]
+}

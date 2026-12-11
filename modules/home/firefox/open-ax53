@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+exec nix run nixpkgs#web-ext -- run --no-reload --source-dir "$dir/ax53-console" \
+  --firefox /Applications/Firefox.app/Contents/MacOS/firefox \
+  --start-url http://192.168.0.1/webpages/index.html
