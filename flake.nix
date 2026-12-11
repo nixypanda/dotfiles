@@ -15,8 +15,8 @@
       url = "github:nix-media-server/nixarr";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    stremio-local-debrid = {
-      url = "github:nixypanda/stremio-local-debrid/main";
+    stremio-debrief = {
+      url = "github:nixypanda/stremio-debrief/main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rex = {
@@ -82,7 +82,7 @@
       agenix,
       darwin,
       nixarr,
-      stremio-local-debrid,
+      stremio-debrief,
       rex,
       calco,
       onepacerr-ui,
@@ -191,7 +191,7 @@
             ./hosts/${name}/configuration.nix
             agenix.nixosModules.default
             nixarr.nixosModules.default
-            stremio-local-debrid.nixosModules.default
+            stremio-debrief.nixosModules.default
             rex.nixosModules.default
             calco.nixosModules.default
             hedger.nixosModules.default

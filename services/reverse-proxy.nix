@@ -69,8 +69,7 @@ let
     "${tailnetUrl services.pihole.tailnet}".extraConfig = proxy services.pihole.local;
     "${tailnetUrl services.scryer.tailnet}".extraConfig = proxy services.scryer.local;
     "${tailnetUrl services.bookorbit.tailnet}".extraConfig = proxy services.bookorbit.local;
-    "${tailnetUrl services.stremioLocalDebrid.tailnet}".extraConfig =
-      proxy services.stremioLocalDebrid.local;
+    "${tailnetUrl services.stremioDebrief.tailnet}".extraConfig = proxy services.stremioDebrief.local;
   };
 
   financeHosts = {

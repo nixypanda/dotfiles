@@ -24,7 +24,7 @@ Selected endpoints at `https://srt-n01-rivendell.taila65e7f.ts.net:<port>`:
 | Ferrofin | 9443 | `127.0.0.1:8096` |
 | Hedger | 9450 | `127.0.0.1:8083` (nginx) |
 | Scryer | 9471 | `127.0.0.1:8686` |
-| Stremio Local Debrid | 9474 | `127.0.0.1:7810` |
+| Stremio Debrief | 9479 | `127.0.0.1:7811` |
 | SoulSync | 9476 | `127.0.0.1:8008` |
 | Home Assistant | 9477 | LAN port 8123 |
 | BookOrbit | 9478 | `127.0.0.1:3000` |
@@ -77,36 +77,32 @@ automations, scripts, and scenes persist in `/srv/.state/home-assistant`;
 the writable YAML includes are initialized only when absent. Back up this
 directory to preserve onboarding and device configuration.
 
-## Stremio Local Debrid
+## Stremio Debrief
 
-`stremio-local-debrid` runs a Stremio addon that downloads Torrentio torrents on
-Rivendell. Downloads continue to completion after the player closes, and later
-plays reuse the on-disk cache. Clients play the cached HTTP stream over the
-tailnet.
+`stremio-debrief` runs a Stremio addon that downloads Torrentio torrents on
+Rivendell with its embedded native (librqbit) backend. Downloads continue to
+completion after the player closes, and later plays reuse the on-disk cache.
+Clients play the cached HTTP stream over the tailnet.
 
-- Addon manifest: `https://srt-n01-rivendell.taila65e7f.ts.net:9474/<token>/manifest.json`
-- Status dashboard: `https://srt-n01-rivendell.taila65e7f.ts.net:9474/<token>/`
-- The token and both URLs are generated on first start. Read them with
-  `sudo cat /var/lib/stremio-local-debrid/addon-url.txt`.
+- Addon manifest: `https://srt-n01-rivendell.taila65e7f.ts.net:9479/<token>/manifest.json`
+- Status dashboard: `https://srt-n01-rivendell.taila65e7f.ts.net:9479/<token>/`
+- It generates the token and both URLs on first start. Read them with
+  `sudo cat /var/lib/stremio-debrief/addon-url.txt`.
 - Glance links to the status dashboard through a runtime-generated
   environment file, so the token never enters the Nix store or the repo.
-- Cache: `/srv/media/cache/stremio-debrid` (100 GiB budget, 10 GiB free-space
-  reserve). The upstream module keeps the cache private to the `stremio` user
-  (directory mode `0700`); existing downloads stay in place.
+- Cache: `/srv/media/cache/stremio-debrief` (200 GiB budget, 10 GiB free-space
+  reserve).
 - Torrentio defaults to `https://torrentio.strem.fun/manifest.json`. Replace
-  `settings.sources` in `services/stremio-local-debrid.nix` for public provider or
+  `settings.sources` in `services/stremio-debrief.nix` for public provider or
   filter settings. For credential-bearing URLs, use the upstream module's
   `configFile` option with a private runtime JSON file, never a Nix store path.
 - Install the addon once in Stremio; the account syncs it to the other devices.
-  Pick a "Local Cache" source to download and stream from Rivendell.
-- The package and hardened NixOS service come from the `stremio-local-debrid`
+- The package and hardened NixOS service come from the `stremio-debrief`
   flake input, tracking `main` with a lockfile pin. Local configuration adds the
   Glance environment-file adapter and Rivendell's media-mount safeguards.
-- Torrent transfers use TCP; native uTP and WebRTC are intentionally unavailable.
-- Migration reuses `/var/lib/stremio-local-debrid/token`, so addon URLs do not
-  change and clients do not need to reinstall the addon. Back up this token and
-  the state directory before deployment; the previous NixOS generation remains
-  available for rollback.
+- The native backend listens on peer port 4240 (TCP and UDP, for DHT). The
+  firewall allows it; router forwarding for 4240 is still required for
+  incoming peers and lives outside Nix.
 
 ## BookOrbit
 
