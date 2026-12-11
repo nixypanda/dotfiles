@@ -224,6 +224,22 @@ forecast-home host="":
         sort |
         nl
 
+# Show live per-service and per-runtime RAM use on a NixOS host.
+ram-usage host="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd "{{ repo }}"
+    {{ host_helpers }}
+
+    host=$(resolve_host "{{ host }}")
+    read -r platform user <<<"$(host_record "$host")"
+    if [ "$platform" != "nixos" ]; then
+        echo "ram-usage: '${host}' is not a NixOS host" >&2
+        exit 1
+    fi
+
+    ./scripts/ram-usage.sh "$host" "$user"
+
 # Update every flake input and the custom package versions/dependency hashes.
 update-flake:
     cd "{{ repo }}" && nix flake update --flake .
