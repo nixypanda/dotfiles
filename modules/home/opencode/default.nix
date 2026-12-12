@@ -74,6 +74,14 @@ let
         type = "remote";
         url = "https://srt-n01-rivendell.taila65e7f.ts.net:9481/mcp";
       };
+      # The API key is created in CalCo's UI (read or read_write scope) and
+      # supplied through the CALCO_MCP_API_KEY environment variable.
+      calco = {
+        type = "remote";
+        url = "https://srt-n01-rivendell.taila65e7f.ts.net:9464/api/mcp";
+        oauth = false;
+        headers.Authorization = "Bearer {env:CALCO_MCP_API_KEY}";
+      };
     };
     agents = {
       build.permissions = permissions;
