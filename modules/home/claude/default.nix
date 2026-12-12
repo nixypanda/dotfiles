@@ -129,6 +129,7 @@ let
     "adv-review"
     "orchestrate"
     "pr-followup"
+    "ship-pr"
     "test-audit"
   ];
 
