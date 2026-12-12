@@ -34,6 +34,7 @@ units=(
   glance
   hedger-mine
   home-assistant
+  navidrome
   nginx
   onepacerr
   paisa-mine
@@ -44,7 +45,8 @@ units=(
   qui
   rex-login-server
   scryer
-  soulsync
+  slskd
+  soulbeet
   stremio-debrief
 )
 
@@ -56,6 +58,7 @@ declare -A names=(
   [glance]='Glance'
   [hedger-mine]='Hedger'
   [home-assistant]='Home Assistant'
+  [navidrome]='Navidrome'
   [nginx]='Nginx'
   [onepacerr]='OnePacerr'
   [paisa-mine]='Paisa'
@@ -66,7 +69,8 @@ declare -A names=(
   [qui]='Qui'
   [rex-login-server]='Rex login server'
   [scryer]='Scryer'
-  [soulsync]='SoulSync'
+  [slskd]='slskd'
+  [soulbeet]='Soulbeet'
   [stremio-debrief]='Stremio Debrief'
 )
 
@@ -78,6 +82,7 @@ declare -A runtimes=(
   [glance]=Go
   [hedger-mine]=Haskell
   [home-assistant]=Python
+  [navidrome]=Go
   [nginx]=C/C++
   [onepacerr]=Node.js
   [paisa-mine]=Go
@@ -88,7 +93,8 @@ declare -A runtimes=(
   [qui]=Go
   [rex-login-server]=Go
   [scryer]=Rust
-  [soulsync]=Python
+  [slskd]=.NET
+  [soulbeet]=Rust
   [stremio-debrief]=Rust
 )
 

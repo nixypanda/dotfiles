@@ -25,44 +25,80 @@ Selected endpoints at `https://srt-n01-rivendell.taila65e7f.ts.net:<port>`:
 | Hedger | 9450 | `127.0.0.1:8083` (nginx) |
 | Scryer | 9471 | `127.0.0.1:8686` |
 | Stremio Debrief | 9479 | `127.0.0.1:7811` |
-| SoulSync | 9476 | `127.0.0.1:8008` |
+| Navidrome | 9480 | `127.0.0.1:4533` |
+| Soulbeet | 9481 | `127.0.0.1:9765` |
 | Home Assistant | 9477 | LAN port 8123 |
 | BookOrbit | 9478 | `127.0.0.1:3000` |
 
 The localhost listeners are not opened in the firewall. Home Assistant also
 allows direct LAN access for onboarding and device control.
 
-## SoulSync
+## Soulbeet + Navidrome + slskd
 
-SoulSync handles music requests, downloads, library management, and playback in
-Standalone mode. It runs in the shared `media` group. Application state lives in
-`/srv/.state/soulsync`, raw downloads in `/srv/media/downloads/soulsync`, and new
-imports in `/srv/media/library/music`. Keep `/srv/media/library/music-soulsync`
-as an additional music library so earlier downloads remain available in place.
-The service sandbox allows writes to both music roots. Existing hard links
-are left intact, so in-place edits may also affect their linked copies.
+Native services (no containers): Navidrome serves music and Subsonic at
+`https://srt-n01-rivendell.taila65e7f.ts.net:9480` (loopback
+`127.0.0.1:4533`), Soulbeet provides discovery/downloads/library management
+at `https://srt-n01-rivendell.taila65e7f.ts.net:9481` (loopback
+`127.0.0.1:9765`), and slskd is the Soulseek client on loopback
+`127.0.0.1:5030` (peer port 50300). State lives in `/srv/.state/navidrome`
+(the module's fixed `/var/lib/slskd` app directory is the exception for slskd)
+and `/srv/.state/soulbeet`; slskd downloads land in
+`/srv/media/downloads/soulbeet`, and Navidrome's library is
+`/srv/media/library/music/_default` while Soulbeet files per-user libraries
+under `/srv/media/library/music/<username>`. `_default` stays empty and
+`0700` navidrome-owned (Soulbeet does not need access to it).
 
-Hiding podcasts, audiobooks, or video in the setup wizard is a UI preference;
-it does not disable their backends.
+slskd is **enabled at cutover** (Change B): Soulseek allows one session per
+username, so SoulSync was stopped at cutover before slskd started and has
+since been removed (Change C). `services.slskd.enable` is `true`
+and `"slskd"` is in `homelab.mediaServices`. The Soulseek account credentials
+were not recoverable from SoulSync — it only ever held an slskd URL/API key
+(still at the `host.docker.internal` example defaults, with no slskd
+listening on Rivendell before cutover), never Soulseek credentials — so the
+real `SLSKD_SLSK_USERNAME`/`SLSKD_SLSK_PASSWORD` values are now filled in
+`slskd.env.age` (no `TODO-REPLACE-ME` placeholders; credential values are
+never in the repo); the generated slskd web/API credentials remain backed up
+in `passes/slskd-web` and `passes/slskd-api-key`. Verify the web bind stays
+loopback-only (`settings.web.ip_address = "127.0.0.1"`; slskd 0.26.2
+otherwise defaults the web listener to `[::]`). At cutover, slskd shares the
+whole music library for uploads
+(`shares.directories = paths.library.music`), so Soulseek peers can fetch
+any file under `/srv/media/library/music`.
 
-Nix seeds paths and Standalone mode into `config.json`. SoulSync uses its
-database as the primary configuration store after first boot, so apply changes
-to an existing instance in the UI or API as well:
+Existing database: `/srv/.state/navidrome` predates this deployment and
+already holds a `navidrome_admin` account (password in `passes/navidrome`)
+plus a matching `soulbeet_admin` account (same password; Soulbeet links by
+username, and its account is `soulbeet_admin` with library folder
+`/srv/media/library/music/soulbeet_admin`, provisioned as Navidrome
+library 4; an earlier generic `admin` alias was removed). All music trees
+(`music`, `music-soulsync`, `music-beets`) are hardlinked into that folder
+so Soulbeet's beets library and Navidrome library 4 cover the same files
+plus the `Music Library` (`/srv/media/library/music`) and `Youtube`
+(`/srv/media/library/music-beets`) libraries; it is reused as-is. The
+pre-existing Youtube library at `/srv/media/library/music-beets` is also
+bound read-only for Navidrome. Its files
+are owned by the previous install's uid, so after the first apply run
+`sudo chown -R navidrome:navidrome /srv/.state/navidrome` and restart
+`navidrome.service`. Verify sign-in with the `passes/navidrome` password;
+if it no longer matches, reset it with `navidrome-cli user edit`. Soulbeet
+sign-in is `soulbeet_admin` with the Navidrome password (linked accounts
+authenticate via Navidrome; the original local password set at first-run is
+in `passes/soulbeet`). `SLSKD_URL` is set as
+systemd environment in `soulbeet.nix`; only `SLSKD_API_KEY` comes via
+Soulbeet's `EnvironmentFile` (`soulbeet.env.age`), matching slskd's
+`slskd.env.age`. The MCP endpoint is enabled (`MCP=on`) at
+`https://srt-n01-rivendell.taila65e7f.ts.net:9481/mcp`, tailnet-only via
+Caddy; upstream gates it behind OAuth until the admin password is
+changed, which has already been done.
 
-1. In **Settings → Library → Folders → Music**, set the main music library to
-   `/srv/media/library/music` and keep `/srv/media/library/music-soulsync`
-   under **Additional music libraries**.
-2. In **Settings → Connections**, select **Standalone** as the music server.
-   Run a library scan from **Tools** and verify an existing track plays.
-3. Set the **Music requests** policy for each profile and verify a request
-   downloads and imports into the main library. Remove any stale Lidarr
-   application entry in Prowlarr.
-
-yt-dlp is provided and updated through the Nix package. SoulSync's in-app
-runtime updater is not compatible with this deployment and should not be used.
-
-Configure download connections and credentials in SoulSync → Settings →
-Connections. Secrets live in its encrypted state database, outside the Nix store.
+Back up `/srv/.state/navidrome` (e.g. `navidrome-cli backup create`),
+`/srv/.state/soulbeet` (including `secret.key` — losing it signs everyone out
+and makes stored Navidrome passwords unreadable), and `/var/lib/slskd` after
+setup. The former SoulSync data dirs — `/srv/.state/soulsync`,
+`/srv/media/downloads/soulsync`, and
+`/srv/media/library/music-soulsync` — are kept on disk as backup and are
+no longer managed by Nix (the state dir is root-only now that the `soulsync`
+user is gone; inspect or delete it with `sudo`).
 
 ## Home Assistant
 

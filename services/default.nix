@@ -16,7 +16,6 @@ in
     ./pihole.nix
     ./reverse-proxy.nix
     ./rex.nix
-    ./soulsync.nix
     ./stremio-debrief.nix
   ];
 

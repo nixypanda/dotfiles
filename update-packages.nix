@@ -19,7 +19,7 @@ let
   );
 in
 {
-  inherit (pkgs) hledger-lsp soulsync;
+  inherit (pkgs) hledger-lsp soulbeet;
   # The lockfile generator only unpacks source and locates npm. Allow that
   # staging derivation on macOS without changing the deployed Linux package.
   onepacerr = pkgs.onepacerr.overrideAttrs (old: {

@@ -64,9 +64,16 @@ let
       "opencode-cache-hit@1.0.0"
       "${./plugins/no-rate-limit-retries}"
     ];
-    mcp.servers.playwright = {
-      type = "local";
-      command = common.playwrightCommand;
+    mcp.servers = {
+      playwright = {
+        type = "local";
+        command = common.playwrightCommand;
+      };
+      # Soulbeet (Rivendell) music MCP; OAuth sign-in via /mcps on first use.
+      soulbeet = {
+        type = "remote";
+        url = "https://srt-n01-rivendell.taila65e7f.ts.net:9481/mcp";
+      };
     };
     agents = {
       build.permissions = permissions;

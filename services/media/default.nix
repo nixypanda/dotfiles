@@ -15,15 +15,21 @@ in
 {
   imports = [
     ./ferrofin.nix
+    ./navidrome.nix
     ./scryer.nix
+    ./slskd.nix
+    ./soulbeet.nix
   ];
 
   homelab.mediaServices = [
     "ferrofin"
+    "navidrome"
     "prowlarr-sync-config"
     "qbittorrent"
     "qui"
     "scryer"
+    "slskd"
+    "soulbeet"
   ];
 
   age.secrets.qbittorrentPassword = {
@@ -124,6 +130,7 @@ in
     "d ${paths.mediaRoot}/library 2775 root media - -"
     "d ${paths.library.movies} 2775 root media - -"
     "d ${paths.library.shows} 2775 root media - -"
+    "d ${paths.library.music} 2775 root media - -"
     "d ${paths.mediaRoot}/library/anime 2775 root media - -"
     "d ${torrentRoot} 2775 qbittorrent media - -"
     "d ${torrentRoot}/complete 2775 qbittorrent media - -"

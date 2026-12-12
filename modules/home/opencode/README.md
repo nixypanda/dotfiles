@@ -7,7 +7,7 @@ Its version follows the nixpkgs input pinned in `flake.lock`.
 
 - `~/.config/opencode/opencode.jsonc` — global OpenCode settings: server
   `permissions` (mirrored into each tool-running agent), the cache-hit plugin,
-  and the Playwright MCP server.
+  and the Playwright and Soulbeet MCP servers.
 - `~/.config/opencode/cache-hit.json` — cache-hit display settings.
 - `~/.config/opencode/plugins/opencode-rex-status` — pinned TUI plugin that
   reports finished and failed sessions to Rex.
@@ -49,6 +49,14 @@ the Nix-managed Chrome executable rather than expecting Chrome in
 package. Code Mode remains enabled by default. Agents sharing one connection
 also share browser state, so coordinate browser actions within a project.
 Keep saved authentication state out of version control.
+
+## Soulbeet MCP
+
+The module also configures the remote Soulbeet music MCP server on Rivendell
+under `mcp.servers.soulbeet` at
+`https://srt-n01-rivendell.taila65e7f.ts.net:9481/mcp`. It is tailnet-only and
+uses OAuth: sign in with `/mcps` on first use as `soulbeet_admin`. No API key
+or headers are stored in this configuration.
 
 ## Terminal activity
 

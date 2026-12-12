@@ -13,7 +13,7 @@ final: prev: {
   onepacerr = final.callPackage ./onepacerr { };
   ropify = final.callPackage ./ropify.nix { src = ropify-src; };
   scryer = final.callPackage ./scryer.nix { };
-  soulsync = final.callPackage ./soulsync { };
+  soulbeet = final.callPackage ./soulbeet { };
   vimPlugins = prev.vimPlugins // {
     nvim-dadbod-ssh = prev.vimUtils.buildVimPlugin {
       pname = "nvim-dadbod-ssh";
