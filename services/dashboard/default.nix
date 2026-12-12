@@ -137,10 +137,16 @@ in
                       icon = "di:jellyfin";
                     })
                     (site {
-                      title = "SoulSync";
-                      url = tailnetUrl services.soulsync.tailnet;
-                      check-url = localUrl services.soulsync.local;
-                      icon = "${tailnetUrl services.soulsync.tailnet}/static/favicon.png";
+                      title = "Navidrome";
+                      url = tailnetUrl services.navidrome.tailnet;
+                      check-url = "${localUrl services.navidrome.local}/ping";
+                      icon = "di:navidrome";
+                    })
+                    (site {
+                      title = "Soulbeet";
+                      url = tailnetUrl services.soulbeet.tailnet;
+                      check-url = "${localUrl services.soulbeet.local}/healthz";
+                      icon = "mdi:music-box-multiple";
                     })
                   ];
                 }

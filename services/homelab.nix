@@ -87,9 +87,19 @@ in
       peer = 4240;
     };
 
-    soulsync = {
-      local = 8008;
-      tailnet = 9476;
+    navidrome = {
+      local = 4533;
+      tailnet = 9480;
+    };
+
+    soulbeet = {
+      local = 9765;
+      tailnet = 9481;
+    };
+
+    slskd = {
+      local = 5030;
+      peer = 50300;
     };
   };
 

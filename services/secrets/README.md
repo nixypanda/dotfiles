@@ -28,3 +28,12 @@ Current secrets:
   Scryer's temporary bootstrap password for the `scryer_admin` user. It only
   seeds a new database, but the credential must remain configured on every
   start because `LoadCredential` is unconditional.
+- `slskd.env.age`: wired as `age.secrets.slskdEnv` (`EnvironmentFile`) for
+  slskd, enabled at the Soulbeet cutover (Change B). The
+  `SLSKD_SLSK_USERNAME`/`SLSKD_SLSK_PASSWORD` values are the real Soulseek
+  account credentials, encrypted (values never in the repo; no
+  `TODO-REPLACE-ME` placeholders). The generated web UI and API credentials
+  are backed up in the gitignored `passes/slskd-web` and
+  `passes/slskd-api-key` files.
+- `soulbeet.env.age`: wired as `age.secrets.soulbeetEnv` (`EnvironmentFile`)
+  for Soulbeet; contains the `SLSKD_API_KEY` matching slskd's.

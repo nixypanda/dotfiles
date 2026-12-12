@@ -260,7 +260,8 @@ update-packages:
     }
 
     update hledger-lsp
-    update soulsync --subpackage ui
+    update soulbeet --subpackage tailwind
+    update soulbeet
     update onepacerr --generate-lockfile
 
 # Enforce the top-level dependency direction (see AGENTS.md, "Repo layout").

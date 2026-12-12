@@ -9,7 +9,7 @@ in
     movies = "${mediaRoot}/library/movies";
     shows = "${mediaRoot}/library/shows";
     music = "${mediaRoot}/library/music";
-    musicSoulSync = "${mediaRoot}/library/music-soulsync";
+    musicBeets = "${mediaRoot}/library/music-beets";
     books = "${mediaRoot}/library/books";
     manga = "${mediaRoot}/library/manga";
     audiobooks = "${mediaRoot}/library/audiobooks";
@@ -18,7 +18,7 @@ in
   downloads = {
     torrents = "${mediaRoot}/downloads/torrents";
     audiobooks = "${mediaRoot}/downloads/audiobooks";
-    soulsync = "${mediaRoot}/downloads/soulsync";
+    soulbeet = "${mediaRoot}/downloads/soulbeet";
   };
 
   cache = {
@@ -29,7 +29,8 @@ in
     nixarr = "${stateRoot}/nixarr";
     ferrofin = "${stateRoot}/ferrofin";
     scryer = "${stateRoot}/scryer";
-    soulsync = "${stateRoot}/soulsync";
+    navidrome = "${stateRoot}/navidrome";
+    soulbeet = "${stateRoot}/soulbeet";
     homeAssistant = "${stateRoot}/home-assistant";
     bookorbit = "${stateRoot}/bookorbit";
   };
