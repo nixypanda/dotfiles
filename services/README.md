@@ -220,6 +220,12 @@ Hedger loads each journal into an immutable snapshot at startup. Home Manager
 installs `sync-hledger` as a normal command available anywhere on the Mac; it
 reloads `hedger-mine` after synchronizing journals or prices.
 
+## CalCo
+
+`MCP_ALLOWED_HOSTS` is set to the CalCo vhost's tailnet authority (plus
+loopback) in `services/calco.nix` because CalCo's MCP endpoint rejects `Host`
+headers not on its allowlist and Caddy preserves the incoming `Host`.
+
 ## Declarative State
 
 Nix declares the services through [nixarr](https://nixarr.com), native NixOS
