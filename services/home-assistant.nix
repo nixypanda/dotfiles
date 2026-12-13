@@ -29,6 +29,10 @@ in
 
     extraComponents = [
       "default_config"
+      # The MCP server integration (Settings > System > AI) is not part of
+      # default_config, and its mcp/aiohttp-sse dependencies are only added
+      # when the component is requested here.
+      "mcp_server"
       "met"
       "esphome"
       "broadlink"
