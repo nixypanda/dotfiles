@@ -82,6 +82,25 @@ let
         oauth = false;
         headers.Authorization = "Bearer {env:CALCO_MCP_API_KEY}";
       };
+      # Scryer (Rivendell) media manager MCP; create an API key under
+      # Settings -> Profile -> API keys and supply it through
+      # SCRYER_MCP_API_KEY.
+      scryer = {
+        type = "remote";
+        url = "https://srt-n01-rivendell.taila65e7f.ts.net:9471/mcp";
+        oauth = false;
+        headers.Authorization = "Bearer {env:SCRYER_MCP_API_KEY}";
+      };
+      # Home Assistant (Rivendell) MCP server; enable the Model Context
+      # Protocol integration under Settings -> System -> AI first. HA's MCP
+      # endpoint accepts a long-lived access token directly, so use the shared
+      # admin token from private/ha-token.txt through HOME_ASSISTANT_TOKEN.
+      home-assistant = {
+        type = "remote";
+        url = "https://srt-n01-rivendell.taila65e7f.ts.net:9477/api/mcp";
+        oauth = false;
+        headers.Authorization = "Bearer {env:HOME_ASSISTANT_TOKEN}";
+      };
     };
     agents = {
       build.permissions = permissions;
