@@ -31,19 +31,8 @@ multi-file modules.
 
 Host arguments accept canonical names or aliases from `hostRegistry`:
 `srt-l03-shire` / `shire` (Darwin), `srt-n01-rivendell` / `rivendell` (NixOS).
-Omitting the host uses the current hostname.
-
-| Command | Purpose |
-| --- | --- |
-| `just apply [host]` | Apply every layer; Darwin system first, then Home Manager |
-| `just apply-home [host]` | Standalone Home Manager only (Darwin) |
-| `just apply-system [host]` | OS configuration only |
-| `just build [host]` | Build every layer without activation |
-| `just build-home [host]` | Build the Home Manager activation package (Darwin) |
-| `just build-system [host]` | Build the OS configuration |
-| `just forecast-home [host]` | Preview Home Manager builds; output in `/tmp/nix-forecast.txt` |
-| `just update-flake` | Update flake inputs and lockfile |
-| `just check-layout` | Check dependency boundaries |
+Omitting the host uses the current hostname. Run `just` to list all recipes;
+each recipe's comment describes what it does.
 
 `just apply rivendell` and `just build rivendell` build on the server over
 Tailscale when run from the Mac, and operate locally on Rivendell. Local

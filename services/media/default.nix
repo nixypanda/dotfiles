@@ -32,6 +32,8 @@ in
     "soulbeet"
   ];
 
+  # The arr-secrets group has no login members; read the decrypted secret
+  # with `sudo cat /run/agenix/qbittorrentPassword`.
   age.secrets.qbittorrentPassword = {
     file = ../secrets/qbittorrent-password.age;
     group = "arr-secrets";
@@ -75,7 +77,13 @@ in
             # change made in the Web UI would be lost.
             Username = "qbittorrent_admin";
             # qBittorrent stores the WebUI password in its PBKDF2 config format;
-            # automation clients use the age-managed secret above.
+            # automation clients use the age-managed secret above. This hash is
+            # a one-way hash, safe in the Nix store. Generate a new one from a
+            # plaintext password (any machine, no Nix build needed):
+            #   import hashlib, base64, os
+            #   salt = os.urandom(16)
+            #   dk = hashlib.pbkdf2_hmac("sha512", PASSWORD, salt, 100000)
+            #   print(f"@ByteArray({base64.b64encode(salt).decode()}:{base64.b64encode(dk).decode()})")
             Password_PBKDF2 = "@ByteArray(oaZn1TWvluvmROj2WQSsbg==:ASs3XhI21VWkpP0EGEQRTBe97oJkUEvYkcS1zEiyuZb/+g7eZg3y+Q5LUzYsKwvlumNsj1lVWnHxL0Dosrc86w==)";
           };
         };

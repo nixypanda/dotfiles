@@ -2,128 +2,60 @@
 
 Nix flake-based dotfiles for my Mac and home server.
 
-## Current Setup
+## Current setup
 
-| Area                  | Current setup                                                 |
-| --------------------- | ------------------------------------------------------------- |
-| Mac host              | `srt-l03-shire`                                             |
-| Home server           | `srt-n01-rivendell`                                           |
-| User config           | [Home Manager](https://nixos.wiki/wiki/Home_Manager)          |
-| macOS system config   | [nix-darwin](https://github.com/LnL7/nix-darwin)              |
-| NixOS server config   | NixOS flake output with Home Manager and nixarr               |
-| Shell                 | [Nushell](https://www.nushell.sh/)                            |
-| Server login shell    | Bash, with Nushell installed for interactive use              |
-| Font                  | Hack Nerd Font Mono                                           |
-| Editor                | [Neovim](https://neovim.io/)                                  |
-| Browser               | Firefox via Home Manager, Google Chrome via Homebrew          |
-| Home server services  | See [homelab service docs](services/README.md)              |
+| Host              | Flake output                     |
+| ----------------- | -------------------------------- |
+| `srt-l03-shire`   | `darwinConfigurations` + `homeConfigurations` |
+| `srt-n01-rivendell` | `nixosConfigurations` (Home Manager integrated) |
 
-The main flake outputs are:
-
-- `homeConfigurations.srt-l03-shire`
-- `darwinConfigurations.srt-l03-shire`
-- `nixosConfigurations.srt-n01-rivendell`
+User config is Home Manager on both; the server login shell is Bash with
+Nushell installed for interactive use. Layout and import direction are
+described in [AGENTS.md](AGENTS.md#entrypoints-and-layout); home server
+services in [services/README.md](services/README.md).
 
 ## Setup
 
-These commands assume the repo lives at `~/.dotfiles`.
+These commands assume the repo lives at `~/.dotfiles`. Operational commands
+are justfile recipes (`<verb>-<object> [host]`); run `just` to list them.
+The host argument accepts a canonical name or a short alias (`shire`,
+`rivendell`) from the flake's `hostRegistry`, and defaults to this machine.
 
-### Repo commands
-
-Operational commands are defined in the root `justfile`. Run `just` from the
-repo to list them. Recipes follow `<verb>-<object> [host]`; the host argument
-accepts a canonical host name (`srt-l03-shire`) or the short alias from the
-flake's `hostRegistry` (`shire`).
-
-Common recipes:
-
-| Command                     | Purpose                                                   |
-| --------------------------- | --------------------------------------------------------- |
-| `just apply`                | Apply every layer for this machine                        |
-| `just apply shire`          | Apply the Mac: nix-darwin system, then Home Manager       |
-| `just apply rivendell`      | Apply the NixOS server (remote from the Mac, local on it) |
-| `just apply-home [host]`    | Home Manager only (Darwin)                                |
-| `just apply-system [host]`  | OS config only                                            |
-| `just build [host]`         | Build every layer without activating                      |
-| `just forecast-home [host]` | Preview what a Home Manager switch would build            |
-| `just update-flake`         | Update flake inputs and custom packages                   |
-| `just update-packages`      | Update custom release packages only                       |
-| `just check-layout`         | Check the repo dependency direction                       |
-
-### Mac config
-
-Apply the nix-darwin system config and Home Manager together:
+Apply everything for this machine:
 
 ```sh
 cd ~/.dotfiles
-just apply
+just apply          # add a host alias to override, e.g. `just apply shire`
 ```
 
-The recipe uses this machine's hostname by default; pass a host alias to
-override: `just apply shire`. To apply a single layer, use `just apply-system`
-or `just apply-home`.
-
-### Home server config
-
-The NixOS server flake output is `nixosConfigurations.srt-n01-rivendell`.
-The host config lives under `hosts/srt-n01-rivendell/`.
-
-Apply it from the Mac:
-
-```sh
-cd ~/.dotfiles
-just apply rivendell
-```
-
-This evaluates the flake on the Mac, builds on Rivendell over Tailscale, and
-activates the result there. The same command works on the server itself and
-switches locally.
+On the Mac, `just apply rivendell` evaluates the flake locally, builds on
+Rivendell over Tailscale, and activates there; on Rivendell it switches
+locally. Use `just apply-home` / `just apply-system` for a single layer.
 
 ### Adding a machine
 
-Add an entry to `hostRegistry` in `flake.nix` with `platform`, `system`, `user`,
-and `aliases`, then add `configuration.nix` and `home.nix` under
-`hosts/<host-name>/`. Both Darwin and NixOS constructors require these files;
-NixOS integrates Home Manager into its system configuration. The flake outputs
-and just recipes pick the new host up automatically.
+Add an entry to `hostRegistry` in `flake.nix` (`platform`, `system`, `user`,
+`aliases`), then add `configuration.nix` and `home.nix` under
+`hosts/<host-name>/` — both constructors require these files. Outputs and
+just recipes pick the host up automatically.
 
 ### Updating inputs
 
-```sh
-cd ~/.dotfiles
-just update-flake
-```
-
-This updates `flake.lock`, then uses `nix-update` from the locked nixpkgs to
-refresh custom package versions and source/dependency hashes. `nowplaying-cli`
-and `ropify` (your fork) track their default branches through non-flake source
-inputs; the other packages track stable releases. OnePacerr's local npm lockfile is
-regenerated when its version changes.
-
-Use `just update-packages` to retry package updates without updating inputs.
-Dependency fetchers run on the local platform, including on macOS; Linux-only
-applications still need to be built on Rivendell. Updates stop at the first
+`just update-flake` updates `flake.lock`, then refreshes custom package
+versions and hashes with `nix-update` from the locked nixpkgs.
+`just update-packages` retries the package step alone. Linux-only
+applications still need building on Rivendell. Updates stop at the first
 failure and can leave partial changes: review the diff and run the relevant
-builds before applying. Packaging patches may need changes after an update.
+builds before applying.
 
 ### Validation
 
-See [Tests / Validation](AGENTS.md#tests--validation) for evaluation and build checks.
+See [Tests / Validation](AGENTS.md#tests--validation) for evaluation and
+build checks.
 
 ### Caveat
 
 Rivendell homelab secrets under `services/secrets/` are encrypted with
-[agenix](https://github.com/ryantm/agenix). If you plan to use these dotfiles,
-replace those files with your own secrets or remove the references from the
-codebase.
-
-## Code Structure
-
-- `flake.nix` wires the Mac Home Manager output, Mac nix-darwin output, and the
-  NixOS home server output.
-- Reusable user/program modules live under `modules/home/`; shared system
-  modules live under `modules/system/`.
-- NixOS service modules live under `services/`.
-- Per-host configuration lives under `hosts/<host>/`.
-- Neovim Lua config lives under `modules/home/nvim/lua/`.
-- Homelab service docs live in `services/README.md`.
+[agenix](https://github.com/ryantm/agenix). If you plan to use these
+dotfiles, replace those files with your own secrets or remove the
+references from the codebase.
