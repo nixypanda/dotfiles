@@ -67,6 +67,11 @@ in
       tailnet = 9469;
     };
 
+    eternalPose = {
+      local = 3011;
+      tailnet = 9470;
+    };
+
     calco = {
       local = 3002;
       tailnet = 9464;

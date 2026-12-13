@@ -197,7 +197,8 @@ connected clients) lives in `services/media/`; what is not in code:
   dependencies, not a Jellyfin server.
 - Scryer's administrator is `scryer_admin` (reserved `admin` disabled);
   the global quality profile is `4k` with the Balanced persona. Keep
-  `One Pace` unmonitored because OnePacerr owns that hardlinked tree.
+  `One Pace` unmonitored because eternal-pose (formerly OnePacerr) owns
+  that hardlinked tree.
   The MCP endpoint is pinned on (`SCRYER_MCP_ENABLED`, see
   `services/media/scryer.nix`); clients use a `ska…` API key.
 - Pre-cutover backups remain in `/srv/.state/cutover-backups`; remove them
@@ -223,6 +224,17 @@ hard-links completed downloads into the Ferrofin (Jellyfin-compatible)
 shows library. Both its qBittorrent and Ferrofin passwords are decrypted
 by agenix under `/run/agenix/` and passed via systemd `LoadCredential`;
 neither is copied into the Nix store.
+
+eternal-pose replaces OnePacerr. Its unit is disabled but kept in the
+configuration (with its package, secrets and state) for rollback; the
+OnePacerr Caddy vhost and dashboard entry remain until the cutover is
+cleaned up. eternal-pose currently runs the same pipeline in dry-run mode
+on `127.0.0.1:3011` and is exposed at
+<https://srt-n01-rivendell.taila65e7f.ts.net:9470>. It reuses
+`qbittorrentPassword` and the Ferrofin API key encrypted as
+`eternal-pose-jellyfin-api-key.age`
+(`/run/agenix/eternalPoseJellyfinApiKey`); rotate the key in Ferrofin's
+API keys page and re-encrypt the file to rotate it.
 
 Prowlarr API keys are managed internally by nixarr. Use
 `sudo nixarr list-api-keys` on the server to view them.

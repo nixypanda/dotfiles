@@ -48,7 +48,10 @@ in
 
     onepacerr = {
       description = "One Pace automatic downloader and Ferrofin organizer";
-      wantedBy = [ "multi-user.target" ];
+      # Superseded by eternal-pose. Keep the unit, package, secrets and
+      # state for rollback, but do not start it.
+      enable = lib.mkForce false;
+      wantedBy = lib.mkForce [ ];
       after = [
         "ferrofin.service"
         "network-online.target"

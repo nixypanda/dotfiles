@@ -70,6 +70,7 @@ let
     "${tailnetUrl services.pihole.tailnet}".extraConfig = proxy services.pihole.local;
     "${tailnetUrl services.scryer.tailnet}".extraConfig = proxy services.scryer.local;
     "${tailnetUrl services.bookorbit.tailnet}".extraConfig = proxy services.bookorbit.local;
+    "${tailnetUrl services.eternalPose.tailnet}".extraConfig = proxy services.eternalPose.local;
     "${tailnetUrl services.stremioDebrief.tailnet}".extraConfig = proxy services.stremioDebrief.local;
   };
 
