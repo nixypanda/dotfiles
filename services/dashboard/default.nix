@@ -174,6 +174,12 @@ in
                       icon = "mdi:pirate";
                     })
                     (site {
+                      title = "eternal-pose";
+                      url = tailnetUrl services.eternalPose.tailnet;
+                      check-url = "${localUrl services.eternalPose.local}/api/v1/healthz";
+                      icon = "mdi:movie-open-check";
+                    })
+                    (site {
                       title = "qBittorrent";
                       url = tailnetUrl services.qbittorrent.tailnet;
                       check-url = localUrl services.qbittorrent.webui;
