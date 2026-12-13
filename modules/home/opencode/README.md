@@ -1,154 +1,92 @@
 # OpenCode Home Manager module
 
-`modules/home/opencode/` installs OpenCode from nixpkgs on macOS and Linux.
-Its version follows the nixpkgs input pinned in `flake.lock`.
+`modules/home/opencode/` installs OpenCode from nixpkgs (version follows
+`flake.lock`) and manages on `srt-l03-shire`:
 
-`modules/home/opencode/` manages these files on `srt-l03-shire`:
-
-- `~/.config/opencode/opencode.jsonc` — global OpenCode settings: server
-  `permissions` (mirrored into each tool-running agent), the cache-hit plugin,
-  and the Playwright, Soulbeet, and CalCo MCP servers.
+- `~/.config/opencode/opencode.jsonc` — global settings: server
+  `permissions` (mirrored into each tool-running agent), the cache-hit
+  plugin, and the MCP servers below.
 - `~/.config/opencode/cache-hit.json` — cache-hit display settings.
-- `~/.config/opencode/plugins/opencode-rex-status` — pinned TUI plugin that
-  reports finished and failed sessions to Rex.
+- `~/.config/opencode/plugins/opencode-rex-status` — pinned TUI plugin
+  (see Rex below).
 
-The global settings load the local `plugins/no-rate-limit-retries/` server
-plugin directly from its Nix store directory. This keeps its entrypoint beside
-the plugin directory even when Home Manager symlinks the configuration file.
-It disables retries for HTTP 429 rate-limit failures in all sessions, including
-subagents. Other failures retain OpenCode's retry policy.
-
-The `~/.config/opencode/cli.json` file is not managed by Home Manager; selected
-terminal preferences are overridden through Nushell as described below.
+The settings load the local `plugins/no-rate-limit-retries/` server plugin
+directly from its Nix store directory, so its entrypoint stays beside the
+plugin directory even though Home Manager symlinks the config file. It
+disables retries for HTTP 429 failures in all sessions, including
+subagents; other failures keep OpenCode's retry policy. `cli.json` is not
+managed by Home Manager; terminal preferences are overridden through
+Nushell (see Rex below).
 
 ## Certificate trust
 
-Home Manager sets `NODE_EXTRA_CA_CERTS` to the Nix-managed CA bundle at
-`/etc/ssl/certs/ca-certificates.crt` for shell-launched processes and persists
-the same setting for OpenCode's shared service using `opencode service set env`.
-This lets Claude agents trust the bundle even when they bypass Claude's settings.
-Activation only updates the service when the value differs; an update stops the
-service, which OpenCode starts again on its next launch.
+Home Manager sets `NODE_EXTRA_CA_CERTS` to the Nix-managed CA bundle for
+shell-launched processes and persists it for OpenCode's shared service via
+`opencode service set env`, so Claude agents trust the bundle even when
+they bypass Claude's settings. Activation only updates the service when
+the value differs.
 
-## Browser automation
+## MCP servers
 
-This module installs `playwright-mcp` from nixpkgs and configures it globally
-under `mcp.servers.playwright`. Its version follows `flake.lock`; there is no
-custom npm package, browser automation skill, or OpenCode plugin to maintain.
+Servers are declared under `mcp.servers` in `default.nix` (URLs,
+placeholders, and auth wiring live there). The shared service does not
+inherit the shell environment, so persist keys with
+`opencode service set env <VAR> <key>`. Check connections in the TUI with
+`/mcps`; `opencode mcp list` can report no servers outside a project even
+when the global config loaded.
 
-Ask OpenCode to use Playwright to inspect a site, review a local HTML prototype,
-or test browser interactions. Check the connection after applying Home Manager:
+- **Playwright** — headless, isolated profile; macOS uses the Nix-managed
+  Chrome. Code Mode stays enabled; agents sharing one connection also
+  share browser state, so coordinate browser actions within a project.
 
-```sh
-opencode mcp list
-```
+- **Soulbeet** — tailnet-only, OAuth. Sign in with `/mcps` on first use as
+  `soulbeet_admin`; no API key or headers are stored in the config.
 
-The server runs headless with an isolated browser profile. On macOS, it uses
-the Nix-managed Chrome executable rather than expecting Chrome in
-`/Applications`. Other platforms use the browsers supplied by the nixpkgs
-package. Code Mode remains enabled by default. Agents sharing one connection
-also share browser state, so coordinate browser actions within a project.
-Keep saved authentication state out of version control.
+- **CalCo** — bearer key from `CALCO_MCP_API_KEY` (`{env:...}` placeholder);
+  create a read or read_write key in CalCo's UI, never in the Nix config.
+  If unset, OpenCode sends an empty bearer value and CalCo answers `401`;
+  other servers are unaffected.
 
-## Soulbeet MCP
+- **Scryer** — bearer key from `SCRYER_MCP_API_KEY`; create it under
+  Settings → Profile → API keys (keys start with `ska`).
 
-The module also configures the remote Soulbeet music MCP server on Rivendell
-under `mcp.servers.soulbeet` at
-`https://srt-n01-rivendell.taila65e7f.ts.net:9481/mcp`. It is tailnet-only and
-uses OAuth: sign in with `/mcps` on first use as `soulbeet_admin`. No API key
-or headers are stored in this configuration.
+- **Home Assistant** — token auth instead of OAuth (the OAuth page always
+  requires interactive login). Supply the shared admin long-lived token
+  through `HOME_ASSISTANT_TOKEN`:
 
-## CalCo MCP
+  ```sh
+  opencode service set env HOME_ASSISTANT_TOKEN \
+    "$(cat ~/Documents/tech/smart-home/home-assistant/private/ha-token.txt)"
+  ```
 
-This module configures a remote MCP server named `calco` for the CalCo
-nutrition tracker at
-`https://srt-n01-rivendell.taila65e7f.ts.net:9464/api/mcp`. Authentication is
-a bearer API key, read from `CALCO_MCP_API_KEY` through OpenCode's
-`{env:CALCO_MCP_API_KEY}` placeholder. Create the key in CalCo's UI (read or
-read_write scope) and never put the secret value in the Nix configuration.
+  The tailnet URL must match Home Assistant's configured internal or
+  external URL. To prefer OAuth, remove the `oauth`/`headers` fields in
+  `default.nix` and sign in with `/mcps`.
 
-OpenCode's shared service does not inherit the shell environment, so set the
-variable for it as well, as described under Certificate trust:
+## Rex and terminal status
 
-```sh
-opencode service set env CALCO_MCP_API_KEY <key>
-```
+OpenCode reports working/waiting/idle natively via OSC 7501, but never
+`done` or `error`, so the pinned
+[opencode-rex-status](https://github.com/martinmiglio/opencode-rex-status)
+TUI plugin fills that gap: a session that finishes or fails in a
+background tab stays flagged until focused. It only runs when
+`REX_SESSION` is set and requires OpenCode 2.2+. Pinned as the
+`opencode-rex-status` flake input; Home Manager symlinks the whole tree
+so `rex-status.mjs` stays beside the `package.json` exporting `./tui`
+(`cli.json` needs no `plugins` entry). Watch for a `rex.status` setup
+entry in `~/.local/share/opencode/log/opencode.log`, or run the upstream
+tests with `node --test` in the plugin directory.
 
-Check the connection after applying Home Manager and setting the variable by
-opening the TUI and running `/mcps`, which shows each server and its status.
-`opencode mcp list` can report no servers outside a project even when the
-global configuration loaded, so treat `/mcps` as the reliable check. If the
-variable is unset, OpenCode sends an empty bearer value and CalCo answers `401`;
-other servers are unaffected.
-
-## Terminal activity
-
-OpenCode reports activity directly to terminals supporting OSC 7501, including
-Rex. The native implementation reports working, waiting for permission or an
-answer, and idle states. With session tabs disabled, it follows the current
-session and emits a root summary and a per-session record.
-
-The native implementation never reports `done` or `error`, so
-`modules/home/opencode/` also installs the
-[opencode-rex-status](https://github.com/martinmiglio/opencode-rex-status) TUI
-plugin. It fills that gap: a session that finishes or fails in a background tab
-stays flagged until it is focused. The plugin only runs when `REX_SESSION` is
-set, so it is inert outside Rex, and it requires OpenCode 2.2 or later. Rex
-controls its own sounds and notifications for the reported states.
-
-## Rex status plugin
-
-The plugin is pinned as the `opencode-rex-status` flake input in `flake.nix`, so
-its version follows `flake.lock`. Home Manager symlinks that source tree to
-`~/.config/opencode/plugins/opencode-rex-status`. OpenCode discovers TUI plugins
-as directories under `~/.config/opencode/plugins`, so `cli.json` stays
-unmanaged and needs no `plugins` entry. Symlinking the whole tree keeps
-`rex-status.mjs` beside the `package.json` that exports it as `./tui`.
-
-Check that OpenCode loaded it after applying Home Manager, or watch the plugin
-logs at `~/.local/share/opencode/log/opencode.log` for a `rex.status` setup
-entry:
-
-```sh
-opencode --standalone
-```
-
-The upstream unit tests also run against the pinned source:
-
-```sh
-cd ~/.config/opencode/plugins/opencode-rex-status && node --test
-```
-
-Update the plugin with `nix flake update opencode-rex-status`, then rebuild and
-apply Home Manager. Reopen the TUI to load the new copy.
-
-## Terminal preferences
-
-`modules/home/nu/env.nu` sets `OPENCODE_CLI_CONFIG_CONTENT`, which overrides
-the corresponding settings in `cli.json`:
-
-- `tabs.mode = "off"` disables OpenCode session tabs.
-- `attention.sound = false` disables all OpenCode attention sounds.
-- `attention.notifications = false` disables OpenCode system notifications.
-
-OpenCode continues emitting native OSC 7501 reports for Rex. No custom sound
-files or per-event sound overrides are needed.
+`modules/home/nu/env.nu` sets `OPENCODE_CLI_CONFIG_CONTENT` to disable
+session tabs (`tabs.mode = "off"`) and all attention sounds/notifications;
+Rex handles alerts via the native OSC 7501 reports.
 
 ## Update and apply
 
-Update the nixpkgs input to pick up newer OpenCode packages:
-
 ```sh
-nix flake update nixpkgs
+nix flake update nixpkgs            # OpenCode (or opencode-rex-status)
+just build-home shire && just apply-home shire
 ```
 
-Build and apply the Home Manager configuration:
-
-```sh
-just build-home shire
-just apply-home shire
-```
-
-OpenCode watches its configuration and reloads MCP servers after changes.
-Use `/reload` to force a full configuration reload, then `/mcps` to check
-the Playwright connection. Reopen the TUI when switching to a new CLI package.
+Use `/reload` to force a config reload, then `/mcps` to check servers.
+Reopen the TUI when switching to a new CLI package.
