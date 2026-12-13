@@ -160,7 +160,6 @@
           pkgs = nixpkgs.legacyPackages.${system}.extend (lib.composeManyExtensions darwinOverlays);
           extraSpecialArgs = {
             inherit
-              calco
               codect
               nu-program-status
               opencode-rex-status
