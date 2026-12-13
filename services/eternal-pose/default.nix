@@ -75,7 +75,7 @@ in
         verify = "never";
         organize_present = false;
         refresh_metadata = "when-changed";
-        mode = "dry-run";
+        mode = "live";
         retry_base_seconds = 30;
         retry_max_seconds = 3600;
         full_check_interval_hours = 24;
