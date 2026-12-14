@@ -67,7 +67,7 @@ in
       tailnet = 9469;
     };
 
-    eternalPose = {
+    pacekeeper = {
       local = 3011;
       tailnet = 9470;
     };

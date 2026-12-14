@@ -30,6 +30,7 @@ units=(
   bookorbit
   caddy
   calco-backend
+  pacekeeper
   ferrofin
   glance
   hedger-mine
@@ -54,6 +55,7 @@ declare -A names=(
   [bookorbit]='BookOrbit'
   [caddy]='Caddy'
   [calco-backend]='Calco backend'
+  [pacekeeper]='pacekeeper'
   [ferrofin]='Ferrofin'
   [glance]='Glance'
   [hedger-mine]='Hedger'
@@ -78,6 +80,7 @@ declare -A runtimes=(
   [bookorbit]=Node.js
   [caddy]=Go
   [calco-backend]=Rust
+  [pacekeeper]=Rust
   [ferrofin]=Rust
   [glance]=Go
   [hedger-mine]=Haskell

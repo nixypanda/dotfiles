@@ -35,8 +35,8 @@
       url = "git+ssh://git@github.com/nixypanda/calco.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    eternal-pose = {
-      url = "git+ssh://git@github.com/nixypanda/eternal-pose.git";
+    pacekeeper = {
+      url = "git+ssh://git@github.com/nixypanda/pacekeeper.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     onepacerr-ui = {
@@ -89,7 +89,7 @@
       stremio-debrief,
       rex,
       calco,
-      eternal-pose,
+      pacekeeper,
       onepacerr-ui,
       hedger,
       codect,
@@ -189,7 +189,7 @@
         nixpkgs.lib.nixosSystem {
           inherit (host) system;
           specialArgs = {
-            inherit onepacerr-ui eternal-pose;
+            inherit onepacerr-ui pacekeeper;
           };
           modules = [
             ./hosts/${name}/configuration.nix
@@ -198,7 +198,7 @@
             stremio-debrief.nixosModules.default
             rex.nixosModules.default
             calco.nixosModules.default
-            eternal-pose.nixosModules.default
+            pacekeeper.nixosModules.default
             hedger.nixosModules.default
             home-manager.nixosModules.home-manager
             {
