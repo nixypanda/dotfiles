@@ -48,7 +48,7 @@ in
 
     onepacerr = {
       description = "One Pace automatic downloader and Ferrofin organizer";
-      # Superseded by eternal-pose. Keep the unit, package, secrets and
+      # Superseded by pacekeeper. Keep the unit, package, secrets and
       # state for rollback, but do not start it.
       enable = lib.mkForce false;
       wantedBy = lib.mkForce [ ];

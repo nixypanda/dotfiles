@@ -9,7 +9,7 @@ in
     ./bookorbit.nix
     ./calco.nix
     ./dashboard
-    ./eternal-pose
+    ./pacekeeper
     ./hledger.nix
     ./home-assistant.nix
     ./media

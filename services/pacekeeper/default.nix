@@ -1,6 +1,6 @@
 {
   config,
-  eternal-pose,
+  pacekeeper,
   homelab,
   paths,
   pkgs,
@@ -8,26 +8,26 @@
 }:
 
 let
-  ports = homelab.services.eternalPose;
-  packages = eternal-pose.packages.${pkgs.stdenv.hostPlatform.system};
+  ports = homelab.services.pacekeeper;
+  packages = pacekeeper.packages.${pkgs.stdenv.hostPlatform.system};
 
-  package = pkgs.callPackage (eternal-pose + "/nix/package.nix") {
+  package = pkgs.callPackage (pacekeeper + "/nix/package.nix") {
     backend = packages.backend;
     frontend = packages.frontend;
   };
 in
 {
-  homelab.mediaServices = if config.services.eternal-pose.enable then [ "eternal-pose" ] else [ ];
+  homelab.mediaServices = if config.services.pacekeeper.enable then [ "pacekeeper" ] else [ ];
 
   # Jellyfin API key created for the service; loaded by systemd as a
   # credential, never copied into the Nix store.
-  age.secrets.eternalPoseJellyfinApiKey = {
-    file = ../secrets/eternal-pose-jellyfin-api-key.age;
+  age.secrets.pacekeeperJellyfinApiKey = {
+    file = ../secrets/pacekeeper-jellyfin-api-key.age;
     owner = "root";
     mode = "0400";
   };
 
-  services.eternal-pose = {
+  services.pacekeeper = {
     enable = true;
 
     inherit package;
@@ -39,13 +39,13 @@ in
     # mounts break hardlinks with EXDEV (see docs/deployment.md).
     readWritePaths = [ paths.mediaRoot ];
 
-    jellyfinApiKeyFile = config.age.secrets.eternalPoseJellyfinApiKey.path;
+    jellyfinApiKeyFile = config.age.secrets.pacekeeperJellyfinApiKey.path;
     qbittorrentPasswordFile = config.age.secrets.qbittorrentPassword.path;
 
     settings = {
       server.listen = "127.0.0.1:${toString ports.local}";
       log.level = "info";
-      state.database = "/var/lib/eternal-pose/eternal-pose.db";
+      state.database = "/var/lib/pacekeeper/pacekeeper.db";
       catalog.base_url = "https://onepacerr.com";
 
       selection = {

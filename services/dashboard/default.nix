@@ -174,9 +174,9 @@ in
                       icon = "mdi:pirate";
                     })
                     (site {
-                      title = "eternal-pose";
-                      url = tailnetUrl services.eternalPose.tailnet;
-                      check-url = "${localUrl services.eternalPose.local}/api/v1/healthz";
+                      title = "pacekeeper";
+                      url = tailnetUrl services.pacekeeper.tailnet;
+                      check-url = "${localUrl services.pacekeeper.local}/api/v1/healthz";
                       icon = "mdi:movie-open-check";
                     })
                     (site {
