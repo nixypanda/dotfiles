@@ -29,11 +29,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1797144683,
-        "narHash": "sha256-ghrpZ2s1eQRacRqGE0v7+hWJVuCkaabp4vnxO+61meQ=",
+        "lastModified": 1797257831,
+        "narHash": "sha256-7aCmDTx0kzPFktFHm6xf332cuRePeW7zLLO1ImvzZLw=",
         "ref": "refs/heads/main",
-        "rev": "0dc124b075ede1a62074135427eba14ff1083ed9",
-        "revCount": 585,
+        "rev": "c1ef706afe31aaa7522f452060913984203a915b",
+        "revCount": 588,
         "type": "git",
         "url": "ssh://git@github.com/nixypanda/calco.git"
       },
