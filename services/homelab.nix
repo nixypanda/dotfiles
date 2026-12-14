@@ -62,11 +62,6 @@ in
       tailnet = 9471;
     };
 
-    onepacerr = {
-      local = 3010;
-      tailnet = 9469;
-    };
-
     pacekeeper = {
       local = 3011;
       tailnet = 9470;

@@ -37,7 +37,6 @@ units=(
   home-assistant
   navidrome
   nginx
-  onepacerr
   paisa-mine
   pihole-ftl
   postgresql
@@ -62,7 +61,6 @@ declare -A names=(
   [home-assistant]='Home Assistant'
   [navidrome]='Navidrome'
   [nginx]='Nginx'
-  [onepacerr]='OnePacerr'
   [paisa-mine]='Paisa'
   [pihole-ftl]='Pi-hole FTL'
   [postgresql]='PostgreSQL'
@@ -87,7 +85,6 @@ declare -A runtimes=(
   [home-assistant]=Python
   [navidrome]=Go
   [nginx]=C/C++
-  [onepacerr]=Node.js
   [paisa-mine]=Go
   [pihole-ftl]=C/C++
   [postgresql]=C/C++

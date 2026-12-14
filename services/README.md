@@ -197,8 +197,7 @@ connected clients) lives in `services/media/`; what is not in code:
   dependencies, not a Jellyfin server.
 - Scryer's administrator is `scryer_admin` (reserved `admin` disabled);
   the global quality profile is `4k` with the Balanced persona. Keep
-  `One Pace` unmonitored because pacekeeper (formerly OnePacerr) owns
-  that hardlinked tree.
+  `One Pace` unmonitored because pacekeeper owns that hardlinked tree.
   The MCP endpoint is pinned on (`SCRYER_MCP_ENABLED`, see
   `services/media/scryer.nix`); clients use a `ska…` API key.
 - Pre-cutover backups remain in `/srv/.state/cutover-backups`; remove them
@@ -218,23 +217,19 @@ to `/run/agenix/scryerAdminPassword`; the reserved `admin` account is
 disabled and does not accept logins. Why the secret must stay configured
 after first login is commented in `services/media/scryer.nix`.
 
-OnePacerr runs directly as a native Node.js systemd service. It monitors
-One Pace releases, queues missing or updated episodes in qBittorrent, and
-hard-links completed downloads into the Ferrofin (Jellyfin-compatible)
-shows library. Both its qBittorrent and Ferrofin passwords are decrypted
-by agenix under `/run/agenix/` and passed via systemd `LoadCredential`;
-neither is copied into the Nix store.
+### pacekeeper
 
-pacekeeper replaces OnePacerr and owns the One Pace tree. OnePacerr's
-unit is disabled but kept in the configuration (with its package,
-secrets and state) for rollback; its Caddy vhost and dashboard entry
-remain until the cutover is cleaned up. pacekeeper runs live on
-`127.0.0.1:3011` and is exposed at
+pacekeeper runs as a native systemd service and owns the One Pace tree. It
+monitors One Pace releases, queues missing or updated episodes in qBittorrent,
+and hard-links completed downloads into the Ferrofin (Jellyfin-compatible)
+shows library. It listens on `127.0.0.1:3011` and is exposed at
 <https://srt-n01-rivendell.taila65e7f.ts.net:9470>. It reuses
 `qbittorrentPassword` and the Ferrofin API key encrypted as
 `pacekeeper-jellyfin-api-key.age`
 (`/run/agenix/pacekeeperJellyfinApiKey`); rotate the key in Ferrofin's
-API keys page and re-encrypt the file to rotate it.
+API keys page and re-encrypt the file to rotate it. Both secrets are decrypted
+by agenix under `/run/agenix/` and passed via systemd `LoadCredential`;
+neither is copied into the Nix store.
 
 Prowlarr API keys are managed internally by nixarr. Use
 `sudo nixarr list-api-keys` on the server to view them.

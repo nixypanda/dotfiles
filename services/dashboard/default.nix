@@ -1,4 +1,9 @@
-{ homelab, pkgs, ... }:
+{
+  config,
+  homelab,
+  pkgs,
+  ...
+}:
 let
   inherit (homelab)
     finance
@@ -12,6 +17,10 @@ let
     mkdir -p $out
     cp ${pkgs.paisa.src}/brand/logo.svg $out/paisa.svg
     cp ${pkgs.bookorbit}/lib/bookorbit/public/pwa-icon-source.svg $out/bookorbit.svg
+    cp ${config.services.calco.frontendPackage}/share/calco/web/android-chrome-512x512.png $out/calco.png
+    cp ${config.services.hedger.frontendPackage}/share/hedger/icon.svg $out/hedger.svg
+    cp ${pkgs.soulbeet.src}/ui/assets/logo.svg $out/soulbeet.svg
+    cp ${./pacekeeper.svg} $out/pacekeeper.svg
     cp ${./theme-sync.js} $out/theme-sync.js
   '';
 
@@ -91,13 +100,13 @@ in
                       title = "CalCo";
                       url = tailnetUrl services.calco.tailnet;
                       check-url = "${localUrl services.calco.local}/api/health";
-                      icon = "${tailnetUrl services.calco.tailnet}/favicon-32x32.png";
+                      icon = "/assets/calco.png";
                     })
                     (site {
                       title = "Hedger";
                       url = tailnetUrl finance.mine.hedgerTailnet;
                       check-url = "${localUrl finance.mine.hedger}/api/v1/health/ready";
-                      icon = "${tailnetUrl finance.mine.hedgerTailnet}/icon.svg";
+                      icon = "/assets/hedger.svg";
                     })
                     (site {
                       title = "Paisa";
@@ -146,7 +155,7 @@ in
                       title = "Soulbeet";
                       url = tailnetUrl services.soulbeet.tailnet;
                       check-url = "${localUrl services.soulbeet.local}/healthz";
-                      icon = "mdi:music-box-multiple";
+                      icon = "/assets/soulbeet.svg";
                     })
                   ];
                 }
@@ -168,16 +177,10 @@ in
                       icon = "di:prowlarr";
                     })
                     (site {
-                      title = "OnePacerr";
-                      url = tailnetUrl services.onepacerr.tailnet;
-                      check-url = "${localUrl services.onepacerr.local}/api/v1/healthz";
-                      icon = "mdi:pirate";
-                    })
-                    (site {
                       title = "pacekeeper";
                       url = tailnetUrl services.pacekeeper.tailnet;
                       check-url = "${localUrl services.pacekeeper.local}/api/v1/healthz";
-                      icon = "mdi:movie-open-check";
+                      icon = "/assets/pacekeeper.svg";
                     })
                     (site {
                       title = "qBittorrent";
