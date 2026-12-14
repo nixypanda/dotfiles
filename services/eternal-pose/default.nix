@@ -11,23 +11,13 @@ let
   ports = homelab.services.eternalPose;
   packages = eternal-pose.packages.${pkgs.stdenv.hostPlatform.system};
 
-  # nix/backend.nix builds from backend/ alone, but one test reads
-  # ../frontend-web/tests/Fixtures.elm. Provide that file in the build
-  # directory so the package's test suite can run unchanged.
-  backend = packages.backend.overrideAttrs (old: {
-    preCheck = (old.preCheck or "") + ''
-      mkdir -p ../frontend-web/tests
-      cp ${eternal-pose + "/frontend-web/tests/Fixtures.elm"} ../frontend-web/tests/Fixtures.elm
-    '';
-  });
-
   package = pkgs.callPackage (eternal-pose + "/nix/package.nix") {
-    inherit backend;
+    backend = packages.backend;
     frontend = packages.frontend;
   };
 in
 {
-  homelab.mediaServices = [ "eternal-pose" ];
+  homelab.mediaServices = if config.services.eternal-pose.enable then [ "eternal-pose" ] else [ ];
 
   # Jellyfin API key created for the service; loaded by systemd as a
   # credential, never copied into the Nix store.
@@ -65,8 +55,7 @@ in
         exclude = [ ];
       };
 
-      # Mirrors OnePacerr's pipeline switches; dry-run until the
-      # parallel cutover is verified (docs/deployment.md runbook).
+      # Mirrors OnePacerr's pipeline switches; live since the 2026-12-14 cutover.
       policy = {
         cut_preference = [
           "alternate"
@@ -78,7 +67,9 @@ in
         mode = "live";
         retry_base_seconds = 30;
         retry_max_seconds = 3600;
-        full_check_interval_hours = 24;
+        # Cheap with verify = "never" (well under a second) and the backstop
+        # for spotting deleted files while the feed is quiet.
+        full_check_interval_hours = 1;
       };
 
       library = {

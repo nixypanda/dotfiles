@@ -93,11 +93,11 @@
         "rust-overlay": "rust-overlay_3"
       },
       "locked": {
-        "lastModified": 1797186401,
-        "narHash": "sha256-dOc0WY9ySLF58v/r40s8iD67nED4Kvfcxyh5cDFokLc=",
+        "lastModified": 1797233380,
+        "narHash": "sha256-Zs+a4ijwv/sHe/EfufozGJerbrV9v+lFVvP33i8JJ5c=",
         "ref": "refs/heads/main",
-        "rev": "9094399fe286ff527a51a3173e6851b2b9fda692",
-        "revCount": 87,
+        "rev": "35dd53e0891b1f1bd4b798cc24e9b18258e0c997",
+        "revCount": 95,
         "type": "git",
         "url": "ssh://git@github.com/nixypanda/eternal-pose.git"
       },
