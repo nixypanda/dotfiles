@@ -39,10 +39,6 @@
       url = "git+ssh://git@github.com/nixypanda/pacekeeper.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    onepacerr-ui = {
-      url = "git+ssh://git@github.com/nixypanda/onepacerr-ui.git";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     hedger = {
       url = "git+ssh://git@github.com/nixypanda/hedger.git";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -90,7 +86,6 @@
       rex,
       calco,
       pacekeeper,
-      onepacerr-ui,
       hedger,
       codect,
       nu-program-status,
@@ -189,7 +184,7 @@
         nixpkgs.lib.nixosSystem {
           inherit (host) system;
           specialArgs = {
-            inherit onepacerr-ui pacekeeper;
+            inherit pacekeeper;
           };
           modules = [
             ./hosts/${name}/configuration.nix

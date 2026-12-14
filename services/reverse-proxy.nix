@@ -1,7 +1,6 @@
 {
   config,
   homelab,
-  onepacerr-ui,
   pkgs,
   ...
 }:
@@ -9,10 +8,8 @@
 let
   inherit (homelab) tailnetHost tailnetUrl;
   inherit (homelab) finance services;
-  system = pkgs.stdenv.hostPlatform.system;
 
   calcoWebRoot = "${config.services.calco.frontendPackage}/share/calco/web";
-  onepacerrWebRoot = "${onepacerr-ui.packages.${system}.frontend}/share/onepacerr-ui";
   # Hedger's upstream service worker intercepts navigations, which prevents
   # browsers from showing Caddy's HTTP Basic Auth challenge. Keep registration
   # working, but do not intercept requests while the app is behind Basic Auth.
@@ -97,16 +94,6 @@ let
     '';
   };
 
-  onepacerrHost = {
-    "${tailnetUrl services.onepacerr.tailnet}".extraConfig = ''
-      handle /api/* {
-        uri replace /api/ /api/v1/
-        reverse_proxy 127.0.0.1:${toString services.onepacerr.local}
-      }
-      ${staticFiles onepacerrWebRoot "/assets/*" "public, max-age=31536000, immutable"}
-      ${singlePageApp onepacerrWebRoot}
-    '';
-  };
 in
 {
   # Let Caddy fetch this node's certificate from the local tailscaled.
@@ -117,7 +104,7 @@ in
     openFirewall = false;
     # Tailnet-facing ports are stable aliases for services listening on local
     # ports, which keeps the services bound to localhost while exposing HTTPS.
-    virtualHosts = proxiedHosts // financeHosts // calcoHost // onepacerrHost;
+    virtualHosts = proxiedHosts // financeHosts // calcoHost;
   };
 
   systemd = {

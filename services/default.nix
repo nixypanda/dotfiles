@@ -13,7 +13,6 @@ in
     ./hledger.nix
     ./home-assistant.nix
     ./media
-    ./onepacerr
     ./pihole.nix
     ./reverse-proxy.nix
     ./rex.nix
