@@ -14,6 +14,22 @@ Nushell installed for interactive use. Layout and import direction are
 described in [AGENTS.md](AGENTS.md#entrypoints-and-layout); home server
 services in [services/README.md](services/README.md).
 
+## Services
+
+Rivendell runs a self-hosted homelab stack declared under `services/`;
+operational details, state paths, and service wiring live in
+[services/README.md](services/README.md).
+
+| Service | What it does | Repo |
+| --- | --- | --- |
+| CalCo | Calorie and macro tracker with web/iOS frontends and MCP tools ([module](services/calco.nix)) | [nixypanda/calco](https://github.com/nixypanda/calco) |
+| Hedger | Read-only hledger web dashboard ([module](services/hledger.nix)) | [nixypanda/hedger](https://github.com/nixypanda/hedger) |
+| Stremio Debrief | Local Stremio addon that downloads and streams torrents over HTTP ([module](services/stremio-debrief.nix)) | [nixypanda/stremio-debrief](https://github.com/nixypanda/stremio-debrief) |
+| pacekeeper | Watches One Pace releases and manages the library | [services/pacekeeper/](services/pacekeeper/) |
+
+The server also runs Home Assistant, Pi-hole, Glance, Prowlarr, qBittorrent,
+Ferrofin, Scryer, BookOrbit, Navidrome, Soulbeet, slskd, Paisa, and rex.
+
 ## Setup
 
 These commands assume the repo lives at `~/.dotfiles`. Operational commands
