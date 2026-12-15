@@ -174,36 +174,37 @@ awk -v total="$total" -v used="$used" -v cache="$cache" -v memfree="$memfree" \
 sort -t $'\t' -k3,3nr "$tmp/services" > "$tmp/services.sorted"
 
 echo
-printf '%-24s %8s %8s %8s %10s\n' 'Service' 'RAM' 'Swap' 'Cache' 'Cgroup'
-printf '%-24s %8s %8s %8s %10s\n' '' '(MiB)' '(MiB)' '(MiB)' '(MiB)'
+printf '%-24s %-12s %8s %8s %8s %10s\n' 'Service' 'Runtime' 'RAM' 'Swap' 'Cache' 'Cgroup'
+printf '%-24s %-12s %8s %8s %8s %10s\n' '' '' '(MiB)' '(MiB)' '(MiB)' '(MiB)'
 awk -F'\t' -v M=1048576 '
   {
-    printf "%-24s %8.0f %8.0f %8.0f %10.0f\n", $1, $3 / M, $5 / M, $4 / M, $6 / M
+    printf "%-24s %-12s %8.0f %8.0f %8.0f %10.0f\n", $1, $2, $3 / M, $5 / M, $4 / M, $6 / M
     ram += $3
     swap += $5
     cache += $4
     total += $6
   }
   END {
-    printf "%-24s %8.0f %8.0f %8.0f %10.0f\n", "Total", ram / M, swap / M, cache / M, total / M
+    printf "%-24s %-12s %8.0f %8.0f %8.0f %10.0f\n", "Total", "", ram / M, swap / M, cache / M, total / M
   }
 ' "$tmp/services.sorted"
 
 total_mib=$(awk -F'\t' -v M=1048576 '{ sum += $3 } END { printf "%.0f", sum / M }' "$tmp/services")
-awk -F'\t' -v M=1048576 '{ resident[$2] += $3 } END { for (name in resident) printf "%s\t%.0f\n", name, resident[name] / M }' \
+awk -F'\t' -v M=1048576 '{ resident[$2] += $3; count[$2]++ } END { for (name in resident) printf "%s\t%.0f\t%d\n", name, resident[name] / M, count[name] }' \
   "$tmp/services" | sort -t $'\t' -k2,2nr > "$tmp/runtimes"
+total_services=$(awk -F'\t' '{ sum += $3 } END { printf "%d", sum }' "$tmp/runtimes")
 
 echo
-printf '%-12s %10s %8s\n' 'Runtime' 'Resident' 'Share'
-while IFS=$'\t' read -r runtime mib; do
-  awk -v name="$runtime" -v mib="$mib" -v total="$total_mib" '
+printf '%-12s %11s %8s %8s\n' 'Runtime' 'Resident' 'Share' 'Services'
+while IFS=$'\t' read -r runtime mib count; do
+  awk -v name="$runtime" -v mib="$mib" -v count="$count" -v total="$total_mib" '
     BEGIN {
       share = total > 0 ? mib / total * 100 : 0
-      printf "%-12s %7.0f MiB %7.1f%%\n", name, mib, share
+      printf "%-12s %7.0f MiB %7.1f%% %8d\n", name, mib, share, count
     }
   '
 done < "$tmp/runtimes"
-awk -v total="$total_mib" 'BEGIN { printf "%-12s %7.0f MiB %7.1f%%\n", "Total", total, 100.0 }'
+awk -v total="$total_mib" -v count="$total_services" 'BEGIN { printf "%-12s %7.0f MiB %7.1f%% %8d\n", "Total", total, 100.0, count }'
 
 if ((${#missing[@]})); then
   echo
