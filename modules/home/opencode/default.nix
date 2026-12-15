@@ -108,6 +108,25 @@ let
       general.permissions = permissions;
       explore.permissions = permissions;
     };
+    # Claude Code reports no release dates or families for its models, so
+    # OpenCode cannot collapse older generations. Hide them explicitly and
+    # keep only the current Opus, Sonnet, Fable, and Haiku entries.
+    providers.claude-agent.models =
+      lib.genAttrs
+        [
+          "claude-fable-5-1"
+          "claude-sonnet-5"
+          "claude-opus-5"
+          "claude-fable-5"
+          "claude-opus-4-8"
+          "claude-opus-4-7"
+          "claude-opus-4-6"
+          "claude-sonnet-4-6"
+          "claude-haiku-4-5-20251001"
+        ]
+        (_: {
+          disabled = true;
+        });
   };
 in
 {
