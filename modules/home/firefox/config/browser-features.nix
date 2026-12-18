@@ -54,6 +54,12 @@
   # (https://blog.mozilla.org/addons/how-to-opt-out-of-add-on-metadata-updates/), so
   # Mozilla is able to recommend you other addons.
   "extensions.getAddons.cache.enabled" = false;
+  # Disable addon auto-updates
+  # Extensions are pinned through Nix (NUR). If Firefox updates them in place,
+  # the next Home Manager switch swaps the file underneath the running browser,
+  # leaving background and content scripts on mismatched versions.
+  "extensions.update.enabled" = false;
+  "extensions.update.autoUpdateDefault" = false;
   # Disable google safebrowsing
   # Google safebrowsing can detect phishing and malware but it also sends
   # informations to google together with an unique id called wrkey
