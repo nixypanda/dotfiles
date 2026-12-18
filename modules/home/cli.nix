@@ -11,6 +11,7 @@
       dig
       ouch-rar # unzip, py7zr
       qpdf
+      kondo
 
       # Better alternatives
       bottom # top
