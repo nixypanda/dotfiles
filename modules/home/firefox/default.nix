@@ -19,6 +19,7 @@
           darkreader
           facebook-container
           multi-account-containers
+          okta-browser-plugin
           return-youtube-dislikes
           sponsorblock
           temporary-containers

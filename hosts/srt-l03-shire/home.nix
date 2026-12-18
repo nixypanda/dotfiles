@@ -25,6 +25,7 @@
         "claude-code"
         "firefox-bin"
         "firefox-bin-unwrapped"
+        "okta-browser-plugin"
         "ouch"
       ];
   };
