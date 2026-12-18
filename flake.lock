@@ -29,11 +29,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1797257831,
-        "narHash": "sha256-7aCmDTx0kzPFktFHm6xf332cuRePeW7zLLO1ImvzZLw=",
+        "lastModified": 1797520354,
+        "narHash": "sha256-eMMv+x/xXfZsqtIRhpjeR1+vlyV/kcz64h7b2pixhCo=",
         "ref": "refs/heads/main",
-        "rev": "c1ef706afe31aaa7522f452060913984203a915b",
-        "revCount": 588,
+        "rev": "7a2a690bfd4d988afdcc2b4ea3cdd10d70c0745c",
+        "revCount": 605,
         "type": "git",
         "url": "ssh://git@github.com/nixypanda/calco.git"
       },
@@ -123,9 +123,9 @@
         "type": "github"
       }
     },
-    "flake-utils_3": {
+    "flake-utils_2": {
       "inputs": {
-        "systems": "systems_3"
+        "systems": "systems_2"
       },
       "locked": {
         "lastModified": 1794427683,
@@ -324,7 +324,7 @@
     },
     "pacekeeper": {
       "inputs": {
-        "flake-utils": "flake-utils_3",
+        "flake-utils": "flake-utils_2",
         "nixpkgs": [
           "nixpkgs"
         ],
@@ -492,7 +492,7 @@
         "type": "github"
       }
     },
-    "systems_3": {
+    "systems_2": {
       "locked": {
         "lastModified": 1791244623,
         "narHash": "sha256-uuanbkFk8a313Zfrxdcz8Us/yQtaxNnKJtX8v0ZPpd8=",

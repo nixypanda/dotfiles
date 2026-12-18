@@ -32,6 +32,7 @@
     enable = true;
     port = homelab.services.calco.local;
     secretsFile = config.age.secrets.calcoEnv.path;
+    database.engine = "sqlite";
     assistant = {
       enable = true;
       endpoint = "https://opencode.ai/inference/go/openai/v1/chat/completions";
