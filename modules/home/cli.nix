@@ -19,6 +19,7 @@
       ripgrep # grep
       tokei # cloc, sloc, etc
       hyperfine # benchmarking (time)
+      yazi
 
       # Structured data
       jc
