@@ -13,6 +13,7 @@ in
     books = "${mediaRoot}/library/books";
     manga = "${mediaRoot}/library/manga";
     audiobooks = "${mediaRoot}/library/audiobooks";
+    photos = "${mediaRoot}/library/photos";
   };
 
   downloads = {
