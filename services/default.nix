@@ -17,6 +17,7 @@ in
     ./reverse-proxy.nix
     ./rex.nix
     ./stremio-debrief.nix
+    ./stretchco.nix
   ];
 
   options.homelab.mediaServices = lib.mkOption {

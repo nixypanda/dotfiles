@@ -10,6 +10,7 @@ let
   inherit (homelab) finance services;
 
   calcoWebRoot = "${config.services.calco.frontendPackage}/share/calco/web";
+  stretchcoWebRoot = "${config.services.stretchco.frontendPackage}/share/stretchco/web";
   # Hedger's upstream service worker intercepts navigations, which prevents
   # browsers from showing Caddy's HTTP Basic Auth challenge. Keep registration
   # working, but do not intercept requests while the app is behind Basic Auth.
@@ -94,6 +95,16 @@ let
     '';
   };
 
+  stretchcoHost = {
+    "${tailnetUrl services.stretchco.tailnet}".extraConfig = ''
+      handle /api/* {
+        reverse_proxy 127.0.0.1:${toString services.stretchco.local}
+      }
+      ${staticFiles stretchcoWebRoot "/assets/*" "public, max-age=31536000, immutable"}
+      ${singlePageApp stretchcoWebRoot}
+    '';
+  };
+
 in
 {
   # Let Caddy fetch this node's certificate from the local tailscaled.
@@ -104,7 +115,7 @@ in
     openFirewall = false;
     # Tailnet-facing ports are stable aliases for services listening on local
     # ports, which keeps the services bound to localhost while exposing HTTPS.
-    virtualHosts = proxiedHosts // financeHosts // calcoHost;
+    virtualHosts = proxiedHosts // financeHosts // calcoHost // stretchcoHost;
   };
 
   systemd = {

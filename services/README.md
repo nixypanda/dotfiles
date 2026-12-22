@@ -173,6 +173,15 @@ reloads `hedger-mine` after synchronizing journals or prices.
 loopback) in `services/calco.nix` because CalCo's MCP endpoint rejects `Host`
 headers not on its allowlist and Caddy preserves the incoming `Host`.
 
+## StretchCo
+
+State is a single SQLite file, `/var/lib/stretchco/stretchco.db`.
+`stretchco-migrate` creates and migrates it before the backend starts. A daily
+timer writes snapshots to `/var/backup/stretchco`; they are never pruned. On
+first setup, open the tailnet URL and create the admin account straight away,
+because the first visitor can claim it. Admins cannot stretch: create a normal
+user from the admin page.
+
 ## Declarative State
 
 Nix declares the services through [nixarr](https://nixarr.com), native
