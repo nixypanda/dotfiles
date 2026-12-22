@@ -56,11 +56,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797951901,
-        "narHash": "sha256-9H9Ewohn3yqkvduZrGtqwm7cSnI4uolUsz/zcFZPHF4=",
+        "lastModified": 1797952204,
+        "narHash": "sha256-p9TGNaYwJIoRcEw4yk73R5qRWN+uURpUgjPXpff70bg=",
         "ref": "refs/heads/main",
-        "rev": "9622d31adaa972623d4c77511a7864ec705d55dd",
-        "revCount": 3,
+        "rev": "8229616ebdfb2ae082373104990a61c94001e09a",
+        "revCount": 4,
         "type": "git",
         "url": "ssh://git@github.com/nixypanda/co-installer.git"
       },
