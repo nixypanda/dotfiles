@@ -177,8 +177,9 @@ headers not on its allowlist and Caddy preserves the incoming `Host`.
 
 State is a single SQLite file, `/var/lib/stretchco/stretchco.db`.
 `stretchco-migrate` creates and migrates it before the backend starts. A daily
-timer writes snapshots to `/var/backup/stretchco`; they are never pruned. On
-first setup, open the tailnet URL and create the admin account straight away,
+timer writes verified `.db.zst` backups to `/var/backup/stretchco` and prunes
+them after 14 days; the plain `.db` files from before 2026-12-22 are left alone.
+On first setup, open the tailnet URL and create the admin account straight away,
 because the first visitor can claim it. The admin uses the app like any other
 user and can also create accounts from the admin page.
 
