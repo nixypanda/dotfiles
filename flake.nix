@@ -31,17 +31,35 @@
       url = "github:nix-darwin/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Not used directly: shared so the Rust projects below don't each lock their own.
+    flake-utils.url = "github:numtide/flake-utils";
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     calco = {
       url = "git+ssh://git@github.com/nixypanda/calco.git";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-utils.follows = "flake-utils";
+        rust-overlay.follows = "rust-overlay";
+      };
     };
     stretchco = {
       url = "git+ssh://git@github.com/nixypanda/StretchCo.git";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-utils.follows = "flake-utils";
+        rust-overlay.follows = "rust-overlay";
+      };
     };
     pacekeeper = {
       url = "git+ssh://git@github.com/nixypanda/pacekeeper.git";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-utils.follows = "flake-utils";
+        rust-overlay.follows = "rust-overlay";
+      };
     };
     hedger = {
       url = "git+ssh://git@github.com/nixypanda/hedger.git";
@@ -49,11 +67,17 @@
     };
     codect = {
       url = "git+ssh://git@github.com/nixypanda/codect.git";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        rust-overlay.follows = "rust-overlay";
+      };
     };
     co-installer = {
       url = "git+ssh://git@github.com/nixypanda/co-installer.git";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        rust-overlay.follows = "rust-overlay";
+      };
     };
     nu-program-status = {
       url = "github:nixypanda/nu-program-status";
