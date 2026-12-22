@@ -42,12 +42,33 @@
         "url": "ssh://git@github.com/nixypanda/calco.git"
       }
     },
-    "codect": {
+    "co-installer": {
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
         ],
         "rust-overlay": "rust-overlay_2"
+      },
+      "locked": {
+        "lastModified": 1797939888,
+        "narHash": "sha256-1HoET8BHr6yV2mP2OyCmGVRTUarUgE040D5/mV6yUvY=",
+        "ref": "refs/heads/main",
+        "rev": "66088ce174ea77889589965af7df567ee7eed93b",
+        "revCount": 2,
+        "type": "git",
+        "url": "ssh://git@github.com/nixypanda/co-installer.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/nixypanda/co-installer.git"
+      }
+    },
+    "codect": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay_3"
       },
       "locked": {
         "lastModified": 1794471137,
@@ -362,7 +383,7 @@
         "nixpkgs": [
           "nixpkgs"
         ],
-        "rust-overlay": "rust-overlay_3"
+        "rust-overlay": "rust-overlay_4"
       },
       "locked": {
         "lastModified": 1797913320,
@@ -399,6 +420,7 @@
       "inputs": {
         "agenix": "agenix",
         "calco": "calco",
+        "co-installer": "co-installer",
         "codect": "codect",
         "darwin": "darwin",
         "hedger": "hedger",
@@ -455,6 +477,27 @@
     "rust-overlay_2": {
       "inputs": {
         "nixpkgs": [
+          "co-installer",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797928851,
+        "narHash": "sha256-pXkQXqGyuZ4H110nYi+pavdaaCNVsfbCxShLK3Ay378=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "89ad41d86bb5421d52198948dcbaf30279c071cc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_3": {
+      "inputs": {
+        "nixpkgs": [
           "codect",
           "nixpkgs"
         ]
@@ -473,7 +516,7 @@
         "type": "github"
       }
     },
-    "rust-overlay_3": {
+    "rust-overlay_4": {
       "inputs": {
         "nixpkgs": "nixpkgs_3"
       },
@@ -491,7 +534,7 @@
         "type": "github"
       }
     },
-    "rust-overlay_4": {
+    "rust-overlay_5": {
       "inputs": {
         "nixpkgs": "nixpkgs_4"
       },
@@ -536,7 +579,7 @@
         "nixpkgs": [
           "nixpkgs"
         ],
-        "rust-overlay": "rust-overlay_4"
+        "rust-overlay": "rust-overlay_5"
       },
       "locked": {
         "lastModified": 1797933402,

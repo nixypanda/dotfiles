@@ -2,6 +2,7 @@
   lib,
   pkgs,
   codect,
+  co-installer,
   ...
 }:
 {
@@ -15,6 +16,8 @@
       # Personal app, intentionally Mac-only; not expected to build on the
       # Linux hosts.
       codect.packages.${pkgs.stdenv.hostPlatform.system}.default
+      # Its LaunchAgent is managed by `co-installer setup`, not Home Manager.
+      co-installer.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
   };
 

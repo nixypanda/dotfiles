@@ -51,6 +51,10 @@
       url = "git+ssh://git@github.com/nixypanda/codect.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    co-installer = {
+      url = "git+ssh://git@github.com/nixypanda/co-installer.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nu-program-status = {
       url = "github:nixypanda/nu-program-status";
       flake = false;
@@ -93,6 +97,7 @@
       pacekeeper,
       hedger,
       codect,
+      co-installer,
       nu-program-status,
       opencode-rex-status,
       nowplaying-cli-src,
@@ -166,6 +171,7 @@
           extraSpecialArgs = {
             inherit
               codect
+              co-installer
               nu-program-status
               opencode-rex-status
               ;
