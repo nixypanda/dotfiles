@@ -7,6 +7,11 @@
   tokyonight-merino-src,
 }:
 final: prev: {
+  # Pinned ahead of nixpkgs. Refresh with
+  # curl -fsSL https://downloads.claude.ai/claude-code-releases/<version>/manifest.zst.json
+  claude-code = prev.claude-code.override {
+    manifest = final.lib.importJSON ./claude-code/manifest.zst.json;
+  };
   ferrofin = final.callPackage ./ferrofin.nix { };
   hledger-lsp = final.callPackage ./hledger-lsp.nix { };
   nowplaying-cli = final.callPackage ./nowplaying-cli.nix { src = nowplaying-cli-src; };
