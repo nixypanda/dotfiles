@@ -72,6 +72,11 @@ in
       tailnet = 9464;
     };
 
+    stretchco = {
+      local = 3012;
+      tailnet = 9482;
+    };
+
     hedger = {
       local = 8083;
     };

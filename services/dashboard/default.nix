@@ -18,6 +18,7 @@ let
     cp ${pkgs.paisa.src}/brand/logo.svg $out/paisa.svg
     cp ${pkgs.bookorbit}/lib/bookorbit/public/pwa-icon-source.svg $out/bookorbit.svg
     cp ${config.services.calco.frontendPackage}/share/calco/web/android-chrome-512x512.png $out/calco.png
+    cp ${config.services.stretchco.frontendPackage}/share/stretchco/web/android-chrome-512x512.png $out/stretchco.png
     cp ${config.services.hedger.frontendPackage}/share/hedger/icon.svg $out/hedger.svg
     cp ${pkgs.soulbeet.src}/ui/assets/logo.svg $out/soulbeet.svg
     cp ${./pacekeeper.svg} $out/pacekeeper.svg
@@ -101,6 +102,12 @@ in
                       url = tailnetUrl services.calco.tailnet;
                       check-url = "${localUrl services.calco.local}/api/health";
                       icon = "/assets/calco.png";
+                    })
+                    (site {
+                      title = "StretchCo";
+                      url = tailnetUrl services.stretchco.tailnet;
+                      check-url = "${localUrl services.stretchco.local}/api/health";
+                      icon = "/assets/stretchco.png";
                     })
                     (site {
                       title = "Hedger";

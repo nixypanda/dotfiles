@@ -35,6 +35,10 @@
       url = "git+ssh://git@github.com/nixypanda/calco.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    stretchco = {
+      url = "git+ssh://git@github.com/nixypanda/StretchCo.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     pacekeeper = {
       url = "git+ssh://git@github.com/nixypanda/pacekeeper.git";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -85,6 +89,7 @@
       stremio-debrief,
       rex,
       calco,
+      stretchco,
       pacekeeper,
       hedger,
       codect,
@@ -193,6 +198,7 @@
             stremio-debrief.nixosModules.default
             rex.nixosModules.default
             calco.nixosModules.default
+            stretchco.nixosModules.default
             pacekeeper.nixosModules.default
             hedger.nixosModules.default
             home-manager.nixosModules.home-manager
