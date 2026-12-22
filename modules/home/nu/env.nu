@@ -17,7 +17,8 @@ $env.CLAUDE_CONFIG_DIR = $"($env.XDG_CONFIG_HOME)/claude"
 # Same hm-session-vars.sh gap. OpenCode reads CLI-only settings from here and
 # merges them over ~/.config/opencode/cli.json; inline settings stay
 # authoritative, unlike that file, which the running OpenCode service rewrites.
-# Disable session tabs and let Rex handle alerts from native OSC 7501 reports.
+# Disable session tabs and let Rex handle alerts from native OSC 7501 reports;
+# done and error are only reported with terminal-results on.
 $env.OPENCODE_CLI_CONFIG_CONTENT = ({
     tabs: {
         mode: off
@@ -25,6 +26,9 @@ $env.OPENCODE_CLI_CONFIG_CONTENT = ({
     attention: {
         notifications: false
         sound: false
+    }
+    experimental: {
+        "terminal-results": true
     }
 } | to json --raw)
 

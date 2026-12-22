@@ -99,12 +99,6 @@
       url = "github:LosFarmosCTL/tokyonight-merino.nvim";
       flake = false;
     };
-    # OpenCode TUI plugin that reports done and error states to Rex over
-    # OSC 7501. Consumed as a plain source tree by modules/home/opencode.
-    opencode-rex-status = {
-      url = "github:martinmiglio/opencode-rex-status";
-      flake = false;
-    };
   };
   outputs =
     {
@@ -123,7 +117,6 @@
       codect,
       co-installer,
       nu-program-status,
-      opencode-rex-status,
       nowplaying-cli-src,
       ropify-src,
       vim-dadbod-ssh-src,
@@ -197,7 +190,6 @@
               codect
               co-installer
               nu-program-status
-              opencode-rex-status
               ;
           };
           modules = [

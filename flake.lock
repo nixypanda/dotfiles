@@ -285,22 +285,6 @@
         "type": "github"
       }
     },
-    "opencode-rex-status": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1794251316,
-        "narHash": "sha256-VRKS722gQV+PkE1Cukrm67XqxOqxZZz0P1qAcKqPk5s=",
-        "owner": "martinmiglio",
-        "repo": "opencode-rex-status",
-        "rev": "43f3f37bd621980aadc31ad517b772ec689cc3c1",
-        "type": "github"
-      },
-      "original": {
-        "owner": "martinmiglio",
-        "repo": "opencode-rex-status",
-        "type": "github"
-      }
-    },
     "pacekeeper": {
       "inputs": {
         "flake-utils": [
@@ -359,7 +343,6 @@
         "nowplaying-cli-src": "nowplaying-cli-src",
         "nu-program-status": "nu-program-status",
         "nur": "nur",
-        "opencode-rex-status": "opencode-rex-status",
         "pacekeeper": "pacekeeper",
         "rex": "rex",
         "ropify-src": "ropify-src",
