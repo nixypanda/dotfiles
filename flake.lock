@@ -331,11 +331,11 @@
         "rust-overlay": "rust-overlay_3"
       },
       "locked": {
-        "lastModified": 1797264371,
-        "narHash": "sha256-oLGdNMruZbdCQTKYw8hfZhRFYz5qLfVY9CnXp0l5LdI=",
+        "lastModified": 1797912786,
+        "narHash": "sha256-gauIx/PKAYZ1LbbH+H9I0sRARNwFaEi9nsNI/jXO/1M=",
         "ref": "refs/heads/main",
-        "rev": "4bfad7168687148b714a527cda22f43d4dd922b1",
-        "revCount": 98,
+        "rev": "cbfd84b2db77067def97a073a0cfc138b2e3014a",
+        "revCount": 143,
         "type": "git",
         "url": "ssh://git@github.com/nixypanda/pacekeeper.git"
       },
