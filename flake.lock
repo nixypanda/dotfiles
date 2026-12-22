@@ -539,11 +539,11 @@
         "rust-overlay": "rust-overlay_4"
       },
       "locked": {
-        "lastModified": 1797929482,
-        "narHash": "sha256-KNdABSvC9UcaOAXWNRHDUbU1aFFyJjaI/SZyqcIUii0=",
+        "lastModified": 1797933402,
+        "narHash": "sha256-gnjjybJoddvvbvbu65WgKUY13JWyITKcMQJvxVjMk84=",
         "ref": "refs/heads/main",
-        "rev": "fb4faab141c8a968f4504dae8c94a7892911e694",
-        "revCount": 45,
+        "rev": "8224f9b3f99fa590499f64679fbc9989d65c94f7",
+        "revCount": 46,
         "type": "git",
         "url": "ssh://git@github.com/nixypanda/StretchCo.git"
       },

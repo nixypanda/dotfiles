@@ -179,8 +179,8 @@ State is a single SQLite file, `/var/lib/stretchco/stretchco.db`.
 `stretchco-migrate` creates and migrates it before the backend starts. A daily
 timer writes snapshots to `/var/backup/stretchco`; they are never pruned. On
 first setup, open the tailnet URL and create the admin account straight away,
-because the first visitor can claim it. Admins cannot stretch: create a normal
-user from the admin page.
+because the first visitor can claim it. The admin uses the app like any other
+user and can also create accounts from the admin page.
 
 ## Declarative State
 
