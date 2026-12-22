@@ -1,7 +1,6 @@
 {
   lib,
   pkgs,
-  opencode-rex-status,
   co-installer,
   ...
 }:
@@ -163,10 +162,6 @@ in
         costUnit = "USD";
         display.panelBorder = false;
       };
-      # OpenCode discovers TUI plugins as directories under its global config
-      # directory, so this needs no `cli.json` entry. Symlinking the pinned
-      # source tree keeps the entrypoint beside its `package.json` exports.
-      ".config/opencode/plugins/opencode-rex-status".source = opencode-rex-status;
     };
   };
 }

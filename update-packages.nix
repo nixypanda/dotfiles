@@ -19,5 +19,5 @@ let
   );
 in
 {
-  inherit (pkgs) hledger-lsp soulbeet;
+  inherit (pkgs) hledger-lsp opencode soulbeet;
 }

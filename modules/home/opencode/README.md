@@ -1,14 +1,12 @@
 # OpenCode Home Manager module
 
-`modules/home/opencode/` installs OpenCode from nixpkgs (version follows
-`flake.lock`) and manages on `srt-l03-shire`:
+`modules/home/opencode/` installs OpenCode from its GitHub release binary
+(pinned in `pkgs/opencode.nix`) and manages on `srt-l03-shire`:
 
 - `~/.config/opencode/opencode.jsonc` — global settings: server
   `permissions` (mirrored into each tool-running agent), the cache-hit
   plugin, and the MCP servers below.
 - `~/.config/opencode/cache-hit.json` — cache-hit display settings.
-- `~/.config/opencode/plugins/opencode-rex-status` — pinned TUI plugin
-  (see Rex below).
 
 The settings load the local `plugins/no-rate-limit-retries/` server plugin
 directly from its Nix store directory, so its entrypoint stays beside the
@@ -65,26 +63,20 @@ when the global config loaded.
 
 ## Rex and terminal status
 
-OpenCode reports working/waiting/idle natively via OSC 7501, but never
-`done` or `error`, so the pinned
-[opencode-rex-status](https://github.com/martinmiglio/opencode-rex-status)
-TUI plugin fills that gap: a session that finishes or fails in a
-background tab stays flagged until focused. It only runs when
-`REX_SESSION` is set and requires OpenCode 2.2+. Pinned as the
-`opencode-rex-status` flake input; Home Manager symlinks the whole tree
-so `rex-status.mjs` stays beside the `package.json` exporting `./tui`
-(`cli.json` needs no `plugins` entry). Watch for a `rex.status` setup
-entry in `~/.local/share/opencode/log/opencode.log`, or run the upstream
-tests with `node --test` in the plugin directory.
+OpenCode reports its status to Rex natively via OSC 7501. Reporting `done`
+and `error` requires OpenCode 2.6+ and `experimental.terminal-results`, so a
+session that finishes or fails in a background tab stays flagged until
+focused. OpenCode withholds the result while it believes the terminal is
+focused, which depends on Rex sending a focus-out event.
 
 `modules/home/nu/env.nu` sets `OPENCODE_CLI_CONFIG_CONTENT` to disable
-session tabs (`tabs.mode = "off"`) and all attention sounds/notifications;
-Rex handles alerts via the native OSC 7501 reports.
+session tabs (`tabs.mode = "off"`) and all attention sounds/notifications,
+and to enable `terminal-results`; Rex handles alerts via those reports.
 
 ## Update and apply
 
 ```sh
-nix flake update nixpkgs            # OpenCode (or opencode-rex-status)
+just update-packages                # OpenCode and other pinned packages
 just build-home shire && just apply-home shire
 ```
 
