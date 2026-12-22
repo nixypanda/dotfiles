@@ -2,6 +2,7 @@
   lib,
   pkgs,
   opencode-rex-status,
+  co-installer,
   ...
 }:
 let
@@ -68,6 +69,14 @@ let
       playwright = {
         type = "local";
         command = common.playwrightCommand;
+      };
+      # Installs and re-signs the personal iOS apps; talks to its local daemon.
+      co-installer = {
+        type = "local";
+        command = [
+          (lib.getExe co-installer.packages.${pkgs.stdenv.hostPlatform.system}.default)
+          "mcp"
+        ];
       };
       # Soulbeet (Rivendell) music MCP; OAuth sign-in via /mcps on first use.
       soulbeet = {
