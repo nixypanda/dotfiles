@@ -133,6 +133,20 @@ let
     "test-audit"
   ];
 
+  # Verbatim output of `rex skill setup`, which cannot write the store-managed
+  # settings.json itself. `rex skill status` reports drift after a Rex update.
+  rexHook = command: [
+    {
+      hooks = [
+        {
+          type = "command";
+          command = "/bin/sh -c 'rex __internal ${command} 2>/dev/null || true'";
+          timeout = 5;
+        }
+      ];
+    }
+  ];
+
   sharedManagedFiles = [
     "settings.json"
     "CLAUDE.md"
@@ -156,6 +170,8 @@ in
           label = "WORK";
           color = "yellow";
         };
+        "${workDir}/skills/rex".source = ./skills/rex;
+        "${personalDir}/skills/rex".source = ./skills/rex;
         "${personalDir}/skills/account-badge".source = accountBadge {
           label = "PERSONAL";
           color = "green";
@@ -195,6 +211,10 @@ in
       enabledPlugins = {
         "typescript-lsp@claude-plugins-official" = true;
         "savvy-progress@claude-kit" = true;
+      };
+      hooks = {
+        SessionStart = rexHook "session-start --agent claude --feature-session-naming=false";
+        UserPromptSubmit = rexHook "prompt-submit --agent claude";
       };
       effortLevel = "medium";
       # Ring the terminal bell on completion and permission prompts.
