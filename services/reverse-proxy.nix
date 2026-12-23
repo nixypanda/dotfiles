@@ -70,6 +70,12 @@ let
     "${tailnetUrl services.bookorbit.tailnet}".extraConfig = proxy services.bookorbit.local;
     "${tailnetUrl services.pacekeeper.tailnet}".extraConfig = proxy services.pacekeeper.local;
     "${tailnetUrl services.stremioDebrief.tailnet}".extraConfig = proxy services.stremioDebrief.local;
+    # Vaultwarden rate-limits logins by client IP, which it reads from X-Real-IP.
+    "${tailnetUrl services.vaultwarden.tailnet}".extraConfig = ''
+      reverse_proxy 127.0.0.1:${toString services.vaultwarden.local} {
+        header_up X-Real-IP {remote_host}
+      }
+    '';
   };
 
   financeHosts = {

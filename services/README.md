@@ -78,13 +78,46 @@ files in the ledger repository, not on the server.
 On first setup, open the tailnet URL and create the admin account straight away,
 because the first visitor can claim it.
 
+## Vaultwarden
+
+The Bitwarden apps use it as a self-hosted server at
+<https://srt-n01-rivendell.taila65e7f.ts.net:9483>. On first setup:
+
+1. Set `SIGNUPS_ALLOWED = true` in `vaultwarden.nix`, apply, and create your
+   account in the web vault.
+2. Set it back to `false`, apply, and check that signing up is refused.
+3. Turn on two-step login and save the recovery code outside the vault.
+
+Set the vault timeout action to **Lock** in every app. A locked app can still
+open its offline copy when Rivendell is down; a logged-out one needs the server.
+
+Every quarter, export the vault as password-protected JSON to iCloud Drive. Any
+Bitwarden account can import it, but it leaves out attachments.
+
+### Keep outside the vault
+
+You may need these while the vault is unavailable, so keep them in Apple
+Passwords:
+
+- Vaultwarden URL, email, master password, two-step login secret, and recovery
+  code
+- restic password and vault export password
+- Tailscale identity provider, primary email, and GitHub logins, with their
+  recovery codes
+- Rivendell's `nixypanda` password
+- Mac login password and FileVault recovery key
+
+Apple Passwords and the iCloud backup both need your Apple account. Keep its
+login, your device passcodes, the Vaultwarden master password and recovery code,
+and the restic password on paper too.
+
 ## Backups
 
-CalCo, StretchCo, Home Assistant, and BookOrbit are backed up to iCloud Drive
-with [restic](https://restic.net). **Nothing else is**, including Navidrome,
-Soulbeet, slskd, Scryer, Ferrofin, pacekeeper, media files, and Home Assistant's
-sensor history. When backing up Soulbeet by hand, include `secret.key`; without
-it, stored Navidrome passwords are unreadable.
+CalCo, StretchCo, Vaultwarden, Home Assistant, and BookOrbit are backed up to
+iCloud Drive with [restic](https://restic.net). **Nothing else is**, including
+Navidrome, Soulbeet, slskd, Scryer, Ferrofin, pacekeeper, media files, and Home
+Assistant's sensor history. When backing up Soulbeet by hand, include
+`secret.key`; without it, stored Navidrome passwords are unreadable.
 
 1. `services/backup.nix` dumps the databases and backs everything up to
    `/var/backup/restic` on Rivendell at 02:30.
@@ -97,7 +130,8 @@ Both keep the last two days, two past weeks, and two past months. The iCloud
 repository prunes itself, so an emptied or reinstalled server cannot erase it.
 
 Both repositories use the password in `services/secrets/restic-password.age`.
-Keep a copy in Bitwarden; without the password the backups are unreadable.
+Keep a copy outside Vaultwarden; without the password the backups, including the
+vault's own, are unreadable.
 
 ### Restoring
 
@@ -116,6 +150,9 @@ with their original owner:
 
 - **CalCo, StretchCo**: copy `var/lib/homelab-backup/<name>/<name>.db` to
   `/var/lib/<name>/`, and delete any `-wal` and `-shm` files there.
+- **Vaultwarden**: copy `var/lib/vaultwarden` back into place, then
+  `var/lib/homelab-backup/vaultwarden/db.sqlite3` into it. Delete any
+  `db.sqlite3-wal` and `db.sqlite3-shm` files there.
 - **Home Assistant**: copy `srv/.state/home-assistant` back into place. It
   creates a new, empty history database when it starts.
 - **BookOrbit**: load `var/lib/homelab-backup/bookorbit/bookorbit.pgdump` with

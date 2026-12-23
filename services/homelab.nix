@@ -102,6 +102,11 @@ in
       tailnet = 9481;
     };
 
+    vaultwarden = {
+      local = 8222;
+      tailnet = 9483;
+    };
+
     slskd = {
       local = 5030;
       peer = 50300;

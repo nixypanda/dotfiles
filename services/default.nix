@@ -19,6 +19,7 @@ in
     ./rex.nix
     ./stremio-debrief.nix
     ./stretchco.nix
+    ./vaultwarden.nix
   ];
 
   options.homelab.mediaServices = lib.mkOption {
