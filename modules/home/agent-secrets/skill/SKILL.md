@@ -26,8 +26,7 @@ ask the user for an ID first.
 - Never print, log or save the value. That rules out `env`, `printenv`, `echo`,
   `set -x` and verbose HTTP output such as `curl -v`.
 - Map only the fields the command needs. Don't use `--env-all`.
-- Don't read plaintext credential files, such as `passes/` in the dotfiles
-  repository, unless the user asks you to.
+- Don't read plaintext credential files unless the user asks you to.
 - Say which item you need and what the command does before you run it. The
   approval prompt shows the item, not the command.
 
