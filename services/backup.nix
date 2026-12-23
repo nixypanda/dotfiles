@@ -12,6 +12,16 @@ let
   dumpDir = "/var/lib/homelab-backup";
   homeAssistantDir = paths.state.homeAssistant;
   vaultwardenDir = "/var/lib/vaultwarden";
+  statusFile = paths.backupStatus;
+
+  # Shown on the dashboard. Keep in sync with the dumps and paths below.
+  apps = [
+    "CalCo"
+    "StretchCo"
+    "Vaultwarden"
+    "BookOrbit"
+    "Home Assistant"
+  ];
 
   # Runs as the database's owner so SQLite never leaves root-owned WAL files.
   dumpSqlite = name: file: ''
@@ -63,6 +73,8 @@ in
       vaultwardenDir
     ];
 
+    extraBackupArgs = [ ''"--tag=${lib.concatStringsSep "," apps}"'' ];
+
     # Leaves out Home Assistant's sensor history, which would be most of the
     # backup; its devices, automations, and accounts live in .storage and YAML.
     exclude = [
@@ -94,6 +106,13 @@ in
       if [ -d ${repository} ]; then
         chgrp -R wheel ${repository}
         chmod -R g+rX ${repository}
+      fi
+      # In a condition so that a failure here never fails the backup.
+      if mkdir -p ${dirOf statusFile} &&
+        ${lib.getExe config.services.restic.backups.homelab.package} \
+          snapshots --no-lock --json latest > ${statusFile}.tmp; then
+        chmod 0644 ${statusFile}.tmp
+        mv ${statusFile}.tmp ${statusFile}
       fi
     '';
   };

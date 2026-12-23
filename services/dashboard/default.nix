@@ -25,6 +25,7 @@ let
     cp ${pkgs.vaultwarden.webvault}/share/vaultwarden/vault/images/android-chrome-192x192.png $out/vaultwarden.png
     cp ${./pacekeeper.svg} $out/pacekeeper.svg
     cp ${./theme-sync.js} $out/theme-sync.js
+    ln -s ${paths.backupStatus} $out/backup.json
   '';
 
   # Cache-bust the asset URL when theme-sync.js changes.
@@ -133,6 +134,13 @@ in
                     reverse = true;
                   };
                   template = builtins.readFile ./downloads.html;
+                }
+                {
+                  type = "custom-api";
+                  title = "Backups";
+                  cache = "5m";
+                  url = "${localUrl services.dashboard.local}/assets/backup.json";
+                  template = builtins.readFile ./backups.html;
                 }
                 {
                   type = "custom-api";
