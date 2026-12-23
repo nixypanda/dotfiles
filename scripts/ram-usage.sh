@@ -48,6 +48,8 @@ units=(
   slskd
   soulbeet
   stremio-debrief
+  stretchco-backend
+  vaultwarden
 )
 
 declare -A names=(
@@ -72,6 +74,8 @@ declare -A names=(
   [slskd]='slskd'
   [soulbeet]='Soulbeet'
   [stremio-debrief]='Stremio Debrief'
+  [stretchco-backend]='StretchCo backend'
+  [vaultwarden]='Vaultwarden'
 )
 
 declare -A runtimes=(
@@ -96,6 +100,8 @@ declare -A runtimes=(
   [slskd]=.NET
   [soulbeet]=Rust
   [stremio-debrief]=Rust
+  [stretchco-backend]=Rust
+  [vaultwarden]=Rust
 )
 
 tmp=$(mktemp -d)
