@@ -31,8 +31,7 @@ multi-file modules.
 
 Host arguments accept canonical names or aliases from `hostRegistry`:
 `srt-l03-shire` / `shire` (Darwin), `srt-n01-rivendell` / `rivendell` (NixOS).
-Omitting the host uses the current hostname. Run `just` to list all recipes;
-each recipe's comment describes what it does.
+Omitting the host uses the current hostname. Run `just` to list all recipes.
 
 `just apply rivendell` and `just build rivendell` build on the server over
 Tailscale when run from the Mac, and operate locally on Rivendell. Local
@@ -43,16 +42,15 @@ Tailscale when run from the Mac, and operate locally on Rivendell. Local
 
 - SSH: `ssh nixypanda@srt-n01-rivendell` over Tailscale.
 - Keep XFCE/LightDM available for local recovery.
-- Keep the server login shell as Bash. Nushell is installed for interactive use,
-  but using it as the login shell breaks ordinary SSH remote commands.
+- Keep the server login shell as Bash; Nushell as a login shell breaks ordinary
+  SSH remote commands.
 - Keep Linux-only `usbutils` and `usb-modeswitch` in `modules/home/cli.nix`
   guarded with `lib.optionals stdenv.hostPlatform.isLinux`.
 
 ### Removing flake inputs
 
-Remove the input, its `outputs` argument, and referencing overlays/modules.
-When editing `flake.lock` manually, remove both its node and the corresponding
-`nodes.root.inputs` entry. Search for remaining references with
+Remove the input, its `outputs` argument, and referencing overlays/modules, then
+run `nix flake lock`. Search for leftovers with
 `rg -n -i "<name>|<name variants>" .`.
 
 ## Tests / Validation
@@ -77,9 +75,7 @@ sandbox/cache access errors through the harness rather than changing project fil
 
 ### Formatting and linting
 
-Run checks on changed files. For Nix-only structure/formatting changes, use
-`nixfmt`, `statix`, and `deadnix`; for Lua changes, use `stylua` and a quick
-Neovim open/load.
+Run checks on changed files. For Lua changes, also open Neovim to check it loads.
 
 | Files | Commands |
 | --- | --- |
@@ -87,26 +83,17 @@ Neovim open/load.
 | Lua | `stylua <file>`; config: `modules/home/nvim/lua/stylua.toml` |
 | Shell | `shellcheck <script.sh>`; optional formatting: `shfmt -w <script.sh>` |
 | Markdown | `rumdl check <file>`, `vale <file>` |
-| Commit messages | `committed` (optional) |
 
 Markdown tool configuration lives in `modules/home/rumdl/rumdl.toml` and
-`modules/home/vale/vale.ini`. `nixd` is a language server, not a repository checker.
-
-If Nix tools are missing from `PATH`, look for existing store binaries before
-using `nix shell nixpkgs#<tool> -c <tool> ...`:
-
-```sh
-zsh -lc 'for p in /nix/store/*/bin/{nixfmt,statix,deadnix,nixd}(N); do print -- $p; done'
-```
+`modules/home/vale/vale.ini`.
 
 ## Editing conventions
 
 - Keep diffs focused and follow surrounding module patterns.
 - Avoid editing or committing secrets, including agenix `.age` files under
   `services/secrets/`, tokens, and credentials.
-- Keep machine-local artifacts such as `.DS_Store` and build outputs out of commits.
-- Nix uses `nixfmt` and two-space indentation. Group repeated attribute prefixes;
-  prefer `inherit (expr) attr;` and `_:` for unused arguments where appropriate.
+- In Nix, group repeated attribute prefixes; prefer `inherit (expr) attr;` and
+  `_:` for unused arguments where appropriate.
 - Keep `...` in flake `outputs` patterns when omitting arguments such as `self`;
   otherwise evaluation can fail with an unexpected-argument error.
 - Check generated shell semantics after formatting Nix strings with heredocs.
@@ -124,10 +111,8 @@ Lua configs live in `modules/home/nvim/lua/`.
 - Add plugin configs through the existing `plug(...)` / `lazy_plug(...)` helpers.
 - Follow immediate `require("plugin").setup(...)` or lazy
   `require("lz.n").load({ ... after = function() ... end })` patterns nearby.
-- Match Lua indentation (often tabs) and use double-quoted `require` calls.
 - Use `vim.keymap.set` with `desc`; keep leader mappings under existing groups
   such as `<leader>g` and `<leader>l`.
-- Guard optional plugin imports with `pcall(require, "...")` only when necessary.
 
 Formatter and linter wiring is maintained in `lua/conform.lua` and `lua/lint.lua`
 under the Neovim module.

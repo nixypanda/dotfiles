@@ -266,7 +266,7 @@ update-packages:
     update soulbeet --subpackage tailwind
     update soulbeet
 
-# Enforce the top-level dependency direction (see AGENTS.md, "Repo layout").
+# Enforce the top-level dependency direction (see AGENTS.md, "Entrypoints and layout").
 check-layout:
     #!/bin/sh
     # pkgs/ and colorschemes/ are leaves; modules/ sits above them; services/
