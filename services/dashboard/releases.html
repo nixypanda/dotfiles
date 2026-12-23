@@ -1,0 +1,35 @@
+<ul class="list list-gap-10 collapsible-container" data-collapse-after="5">
+  {{ range .Options.packages }}
+  {{ $api := concat "https://api.github.com/repos/" .repository }}
+  {{ $latestTag := "" }}
+  {{ $latestTime := "" }}
+  {{/* Array wraps a lone object, so this accepts one release or a list. */}}
+  {{ range (newRequest (concat $api "/" .latest) | getResponse).JSON.Array "" }}
+    {{ $latestTag = .String "tag_name" }}
+    {{ $latestTime = .String "published_at" }}
+  {{ end }}
+  {{ $installedTime := $latestTime }}
+  {{ if ne .ref $latestTag }}
+    {{ $installed := (newRequest (concat $api "/" .installed) | getResponse).JSON }}
+    {{ $installedTime = $installed.String "published_at" }}
+    {{ if not $installedTime }}
+      {{ $installedTime = $installed.String "commit.committer.date" }}
+    {{ end }}
+  {{ end }}
+  <li>
+    <a class="size-h4 block text-truncate color-primary-if-not-visited" href="https://github.com/{{ .repository }}/releases" target="_blank" rel="noreferrer">{{ .name }}</a>
+    <ul class="list-horizontal-text" title="Installed">
+      {{ if $installedTime }}<li {{ parseRelativeTime "rfc3339" $installedTime }}></li>{{ end }}
+      <li>{{ .version }}</li>
+    </ul>
+    <ul class="list-horizontal-text" title="Latest">
+      {{ if $latestTag }}
+      <li {{ parseRelativeTime "rfc3339" $latestTime }}></li>
+      <li{{ if ne .ref $latestTag }} class="color-primary"{{ end }}>{{ findSubmatch "([0-9].*)" $latestTag }}</li>
+      {{ else }}
+      <li class="color-negative">Latest unavailable</li>
+      {{ end }}
+    </ul>
+  </li>
+  {{ end }}
+</ul>
