@@ -1,0 +1,8 @@
+{{ $time := .JSON.String "0.time" | parseTime "rfc3339" }}
+{{/* Backups run nightly, so 26 hours means one was missed. */}}
+{{ $stale := $time.Before (offsetNow "-26h") }}
+<ul class="list-horizontal-text">
+  <li class="{{ if $stale }}color-negative{{ else }}color-highlight{{ end }}"><span {{ $time | toRelativeTime }}></span> ago</li>
+  <li>{{ printf "%.1f GB" (div (.JSON.Float "0.summary.total_bytes_processed") 1000000000.0) }}</li>
+</ul>
+<p class="size-h6 margin-top-5">{{ range $i, $tag := .JSON.Array "0.tags" }}{{ if $i }}, {{ end }}{{ $tag.String "" }}{{ end }}</p>

@@ -129,6 +129,10 @@ Assistant's sensor history. When backing up Soulbeet by hand, include
 Both keep the last two days, two past weeks, and two past months. The iCloud
 repository prunes itself, so an emptied or reinstalled server cannot erase it.
 
+The dashboard's Backups widget shows the age, size, and apps of the newest
+snapshot on Rivendell, and turns red after 26 hours. When adding an app to the
+backup, also add it to `apps` in `services/backup.nix`.
+
 Both repositories use the password in `services/secrets/restic-password.age`.
 Keep a copy outside Vaultwarden; without the password the backups, including the
 vault's own, are unreadable.

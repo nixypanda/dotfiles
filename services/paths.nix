@@ -35,4 +35,6 @@ in
     homeAssistant = "${stateRoot}/home-assistant";
     bookorbit = "${stateRoot}/bookorbit";
   };
+
+  backupStatus = "/var/lib/homelab-backup-status/latest.json";
 }
