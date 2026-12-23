@@ -1,0 +1,94 @@
+# Local restic repository that modules/home/homelab-backup copies to iCloud.
+{
+  config,
+  lib,
+  paths,
+  pkgs,
+  ...
+}:
+
+let
+  repository = "/var/backup/restic";
+  dumpDir = "/var/lib/homelab-backup";
+  homeAssistantDir = paths.state.homeAssistant;
+
+  # Runs as the database's owner so SQLite never leaves root-owned WAL files.
+  dumpSqlite = name: ''
+    install -d -m 0700 -o ${name} -g ${name} ${dumpDir}/${name}
+    setpriv --reuid=${name} --regid=${name} --init-groups \
+      sqlite3 -bail /var/lib/${name}/${name}.db \
+      ".timeout 30000" ".backup '${dumpDir}/${name}/${name}.db'"
+  '';
+in
+{
+  age.secrets.resticPassword.file = ./secrets/restic-password.age;
+
+  services.restic.backups.homelab = {
+    inherit repository;
+    initialize = true;
+    passwordFile = config.age.secrets.resticPassword.path;
+    timerConfig = {
+      OnCalendar = "02:30";
+      Persistent = true;
+    };
+
+    # Live database files are unsafe to copy, so back up dumps of them.
+    backupPrepareCommand = ''
+      #!${pkgs.runtimeShell}
+      set -euo pipefail
+      export PATH=${
+        lib.makeBinPath [
+          config.services.postgresql.package
+          pkgs.coreutils
+          pkgs.sqlite
+          pkgs.util-linux
+        ]
+      }
+      rm -rf ${dumpDir}
+      install -d -m 0711 ${dumpDir}
+      ${dumpSqlite "calco"}
+      ${dumpSqlite "stretchco"}
+      install -d -m 0700 ${dumpDir}/bookorbit
+      setpriv --reuid=postgres --regid=postgres --init-groups \
+        pg_dump --format=custom bookorbit > ${dumpDir}/bookorbit/bookorbit.pgdump
+    '';
+
+    paths = [
+      dumpDir
+      homeAssistantDir
+      "${paths.state.bookorbit}/data"
+      "/var/lib/bookorbit/secrets"
+    ];
+
+    # Leaves out Home Assistant's sensor history, which would be most of the
+    # backup; its devices, automations, and accounts live in .storage and YAML.
+    exclude = [
+      "${homeAssistantDir}/*.db*"
+      "${homeAssistantDir}/*.log*"
+      "${homeAssistantDir}/.cache"
+      "${homeAssistantDir}/deps"
+      "${homeAssistantDir}/tts"
+      "__pycache__"
+    ];
+
+    # Keep in sync with modules/home/homelab-backup.
+    pruneOpts = [
+      "--group-by host"
+      "--keep-daily 2"
+      "--keep-weekly 3"
+      "--keep-monthly 3"
+    ];
+    runCheck = true;
+
+    # wheel lets the Mac's SSH user read the (encrypted) repository.
+    backupCleanupCommand = ''
+      #!${pkgs.runtimeShell}
+      set -eu
+      rm -rf ${dumpDir}
+      if [ -d ${repository} ]; then
+        chgrp -R wheel ${repository}
+        chmod -R g+rX ${repository}
+      fi
+    '';
+  };
+}

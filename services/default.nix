@@ -6,6 +6,7 @@ let
 in
 {
   imports = [
+    ./backup.nix
     ./bookorbit.nix
     ./calco.nix
     ./dashboard
