@@ -195,6 +195,47 @@ paths above). Back up state after setup and before upgrades; state backups
 do not include media libraries such as `/srv/media/library/audiobooks` —
 back up media separately.
 
+## iCloud backups
+
+CalCo, StretchCo, Home Assistant and BookOrbit are backed up to iCloud Drive
+with [restic](https://restic.net). Other services, media files, and Home
+Assistant's sensor history are not.
+
+1. `services/backup.nix` dumps the databases and backs everything up to
+   `/var/backup/restic` on Rivendell at 02:30.
+2. `modules/home/homelab-backup` runs `copy-homelab-backups` on the Mac at login
+   and every four hours from 10:00 to 22:00. It copies new snapshots to a
+   separate repository, `Backups/rivendell` in iCloud Drive, and shows a
+   notification when the newest snapshot is three days old.
+
+Both keep the last two days, two past weeks, and two past months. The iCloud
+repository prunes itself, so an emptied or reinstalled server cannot erase it.
+
+Both repositories use the password in the gitignored `passes/restic`, encrypted
+for Rivendell as `restic-password.age`. Keep a copy in a password manager;
+without it the backups are unreadable.
+
+To restore from iCloud on the Mac:
+
+```sh
+export RESTIC_PASSWORD_FILE=~/.dotfiles/passes/restic
+export RESTIC_REPOSITORY="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Backups/rivendell"
+restic snapshots
+restic restore latest --target <empty directory>
+```
+
+On Rivendell, `sudo restic-homelab restore latest --target <directory>` does the
+same from the local repository. Then stop the service and put the files back
+with their original owner:
+
+- **CalCo, StretchCo**: copy `var/lib/homelab-backup/<name>/<name>.db` to
+  `/var/lib/<name>/`, and delete any `-wal` and `-shm` files there.
+- **Home Assistant**: copy `srv/.state/home-assistant` back into place. It
+  creates a new, empty history database when it starts.
+- **BookOrbit**: load `var/lib/homelab-backup/bookorbit/bookorbit.pgdump` with
+  `pg_restore --clean --if-exists -d bookorbit` as `postgres`, then copy back
+  `srv/.state/bookorbit/data` and `var/lib/bookorbit/secrets`.
+
 ## Media stack
 
 Ferrofin and Scryer replace Jellyfin, Sonarr, Radarr, Bazarr, Seerr, and
