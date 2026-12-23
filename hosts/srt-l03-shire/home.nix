@@ -34,6 +34,7 @@
   };
 
   imports = [
+    ../../modules/home/agent-secrets
     ../../modules/home/claude
     ../../modules/home/cli.nix
     ../../modules/home/codex.nix

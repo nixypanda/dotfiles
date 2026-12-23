@@ -259,6 +259,7 @@ update-packages:
             --file ./update-packages.nix "$package" "$@"
     }
 
+    update aac
     update hledger-lsp
     # The repository also publishes other components under prefixed tags.
     update opencode --version-regex '^v([0-9]+\.[0-9]+\.[0-9]+)$'
