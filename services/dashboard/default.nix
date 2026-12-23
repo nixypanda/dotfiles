@@ -1,6 +1,7 @@
 {
   config,
   homelab,
+  paths,
   pkgs,
   ...
 }:
@@ -76,11 +77,50 @@ in
                       type = "local";
                       name = "Rivendell";
                       hide-mountpoints-by-default = true;
-                      mountpoints."/" = {
-                        name = "Root";
-                        hide = false;
+                      mountpoints = {
+                        "/" = {
+                          name = "Root";
+                          hide = false;
+                        };
+                        ${paths.mediaRoot} = {
+                          name = "Media";
+                          hide = false;
+                        };
                       };
                     }
+                  ];
+                }
+                {
+                  type = "custom-api";
+                  title = "Downloads";
+                  title-url = tailnetUrl services.qbittorrent.tailnet;
+                  cache = "30s";
+                  # The webui port serves qui, which needs a login; qBittorrent
+                  # itself skips authentication for loopback clients.
+                  url = "${localUrl services.qbittorrent.syncApi}/api/v2/torrents/info";
+                  parameters = {
+                    filter = "downloading";
+                    sort = "dlspeed";
+                    reverse = true;
+                  };
+                  template = builtins.readFile ./downloads.html;
+                }
+                {
+                  type = "releases";
+                  cache = "6h";
+                  collapse-after = 5;
+                  repositories = [
+                    "scryer-media/scryer"
+                    "mangoleaf/ferrofin"
+                    {
+                      repository = "terry90/soulbeet";
+                      include-prereleases = true;
+                    }
+                    "bookorbit/bookorbit"
+                    "ananthakumaran/paisa"
+                    "slskd/slskd"
+                    "anomalyco/opencode"
+                    "juev/hledger-lsp"
                   ];
                 }
               ];
@@ -158,12 +198,6 @@ in
                       check-url = "${localUrl services.navidrome.local}/ping";
                       icon = "di:navidrome";
                     })
-                    (site {
-                      title = "Soulbeet";
-                      url = tailnetUrl services.soulbeet.tailnet;
-                      check-url = "${localUrl services.soulbeet.local}/healthz";
-                      icon = "/assets/soulbeet.svg";
-                    })
                   ];
                 }
                 {
@@ -176,6 +210,19 @@ in
                       url = tailnetUrl services.scryer.tailnet;
                       check-url = localUrl services.scryer.local;
                       icon = "${tailnetUrl services.scryer.tailnet}/favicon.ico";
+                    })
+                    (site {
+                      title = "Soulbeet";
+                      url = tailnetUrl services.soulbeet.tailnet;
+                      check-url = "${localUrl services.soulbeet.local}/healthz";
+                      icon = "/assets/soulbeet.svg";
+                    })
+                    (site {
+                      title = "slskd";
+                      # slskd is loopback-only; Soulbeet is its front end.
+                      url = tailnetUrl services.soulbeet.tailnet;
+                      check-url = "${localUrl services.slskd.local}/health";
+                      icon = "di:slskd";
                     })
                     (site {
                       title = "Prowlarr";

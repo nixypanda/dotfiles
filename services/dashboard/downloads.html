@@ -1,0 +1,29 @@
+{{ $torrents := .JSON.Array "" }}
+{{ if eq (len $torrents) 0 }}
+<p class="color-subdue">Nothing downloading</p>
+{{ else }}
+<ul class="list list-gap-14 collapsible-container" data-collapse-after="5">
+  {{ range $torrents }}
+  {{ $percent := mul (.Float "progress") 100.0 }}
+  {{ $eta := .Int "eta" }}
+  <li>
+    <div class="color-highlight text-truncate" title="{{ .String "name" }}">{{ .String "name" }}</div>
+    <div class="progress-bar margin-block-5">
+      <div class="progress-value" style="--percent: {{ printf "%.0f" $percent }}"></div>
+    </div>
+    <ul class="list-horizontal-text size-h6">
+      <li>{{ printf "%.0f%%" $percent }}</li>
+      {{ if gt (.Int "dlspeed") 0 }}
+      <li>{{ printf "%.1f MB/s" (div (.Float "dlspeed") 1000000.0) }}</li>
+      {{ else }}
+      <li>{{ .String "state" }}</li>
+      {{ end }}
+      {{/* qBittorrent reports 8640000 seconds when the ETA is unknown. */}}
+      {{ if lt $eta 8640000 }}
+      <li>{{ printf "%dh %dm" (div $eta 3600) (div (mod $eta 3600) 60) }}</li>
+      {{ end }}
+    </ul>
+  </li>
+  {{ end }}
+</ul>
+{{ end }}
