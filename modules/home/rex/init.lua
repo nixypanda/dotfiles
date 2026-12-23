@@ -51,3 +51,39 @@ rex.bind("ctrl+cmd+k", "client.tab.move.backward")
 rex.bind("ctrl+cmd+j", "client.tab.move.forward")
 rex.bind("shift+cmd+a", "pane.select_all")
 rex.bind("shift+cmd+n", "session.new")
+
+local function current_dir(ctx)
+	local target = { session_id = ctx.session_id, block_id = ctx.block_id, args = {} }
+
+	-- Nushell doesn't always chdir its own process, so trust the directory it reports first.
+	local reported = rex.call("com.superlogical.terminal.pwd", target)
+	if reported and reported.pwd then
+		local path = reported.pwd:match("^file://[^/]*(/.*)$")
+		if path then return (path:gsub("%%(%x%x)", function(hex) return string.char(tonumber(hex, 16)) end)) end
+		return reported.pwd
+	end
+
+	local process = rex.call("com.superlogical.terminal.process", target)
+	return process and process.foreground and process.foreground.cwd
+end
+
+rex.action({
+	name = "browse_files",
+	title = "Browse Files Here",
+	run = function(ctx)
+		local result, err = rex.session.new_split({
+			anchor_id = ctx.block_id,
+			direction = "horizontal",
+			side = "after",
+			focus = true,
+			layout = rex.layout.block({
+				flavor = "com.superlogical.fs.browser",
+				options = { working_dir = current_dir(ctx) },
+			}),
+		})
+		if err ~= nil then error(err, 0) end
+		return { block_id = result.block_ids[1] }
+	end,
+})
+
+rex.bind("cmd+f", "browse_files")
