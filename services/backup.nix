@@ -11,13 +11,14 @@ let
   repository = "/var/backup/restic";
   dumpDir = "/var/lib/homelab-backup";
   homeAssistantDir = paths.state.homeAssistant;
+  vaultwardenDir = "/var/lib/vaultwarden";
 
   # Runs as the database's owner so SQLite never leaves root-owned WAL files.
-  dumpSqlite = name: ''
+  dumpSqlite = name: file: ''
     install -d -m 0700 -o ${name} -g ${name} ${dumpDir}/${name}
     setpriv --reuid=${name} --regid=${name} --init-groups \
-      sqlite3 -bail /var/lib/${name}/${name}.db \
-      ".timeout 30000" ".backup '${dumpDir}/${name}/${name}.db'"
+      sqlite3 -bail /var/lib/${name}/${file} \
+      ".timeout 30000" ".backup '${dumpDir}/${name}/${file}'"
   '';
 in
 {
@@ -46,8 +47,9 @@ in
       }
       rm -rf ${dumpDir}
       install -d -m 0711 ${dumpDir}
-      ${dumpSqlite "calco"}
-      ${dumpSqlite "stretchco"}
+      ${dumpSqlite "calco" "calco.db"}
+      ${dumpSqlite "stretchco" "stretchco.db"}
+      ${dumpSqlite "vaultwarden" "db.sqlite3"}
       install -d -m 0700 ${dumpDir}/bookorbit
       setpriv --reuid=postgres --regid=postgres --init-groups \
         pg_dump --format=custom bookorbit > ${dumpDir}/bookorbit/bookorbit.pgdump
@@ -58,6 +60,7 @@ in
       homeAssistantDir
       "${paths.state.bookorbit}/data"
       "/var/lib/bookorbit/secrets"
+      vaultwardenDir
     ];
 
     # Leaves out Home Assistant's sensor history, which would be most of the
@@ -69,6 +72,9 @@ in
       "${homeAssistantDir}/deps"
       "${homeAssistantDir}/tts"
       "__pycache__"
+      "${vaultwardenDir}/db.sqlite3*"
+      "${vaultwardenDir}/icon_cache"
+      "${vaultwardenDir}/tmp"
     ];
 
     # Keep in sync with modules/home/homelab-backup.

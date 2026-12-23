@@ -22,6 +22,7 @@ let
     cp ${config.services.stretchco.frontendPackage}/share/stretchco/web/favicon.svg $out/stretchco.svg
     cp ${config.services.hedger.frontendPackage}/share/hedger/icon.svg $out/hedger.svg
     cp ${pkgs.soulbeet.src}/ui/assets/logo.svg $out/soulbeet.svg
+    cp ${pkgs.vaultwarden.webvault}/share/vaultwarden/vault/images/android-chrome-192x192.png $out/vaultwarden.png
     cp ${./pacekeeper.svg} $out/pacekeeper.svg
     cp ${./theme-sync.js} $out/theme-sync.js
   '';
@@ -172,6 +173,12 @@ in
                       url = tailnetUrl services.pihole.tailnet;
                       check-url = localUrl services.pihole.local;
                       icon = "di:pi-hole";
+                    })
+                    (site {
+                      title = "Vaultwarden";
+                      url = tailnetUrl services.vaultwarden.tailnet;
+                      check-url = "${localUrl services.vaultwarden.local}/alive";
+                      icon = "/assets/vaultwarden.png";
                     })
                   ];
                 }
