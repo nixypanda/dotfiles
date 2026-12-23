@@ -1,5 +1,5 @@
-<ul class="list list-gap-10 collapsible-container" data-collapse-after="5">
-  {{ range .Options.packages }}
+{{ $rows := "" }}
+{{ range .Options.packages }}
   {{ $api := concat "https://api.github.com/repos/" .repository }}
   {{ $latestTag := "" }}
   {{ $latestTime := "" }}
@@ -16,16 +16,27 @@
       {{ $installedTime = $installed.String "commit.committer.date" }}
     {{ end }}
   {{ end }}
+  {{ $gap := 0 }}
+  {{ if and $installedTime $latestTime }}
+    {{ $gap = toInt ((parseTime "rfc3339" $latestTime).Sub (parseTime "rfc3339" $installedTime)).Seconds }}
+  {{ end }}
+  {{ if $rows }}{{ $rows = concat $rows "," }}{{ end }}
+  {{ $rows = concat $rows (printf `{"gap":%d,"name":%q,"repository":%q,"version":%q,"installedTime":%q,"latest":%q,"latestTime":%q,"outdated":%t}` $gap .name .repository .version $installedTime (findSubmatch "([0-9].*)" $latestTag) $latestTime (ne .ref $latestTag)) }}
+{{ end }}
+<ul class="list list-gap-10 collapsible-container" data-collapse-after="5">
+  {{/* sortByInt only takes parsed JSON; gjson's "!" prefix parses a literal. */}}
+  {{ range sortByInt "gap" "desc" ((.JSON.Get (concat "![" $rows "]")).Array "") }}
+  {{ $installedTime := .String "installedTime" }}
   <li>
-    <a class="size-h4 block text-truncate color-primary-if-not-visited" href="https://github.com/{{ .repository }}/releases" target="_blank" rel="noreferrer">{{ .name }}</a>
+    <a class="size-h4 block text-truncate color-primary-if-not-visited" href="https://github.com/{{ .String "repository" }}/releases" target="_blank" rel="noreferrer">{{ .String "name" }}</a>
     <ul class="list-horizontal-text" title="Installed">
       {{ if $installedTime }}<li {{ parseRelativeTime "rfc3339" $installedTime }}></li>{{ end }}
-      <li>{{ .version }}</li>
+      <li>{{ .String "version" }}</li>
     </ul>
     <ul class="list-horizontal-text" title="Latest">
-      {{ if $latestTag }}
-      <li {{ parseRelativeTime "rfc3339" $latestTime }}></li>
-      <li{{ if ne .ref $latestTag }} class="color-primary"{{ end }}>{{ findSubmatch "([0-9].*)" $latestTag }}</li>
+      {{ if .String "latest" }}
+      <li {{ parseRelativeTime "rfc3339" (.String "latestTime") }}></li>
+      <li{{ if .Bool "outdated" }} class="color-primary"{{ end }}>{{ .String "latest" }}</li>
       {{ else }}
       <li class="color-negative">Latest unavailable</li>
       {{ end }}
