@@ -40,9 +40,9 @@ the whole music library for uploads
 any file under `/srv/media/library/music`.
 
 Accounts: the pre-existing Navidrome database holds `navidrome_admin`
-(password in `passes/navidrome`; reset with `navidrome-cli user edit` if
+(password in Bitwarden; reset with `navidrome-cli user edit` if
 needed) and the linked `soulbeet_admin` account with the same password
-(original Soulbeet local password in `passes/soulbeet`). Only
+(original Soulbeet local password in Bitwarden). Only
 `SLSKD_API_KEY` comes via Soulbeet's `EnvironmentFile`
 (`soulbeet.env.age`), matching slskd's `slskd.env.age`; `SLSKD_URL` is
 systemd environment in `soulbeet.nix`. The MCP endpoint is enabled
@@ -211,14 +211,14 @@ Assistant's sensor history are not.
 Both keep the last two days, two past weeks, and two past months. The iCloud
 repository prunes itself, so an emptied or reinstalled server cannot erase it.
 
-Both repositories use the password in the gitignored `passes/restic`, encrypted
-for Rivendell as `restic-password.age`. Keep a copy in a password manager;
-without it the backups are unreadable.
+Both repositories use the password in `services/secrets/restic-password.age`,
+encrypted for Rivendell and for the Mac's `~/.ssh/github-key`. Keep a copy in
+Bitwarden; without the password the backups are unreadable.
 
 To restore from iCloud on the Mac:
 
 ```sh
-export RESTIC_PASSWORD_FILE=~/.dotfiles/passes/restic
+export RESTIC_PASSWORD_COMMAND="age --decrypt -i $HOME/.ssh/github-key $HOME/.dotfiles/services/secrets/restic-password.age"
 export RESTIC_REPOSITORY="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Backups/rivendell"
 restic snapshots
 restic restore latest --target <empty directory>
