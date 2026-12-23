@@ -46,15 +46,16 @@ to a file inside the child command instead of piping `aac run` into a parser.
 
 ## When it fails
 
-The request waits up to 120 seconds for approval. Read the error message rather
-than the exit code: a denied request and a missing item both exit with 4.
+The request waits up to 120 seconds for approval.
 
-- **Denied:** stop and ask. Don't retry or look for the credential elsewhere.
+- **Request denied:** this has several causes that look the same to you. The user
+  said no, the name matched no item or several, the item isn't a Login, or the
+  vault is locked. Don't retry or look for the credential elsewhere. Ask the
+  user what the `aac listen` pane says, and for the exact name or item ID if it
+  wasn't found.
 - **Timed out or can't connect:** ask the user to check that `aac listen` is
   running and unlocked in their own terminal.
 - **No saved connection:** ask the user to pair from their own terminal. Don't
   ask for the pairing token in chat.
-- **Not found:** the name may match no item or several. Ask the user for the
-  exact name or the item ID. Only Bitwarden items of type Login work.
 - **Several saved connections:** run `aac connections list`, then pass
   `--session <fingerprint>`.
