@@ -423,11 +423,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797947112,
-        "narHash": "sha256-oOw1DVfYC55ACZcbcracIjju7KYw9mQsDFtXpz7XVCM=",
+        "lastModified": 1798047376,
+        "narHash": "sha256-Gyfav2q5ghlicmWwDcg4HgE3WqFgwWaqxVvNCWWCWI4=",
         "ref": "refs/heads/main",
-        "rev": "6aa284735624d85b2f3fae3deb631f7f849311d4",
-        "revCount": 56,
+        "rev": "e412e5ac596128508c72e42a8712a877de03185f",
+        "revCount": 67,
         "type": "git",
         "url": "ssh://git@github.com/nixypanda/StretchCo.git"
       },
