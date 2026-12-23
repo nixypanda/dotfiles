@@ -48,6 +48,7 @@
     ../../modules/home/nvim
     ../../modules/home/opencode
     ../../modules/home/programming.nix
+    ../../modules/home/rex
     ../../modules/home/rumdl
     ../../modules/home/theme.nix
     ../../modules/home/vale
