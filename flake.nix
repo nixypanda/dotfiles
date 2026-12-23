@@ -15,10 +15,6 @@
       url = "github:nix-media-server/nixarr";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    stremio-debrief = {
-      url = "github:nixypanda/stremio-debrief/main";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     rex = {
       url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -58,6 +54,13 @@
       inputs = {
         nixpkgs.follows = "nixpkgs";
         flake-utils.follows = "flake-utils";
+        rust-overlay.follows = "rust-overlay";
+      };
+    };
+    stremio-debrief = {
+      url = "github:nixypanda/stremio-debrief/main";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
         rust-overlay.follows = "rust-overlay";
       };
     };
