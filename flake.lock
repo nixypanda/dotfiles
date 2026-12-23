@@ -393,14 +393,17 @@
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
+        ],
+        "rust-overlay": [
+          "rust-overlay"
         ]
       },
       "locked": {
-        "lastModified": 1796973576,
-        "narHash": "sha256-nEhRlhKTtnxIkyn3gjWGrt2toCOFfvGWpQN2xV9kqos=",
+        "lastModified": 1798058628,
+        "narHash": "sha256-cJK6rX9THL1HFQMJ7+C+PlcWkJgeZ2hNJe1wuaJdVfg=",
         "owner": "nixypanda",
         "repo": "stremio-debrief",
-        "rev": "bb63b956a632641ae95421c291c07e72d0494c7d",
+        "rev": "f7a5f0d3e195867882eaf626de0a590f7c3b5872",
         "type": "github"
       },
       "original": {
