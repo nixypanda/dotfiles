@@ -45,6 +45,34 @@ let
         icon
         ;
     };
+
+  release = repository: package: ref: {
+    inherit repository ref;
+    inherit (package) version;
+    name = baseNameOf repository;
+    installed = "releases/tags/${ref}";
+    latest = "releases/latest";
+  };
+
+  trackedPackages = [
+    (release "scryer-media/scryer" pkgs.scryer "scryer-v${pkgs.scryer.version}")
+    (release "mangoleaf/ferrofin" pkgs.ferrofin "v${pkgs.ferrofin.version}")
+    # Pinned to a commit rather than a tag. Listing releases, unlike
+    # releases/latest, includes prereleases.
+    (
+      release "terry90/soulbeet" pkgs.soulbeet pkgs.soulbeet.src.rev
+      // {
+        version = builtins.substring 0 7 pkgs.soulbeet.src.rev;
+        installed = "commits/${pkgs.soulbeet.src.rev}";
+        latest = "releases?per_page=1";
+      }
+    )
+    (release "bookorbit/bookorbit" pkgs.bookorbit pkgs.bookorbit.src.tag)
+    (release "ananthakumaran/paisa" pkgs.paisa pkgs.paisa.src.tag)
+    (release "slskd/slskd" pkgs.slskd pkgs.slskd.src.tag)
+    (release "anomalyco/opencode" pkgs.opencode "v${pkgs.opencode.version}")
+    (release "juev/hledger-lsp" pkgs.hledger-lsp pkgs.hledger-lsp.src.tag)
+  ];
 in
 {
   services.glance = {
@@ -107,22 +135,11 @@ in
                   template = builtins.readFile ./downloads.html;
                 }
                 {
-                  type = "releases";
+                  type = "custom-api";
+                  title = "Releases";
                   cache = "6h";
-                  collapse-after = 5;
-                  repositories = [
-                    "scryer-media/scryer"
-                    "mangoleaf/ferrofin"
-                    {
-                      repository = "terry90/soulbeet";
-                      include-prereleases = true;
-                    }
-                    "bookorbit/bookorbit"
-                    "ananthakumaran/paisa"
-                    "slskd/slskd"
-                    "anomalyco/opencode"
-                    "juev/hledger-lsp"
-                  ];
+                  options.packages = trackedPackages;
+                  template = builtins.readFile ./releases.html;
                 }
               ];
             }
