@@ -5,8 +5,8 @@ sftp_command="/usr/bin/ssh -i ${HOME}/.ssh/github-key -o BatchMode=yes -o Connec
 max_age_days=3
 
 export RESTIC_REPOSITORY="${HOME}/Library/Mobile Documents/com~apple~CloudDocs/Backups/rivendell"
-export RESTIC_PASSWORD_FILE="${HOME}/.dotfiles/passes/restic"
-export RESTIC_FROM_PASSWORD_FILE="$RESTIC_PASSWORD_FILE"
+export RESTIC_PASSWORD_COMMAND="age --decrypt -i ${HOME}/.ssh/github-key ${HOME}/.dotfiles/services/secrets/restic-password.age"
+export RESTIC_FROM_PASSWORD_COMMAND="$RESTIC_PASSWORD_COMMAND"
 
 fail() {
   echo "$1" >&2

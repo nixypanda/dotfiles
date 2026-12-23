@@ -8,6 +8,7 @@ let
   copyHomelabBackups = pkgs.writeShellApplication {
     name = "copy-homelab-backups";
     runtimeInputs = with pkgs; [
+      age
       coreutils
       jq
       restic

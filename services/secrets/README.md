@@ -11,5 +11,7 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKyBYbJ6EtAqs6yI3LPtfcCLQdkhK2VM+ezj0Vfiz/fy
 
 Which secret is wired where is declared in the Nix modules — find it with
 `rg 'age.secrets' services/`. Generated slskd web/API credentials (not
-agenix secrets) are backed up in the gitignored `passes/slskd-web` and
-`passes/slskd-api-key` files.
+agenix secrets) are kept in Bitwarden.
+
+`restic-password.age` has a second recipient, the Mac's `~/.ssh/github-key.pub`,
+because the iCloud backup job decrypts it there. Keep both when re-encrypting.
