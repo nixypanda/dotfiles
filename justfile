@@ -35,7 +35,7 @@ host_helpers := '''
         local host=$1 user=$2 verb=$3
         shift 3
         local remote="${user}@${host}"
-        NIX_SSHOPTS="-i ${HOME}/.ssh/github-key -o StrictHostKeyChecking=accept-new" \
+        NIX_SSHOPTS="-i ${HOME}/.ssh/rivendell-ssh-key -o StrictHostKeyChecking=accept-new" \
             nix run --no-write-lock-file --inputs-from . nixpkgs#nixos-rebuild -- "$verb" \
             --flake ".#${host}" \
             --build-host "${remote}" \

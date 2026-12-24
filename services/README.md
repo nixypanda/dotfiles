@@ -6,8 +6,8 @@ is in `infra/reverse-proxy.nix`, and media and shared state paths are in
 `shared/paths.nix`. Other services keep their state in `/var/lib/<service>`.
 
 Glance, at <https://srt-n01-rivendell.taila65e7f.ts.net>, links to the services.
-Home Assistant, Ferrofin, qBittorrent, Prowlarr, and Pi-hole are also open on
-the LAN; the other web apps are tailnet-only.
+Home Assistant, Ferrofin, qBittorrent, and Prowlarr are also open on the LAN; the
+other web apps are tailnet-only. Pi-hole still answers DNS on the LAN.
 
 ## Credentials
 
@@ -16,6 +16,7 @@ the LAN; the other web apps are tailnet-only.
 | qBittorrent: `qbittorrent_admin` | `sudo cat /run/agenix/qbittorrentPassword` |
 | Scryer: `scryer_admin` (first login only) | `sudo cat /run/agenix/scryerAdminPassword` |
 | Hedger and Paisa: `finance` | `sudo cat /var/lib/finance-auth/password` |
+| Pi-hole | `sudo cat /run/agenix/piholeEnv` (the part after `=`) |
 | Octo: the first admin | Vaultwarden |
 | slskd web and API | Bitwarden |
 | Prowlarr API key | `sudo nixarr list-api-keys` |
@@ -160,7 +161,7 @@ vault's own, are unreadable.
 From iCloud, on the Mac:
 
 ```sh
-export RESTIC_PASSWORD_COMMAND="age --decrypt -i $HOME/.ssh/github-key $HOME/.dotfiles/services/secrets/restic-password.age"
+export RESTIC_PASSWORD_COMMAND="age --decrypt -i $HOME/.ssh/homelab-backup-key $HOME/.dotfiles/services/secrets/restic-password.age"
 export RESTIC_REPOSITORY="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Backups/rivendell"
 restic snapshots
 restic restore latest --target <empty directory>

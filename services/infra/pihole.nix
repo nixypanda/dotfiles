@@ -1,4 +1,5 @@
 {
+  config,
   homelab,
   pkgs,
   ...
@@ -143,11 +144,13 @@ let
   '';
 in
 {
+  # Sets FTLCONF_webserver_api_password, so not even a hash enters the Nix store.
+  age.secrets.piholeEnv.file = ../secrets/pihole.env.age;
+
   services = {
     pihole-ftl = {
       enable = true;
       openFirewallDNS = true;
-      openFirewallWebserver = true;
       queryLogDeleter.enable = true;
       lists = blocklists ++ allowlists;
       settings = {
@@ -178,8 +181,15 @@ in
     };
   };
 
-  # Setup must not depend on the local resolver while Pi-hole restarts.
-  systemd.services.pihole-ftl-setup.serviceConfig.BindReadOnlyPaths = [
-    "${setupResolvConf}:/etc/resolv.conf"
-  ];
+  systemd.services = {
+    pihole-ftl = {
+      serviceConfig.EnvironmentFile = config.age.secrets.piholeEnv.path;
+      restartTriggers = [ config.age.secrets.piholeEnv.file ];
+    };
+
+    # Setup must not depend on the local resolver while Pi-hole restarts.
+    pihole-ftl-setup.serviceConfig.BindReadOnlyPaths = [
+      "${setupResolvConf}:/etc/resolv.conf"
+    ];
+  };
 }
