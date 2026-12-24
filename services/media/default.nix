@@ -64,6 +64,12 @@ in
       extraConfig = {
         BitTorrent = {
           "Session\\DefaultSavePath" = "${torrentRoot}/complete";
+          "Session\\GlobalMaxRatio" = 2;
+          "Session\\GlobalMaxSeedingMinutes" = 7 * 24 * 60;
+          # Assumes imports finish before a limit is reached; anything not
+          # imported by then is lost.
+          "Session\\ShareLimitAction" = "RemoveWithContent";
+          "Session\\ShareLimitsMode" = "MatchAny";
           "Session\\TempPath" = "${torrentRoot}/incomplete";
           "Session\\TempPathEnabled" = true;
         };
