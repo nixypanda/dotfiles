@@ -1,8 +1,8 @@
 let
   hostName = "srt-n01-rivendell";
   lanAddress = "192.168.1.76";
-  tailnetAddress = "100.127.3.54";
-  tailnetHost = "${hostName}.taila65e7f.ts.net";
+  tailnetAddress = "100.111.225.48";
+  tailnetHost = "${hostName}.tail7fbcc1.ts.net";
 in
 {
   inherit
