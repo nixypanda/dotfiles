@@ -108,7 +108,6 @@ in
               umask 077
               ${pkgs.openssl}/bin/openssl rand -hex 32 > "$file"
             fi
-            ${pkgs.coreutils}/bin/chown ${appUser}:${appGroup} "$file"
             ${pkgs.coreutils}/bin/chmod 0600 "$file"
           done
           # BookOrbit reads BOOK_REQUEST_ENCRYPTION_KEY from the environment, so
@@ -118,7 +117,6 @@ in
             umask 077
             printf 'BOOK_REQUEST_ENCRYPTION_KEY=%s\n' "$(${pkgs.openssl}/bin/openssl rand -hex 32)" > "$file"
           fi
-          ${pkgs.coreutils}/bin/chown ${appUser}:${appGroup} "$file"
           ${pkgs.coreutils}/bin/chmod 0600 "$file"
         '';
       };
