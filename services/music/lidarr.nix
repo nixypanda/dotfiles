@@ -84,6 +84,8 @@ let
   };
 in
 {
+  homelab.mediaServices = [ "lidarr" ];
+
   nixarr = {
     lidarr = {
       enable = true;

@@ -12,7 +12,8 @@ home server. Commands assume the repository lives at `~/.dotfiles`.
 - `colorschemes/`: authored data using `builtins` only.
 - `modules/home/`: reusable user/program configuration.
 - `modules/system/{darwin,nixos}/`: reusable system configuration.
-- `services/`: reusable NixOS service modules.
+- `services/<domain>/`: reusable NixOS service modules, imported by
+  `services/default.nix`; `services/shared/` holds ports, paths, and policy.
 - `hosts/<host>/`: machine identity, hardware, and host-only overrides.
 
 Imports flow from hosts toward reusable configuration and packages:

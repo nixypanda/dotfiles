@@ -1,9 +1,9 @@
 # Rivendell homelab runbook
 
 This covers what the Nix modules can't: first-time setup, credentials, manual
-settings, and recovery. Ports are in `homelab.nix`, Caddy's HTTPS access is in
-`reverse-proxy.nix`, and media and shared state paths are in `paths.nix`. Other
-services keep their state in `/var/lib/<service>`.
+settings, and recovery. Ports are in `shared/homelab.nix`, Caddy's HTTPS access
+is in `infra/reverse-proxy.nix`, and media and shared state paths are in
+`shared/paths.nix`. Other services keep their state in `/var/lib/<service>`.
 
 Glance, at <https://srt-n01-rivendell.taila65e7f.ts.net>, links to the services.
 Home Assistant, Ferrofin, qBittorrent, Prowlarr, and Pi-hole are also open on
@@ -23,7 +23,7 @@ the LAN; the other web apps are tailnet-only.
 To rotate the finance password, replace the file and restart
 `finance-auth.service`, then `caddy.service`. To rotate an agenix secret, see
 [secrets/README.md](secrets/README.md). The qBittorrent password also needs a new
-hash; `media/default.nix` explains how to generate it.
+hash; `downloads/qbittorrent.nix` explains how to generate it.
 
 ## Media
 
@@ -94,7 +94,7 @@ because the first visitor can claim it.
 The Bitwarden apps use it as a self-hosted server at
 <https://srt-n01-rivendell.taila65e7f.ts.net:9483>. On first setup:
 
-1. Set `SIGNUPS_ALLOWED = true` in `vaultwarden.nix`, apply, and create your
+1. Set `SIGNUPS_ALLOWED = true` in `infra/vaultwarden.nix`, apply, and create your
    account in the web vault.
 2. Set it back to `false`, apply, and check that signing up is refused.
 3. Turn on two-step login and save the recovery code outside the vault.
@@ -129,7 +129,7 @@ iCloud Drive with [restic](https://restic.net). **Nothing else is**, including
 Octo, Lidarr, slskd, Scryer, Ferrofin, pacekeeper, media files, and
 Home Assistant's sensor history.
 
-1. `services/backup.nix` dumps the databases and backs everything up to
+1. `services/infra/backup.nix` dumps the databases and backs everything up to
    `/var/backup/restic` on Rivendell at 02:30.
 2. `modules/home/homelab-backup` runs `copy-homelab-backups` on the Mac at login
    and every four hours from 10:00 to 22:00. It copies new snapshots to
@@ -141,7 +141,7 @@ repository prunes itself, so an emptied or reinstalled server cannot erase it.
 
 The dashboard's Backups widget shows the age, size, and apps of the newest
 snapshot on Rivendell, and turns red after 26 hours. When adding an app to the
-backup, also add it to `apps` in `services/backup.nix`.
+backup, also add it to `apps` in `services/infra/backup.nix`.
 
 Both repositories use the password in `services/secrets/restic-password.age`.
 Keep a copy outside Vaultwarden; without the password the backups, including the

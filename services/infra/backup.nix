@@ -32,7 +32,7 @@ let
   '';
 in
 {
-  age.secrets.resticPassword.file = ./secrets/restic-password.age;
+  age.secrets.resticPassword.file = ../secrets/restic-password.age;
 
   services.restic.backups.homelab = {
     inherit repository;

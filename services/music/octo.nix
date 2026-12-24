@@ -60,6 +60,12 @@ let
   };
 in
 {
+  homelab.mediaServices = [
+    "octo"
+    "octo-sonic"
+    "octo-yt-dlp-shim"
+  ];
+
   users.users.octo = {
     isSystemUser = true;
     group = "media";

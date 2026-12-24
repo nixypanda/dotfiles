@@ -10,6 +10,8 @@ let
   ports = homelab.services;
 in
 {
+  homelab.mediaServices = [ "slskd" ];
+
   services.slskd = {
     enable = true;
     user = "slskd";

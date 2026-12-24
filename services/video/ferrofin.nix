@@ -14,6 +14,8 @@ let
   ffmpeg = pkgs.jellyfin-ffmpeg;
 in
 {
+  homelab.mediaServices = [ "ferrofin" ];
+
   networking.firewall = {
     allowedTCPPorts = [ services.ferrofin.local ];
     allowedUDPPorts = [ 7359 ];
@@ -101,5 +103,11 @@ in
       RestrictRealtime = true;
       SystemCallArchitectures = "native";
     };
+  };
+
+  users.users.ferrofin = {
+    isSystemUser = true;
+    group = "media";
+    description = "Ferrofin media server";
   };
 }
