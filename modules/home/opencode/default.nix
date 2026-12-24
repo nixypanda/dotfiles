@@ -74,14 +74,14 @@ let
       # Create the API key in CalCo's UI (read or read_write scope).
       calco = {
         type = "remote";
-        url = "https://srt-n01-rivendell.taila65e7f.ts.net:9464/api/mcp";
+        url = "https://srt-n01-rivendell.tail7fbcc1.ts.net:9464/api/mcp";
         oauth = false;
         headers.Authorization = "Bearer {env:CALCO_MCP_API_KEY}";
       };
       # Create the API key under Settings -> Profile -> API keys.
       scryer = {
         type = "remote";
-        url = "https://srt-n01-rivendell.taila65e7f.ts.net:9471/mcp";
+        url = "https://srt-n01-rivendell.tail7fbcc1.ts.net:9471/mcp";
         oauth = false;
         headers.Authorization = "Bearer {env:SCRYER_MCP_API_KEY}";
       };
@@ -89,7 +89,7 @@ let
       # shared admin token from private/ha-token.txt.
       home-assistant = {
         type = "remote";
-        url = "https://srt-n01-rivendell.taila65e7f.ts.net:9477/api/mcp";
+        url = "https://srt-n01-rivendell.tail7fbcc1.ts.net:9477/api/mcp";
         oauth = false;
         headers.Authorization = "Bearer {env:HOME_ASSISTANT_TOKEN}";
       };

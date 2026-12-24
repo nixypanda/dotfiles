@@ -5,7 +5,7 @@ settings, and recovery. Ports are in `shared/homelab.nix`, Caddy's HTTPS access
 is in `infra/reverse-proxy.nix`, and media and shared state paths are in
 `shared/paths.nix`. Other services keep their state in `/var/lib/<service>`.
 
-Glance, at <https://srt-n01-rivendell.taila65e7f.ts.net>, links to the services.
+Glance, at <https://srt-n01-rivendell.tail7fbcc1.ts.net>, links to the services.
 Home Assistant, Ferrofin, qBittorrent, and Prowlarr are also open on the LAN; the
 other web apps are tailnet-only. Pi-hole still answers DNS on the LAN.
 
@@ -47,7 +47,7 @@ print(f"@ByteArray({base64.b64encode(salt).decode()}:{base64.b64encode(dk).decod
 
 ### Octo
 
-On first setup, open <https://srt-n01-rivendell.taila65e7f.ts.net:9484/admin> and
+On first setup, open <https://srt-n01-rivendell.tail7fbcc1.ts.net:9484/admin> and
 create the admin account straight away, because the first visitor can claim it.
 
 Octo fetches hearted songs from Soulseek, then YouTube. Hearted albums come from
@@ -101,7 +101,7 @@ because the first visitor can claim it.
 ## Vaultwarden
 
 The Bitwarden apps use it as a self-hosted server at
-<https://srt-n01-rivendell.taila65e7f.ts.net:9483>. On first setup:
+<https://srt-n01-rivendell.tail7fbcc1.ts.net:9483>. On first setup:
 
 1. Set `SIGNUPS_ALLOWED = true` in `infra/vaultwarden.nix`, apply, and create your
    account in the web vault.
