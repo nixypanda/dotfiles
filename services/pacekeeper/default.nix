@@ -12,8 +12,7 @@ let
   packages = pacekeeper.packages.${pkgs.stdenv.hostPlatform.system};
 
   package = pkgs.callPackage (pacekeeper + "/nix/package.nix") {
-    backend = packages.backend;
-    frontend = packages.frontend;
+    inherit (packages) backend frontend;
   };
 in
 {
