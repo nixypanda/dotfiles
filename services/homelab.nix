@@ -92,11 +92,6 @@ in
       peer = 4240;
     };
 
-    navidrome = {
-      local = 4533;
-      tailnet = 9480;
-    };
-
     octo = {
       local = 5274;
       ytDlpShim = 5275;

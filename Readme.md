@@ -23,7 +23,7 @@ Rivendell runs a self-hosted stack declared under `services/`. The runbook is
 | StretchCo (private) | Stretching and flexibility tracker with guided routines |
 
 It also runs Home Assistant, Pi-hole, Glance, Prowlarr, qBittorrent, Ferrofin,
-Scryer, BookOrbit, Octo, Navidrome, Lidarr, slskd, Paisa, and rex.
+Scryer, BookOrbit, Octo, Lidarr, slskd, Paisa, and rex.
 
 ## Usage
 
