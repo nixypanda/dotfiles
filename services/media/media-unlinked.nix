@@ -1,4 +1,4 @@
-{ pkgs }:
+{ mediaRoot, pkgs }:
 pkgs.writeShellApplication {
   name = "media-unlinked";
   runtimeInputs = [
@@ -10,11 +10,11 @@ pkgs.writeShellApplication {
       echo "Usage: media-unlinked [ROOT] [MIN_SIZE]"
       echo
       echo "List regular files with one hardlink and a size above MIN_SIZE."
-      echo "ROOT defaults to /srv/media; MIN_SIZE defaults to 50M (50 MiB)."
+      echo "ROOT defaults to ${mediaRoot}; MIN_SIZE defaults to 50M (50 MiB)."
       exit 0
     fi
 
-    root="''${1:-/srv/media}"
+    root="''${1:-${mediaRoot}}"
     minimum_size="''${2:-50M}"
 
     if [ ! -d "$root" ]; then

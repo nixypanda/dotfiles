@@ -42,7 +42,7 @@ in
       RUST_LOG = "info";
       SCRYER_ADMIN_PASSWORD_FILE = "/run/credentials/scryer.service/admin-password";
       SCRYER_ADMIN_USERNAME = "scryer_admin";
-      SCRYER_ANIME_PATH = "${paths.mediaRoot}/library/anime";
+      SCRYER_ANIME_PATH = paths.library.anime;
       SCRYER_DISABLE_DEFAULT_ADMIN = "true";
       SCRYER_AUTH_ENABLED = "true";
       SCRYER_BIND = "127.0.0.1:${toString services.scryer.local}";
