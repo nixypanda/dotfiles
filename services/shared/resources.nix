@@ -1,6 +1,5 @@
-# Shared resource policy; each service sets its own memory limits. CPU weights
-# only matter when cores are contended, so idle cores stay usable. nix-daemon
-# is left out on purpose, so that builds can use whatever is free.
+# CPU weights only matter under contention. nix-daemon is left out on purpose, so
+# that builds can use whatever is free.
 let
   core = {
     CPUWeight = 500;

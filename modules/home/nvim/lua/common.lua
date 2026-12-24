@@ -1,6 +1,5 @@
 local M = {}
 
--- Build a buffer-local `vim.keymap.set` shorthand for `bufnr`.
 function M.buf_map(bufnr)
 	return function(keys, func, desc) vim.keymap.set("n", keys, func, { buffer = bufnr, desc = desc }) end
 end

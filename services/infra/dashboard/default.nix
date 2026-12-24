@@ -12,7 +12,6 @@ let
     tailnetUrl
     ;
 
-  # Static files served by Glance under /assets/.
   assets = pkgs.runCommand "glance-assets" { } ''
     mkdir -p $out
     cp ${pkgs.paisa.src}/brand/logo.svg $out/paisa.svg
@@ -27,7 +26,6 @@ let
     ln -s ${paths.backupStatus} $out/backup.json
   '';
 
-  # Cache-bust the asset URL when theme-sync.js changes.
   themeSyncVersion = builtins.substring 0 12 (builtins.hashFile "sha256" ./theme-sync.js);
 
   release = repository: package: ref: {
@@ -52,8 +50,7 @@ in
 {
   services.glance = {
     enable = true;
-    # The Stremio link comes from the env file written by
-    # stremio-debrief, so its token never enters the Nix store.
+    # Written by stremio-debrief, so its token never enters the Nix store.
     environmentFile = "/var/lib/stremio-debrief/dashboard.env";
 
     settings = {
@@ -99,8 +96,7 @@ in
                   title = "Downloads";
                   title-url = tailnetUrl services.qbittorrent.tailnet;
                   cache = "30s";
-                  # The webui port serves qui, which needs a login; qBittorrent
-                  # itself skips authentication for loopback clients.
+                  # The webui port serves qui, which needs a login.
                   url = "${localUrl services.qbittorrent.syncApi}/api/v2/torrents/info";
                   parameters = {
                     filter = "downloading";
@@ -292,13 +288,11 @@ in
     };
   };
 
-  # The dashboard link comes from a runtime-generated environment file, so
-  # start it after the addon has written the current tokenized URL.
+  # Start after the addon has written the current tokenized URL.
   systemd.services.glance = {
     wants = [ "stremio-debrief.service" ];
     after = [ "stremio-debrief.service" ];
-    # Fallbacks so Glance still starts (Stremio shown as down) when the env
-    # file has not been written yet; values from the env file override these.
+    # Fallbacks so Glance still starts before the env file exists.
     environment = {
       STREMIO_DEBRIEF_URL = tailnetUrl services.stremioDebrief.tailnet;
       STREMIO_DEBRIEF_MONITOR = localUrl services.stremioDebrief.local;

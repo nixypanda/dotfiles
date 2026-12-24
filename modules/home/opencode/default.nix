@@ -9,8 +9,8 @@ let
 
   inherit (common) caBundle;
 
-  # macOS /tmp is a symlink to /private/tmp; explicit paths are canonicalized
-  # before matching, so cover both spellings.
+  # Paths are canonicalized before matching, and macOS /tmp links to /private/tmp, so
+  # cover both.
   tmpRules =
     lib.concatMap
       (
@@ -32,14 +32,9 @@ let
         "/private/tmp"
       ];
 
-  # Paths outside the active project prompt for approval by default (the
-  # `external_directory` base policy asks). Allow /tmp read+write and
-  # /nix/store read-only. Global `permissions` are inherited by every agent,
-  # but shipped agents append their own rules after them, so mirror the same
-  # set into each tool-running agent. `title` and `summary` deny all actions
-  # and never touch the filesystem, so they are left alone.
+  # Shipped agents append their own rules after the global ones, so mirror these into
+  # each tool-running agent. `title` and `summary` deny everything already.
   permissions = tmpRules ++ [
-    # The Nix store stays read-only.
     {
       action = "external_directory";
       resource = "/nix/store/*";
@@ -69,7 +64,6 @@ let
         type = "local";
         command = common.playwrightCommand;
       };
-      # Installs and re-signs the personal iOS apps; talks to its local daemon.
       co-installer = {
         type = "local";
         command = [
@@ -77,27 +71,22 @@ let
           "mcp"
         ];
       };
-      # The API key is created in CalCo's UI (read or read_write scope) and
-      # supplied through the CALCO_MCP_API_KEY environment variable.
+      # Create the API key in CalCo's UI (read or read_write scope).
       calco = {
         type = "remote";
         url = "https://srt-n01-rivendell.taila65e7f.ts.net:9464/api/mcp";
         oauth = false;
         headers.Authorization = "Bearer {env:CALCO_MCP_API_KEY}";
       };
-      # Scryer (Rivendell) media manager MCP; create an API key under
-      # Settings -> Profile -> API keys and supply it through
-      # SCRYER_MCP_API_KEY.
+      # Create the API key under Settings -> Profile -> API keys.
       scryer = {
         type = "remote";
         url = "https://srt-n01-rivendell.taila65e7f.ts.net:9471/mcp";
         oauth = false;
         headers.Authorization = "Bearer {env:SCRYER_MCP_API_KEY}";
       };
-      # Home Assistant (Rivendell) MCP server; enable the Model Context
-      # Protocol integration under Settings -> System -> AI first. HA's MCP
-      # endpoint accepts a long-lived access token directly, so use the shared
-      # admin token from private/ha-token.txt through HOME_ASSISTANT_TOKEN.
+      # Enable the integration under Settings -> System -> AI first. The token is the
+      # shared admin token from private/ha-token.txt.
       home-assistant = {
         type = "remote";
         url = "https://srt-n01-rivendell.taila65e7f.ts.net:9477/api/mcp";
@@ -111,9 +100,8 @@ let
       general.permissions = permissions;
       explore.permissions = permissions;
     };
-    # Claude Code reports no release dates or families for its models, so
-    # OpenCode cannot collapse older generations. Hide them explicitly and
-    # keep only the current Opus, Sonnet, Fable, and Haiku entries.
+    # Claude Code reports no release dates or families, so OpenCode cannot collapse
+    # older generations.
     providers.claude-agent.models =
       lib.genAttrs
         [
@@ -141,8 +129,7 @@ in
       pkgs.playwright-mcp
     ];
 
-    # Standalone servers inherit the shell environment; the shared service does
-    # not, so persist its copy through OpenCode's CLI rather than owning service.json.
+    # The shared service does not inherit the shell environment.
     sessionVariables.NODE_EXTRA_CA_CERTS = caBundle;
     activation.opencodeCertificates = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       if [ "$(${lib.getExe pkgs.opencode} service get env NODE_EXTRA_CA_CERTS)" != ${lib.escapeShellArg caBundle} ]; then

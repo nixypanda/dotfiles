@@ -9,10 +9,8 @@
     settings-sync.enable-nixarr-apps = false;
   };
 
-  # DisabledForLocalAddresses skips the login for LAN clients and for tailnet
-  # requests that go through Caddy, which forwards from 127.0.0.1. This is
-  # intentional: Prowlarr is only reachable from the LAN and the tailnet, never
-  # the public internet.
+  # Skips the login for LAN clients and for tailnet requests through Caddy, which
+  # forwards from 127.0.0.1. Intentional: Prowlarr is never on the public internet.
   services.prowlarr.settings = {
     auth.required = "DisabledForLocalAddresses";
     log.analyticsEnabled = false;

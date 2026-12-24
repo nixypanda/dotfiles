@@ -1,4 +1,3 @@
-# Homebrew casks shared by the Macs.
 {
   homebrew = {
     enable = true;

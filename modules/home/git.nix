@@ -21,10 +21,8 @@ in
         merge.conflictstyle = "diff3";
         core.editor = "vi";
 
-        # NOTE: Required so that `go get` can fetch private repos
-        # NOTE: cargo breaks if this is present in the config
-        # So you have choose between rust or go (Or find a solution for this)
-        # url."ssh://git@github.com/".insteadOf = "https://github.com/";
+        # Rewriting https://github.com/ to ssh lets `go get` fetch private repos, but
+        # breaks cargo.
       }
       // lib.optionalAttrs isDarwin {
         http.sslCAInfo = "/etc/ssl/cert.pem";

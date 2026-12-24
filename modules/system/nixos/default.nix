@@ -1,4 +1,3 @@
-# Baseline NixOS system configuration shared by fleet hosts.
 { ... }:
 {
   imports = [

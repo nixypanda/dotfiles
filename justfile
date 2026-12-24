@@ -1,20 +1,8 @@
-# Dotfiles management commands.
-#
-# Run `just` in this repository (or any subdirectory) to list recipes.
-#
-# Nomenclature: `<verb>-<object> [host]`, where the object is a config layer,
-# never a machine or platform. Host is always the final optional argument and
-# accepts a canonical flake host name (`srt-l03-shire`) or an alias (`shire`).
-# `apply` and `build` are umbrella actions covering every layer for a host.
-#
-# Verbs: apply, build, forecast, update, check
-# Objects: home, system, flake, layout
+# Recipes are named `<verb>-<object> [host]`, where the object is a config layer,
+# never a machine or platform. Host is a flake host name or alias.
 
 repo := justfile_directory()
 
-# Shared just helpers: host lookup, the Home Manager guard, and the remote
-# NixOS rebuild. The flake publishes `hostAliases` and `hosts`, so lookups
-# stay in sync with the machine registry.
 host_helpers := '''
     resolve_host() {
         local input="${1:-$(hostname -s)}"

@@ -5,8 +5,7 @@
 }:
 
 let
-  # ABP-style entries (`||domain^`) also block every subdomain, which a plain
-  # hostname list cannot do. Keep this scoped to firmware updates and PSN;
+  # `||domain^` also blocks subdomains. Keep this to firmware updates and PSN;
   # blocking all of playstation.net would also kill game downloads.
   sonyBlocklistFile = pkgs.writeText "pihole-sony-blocklist.txt" ''
     ||update.playstation.net^
@@ -172,17 +171,14 @@ in
 
     pihole-web = {
       enable = true;
-      # FTL 6.8+ rejects requests whose Host header is not a name it knows when
-      # no password is set. Caddy forwards the tailnet hostname, so make that
-      # Pi-hole's webserver domain. IPs and pi.hole remain accepted.
+      # Without a password, FTL 6.8+ rejects unknown Host headers, and Caddy forwards the
+      # tailnet hostname.
       hostName = homelab.tailnetHost;
       ports = [ homelab.services.pihole.local ];
     };
   };
 
-  # Pi-hole's nixpkgs module loads services.pihole-ftl.lists through the FTL v6
-  # API on startup. Only override the resolver binding so setup traffic does not
-  # depend on the local resolver while Pi-hole is being restarted.
+  # Setup must not depend on the local resolver while Pi-hole restarts.
   systemd.services.pihole-ftl-setup.serviceConfig.BindReadOnlyPaths = [
     "${setupResolvConf}:/etc/resolv.conf"
   ];

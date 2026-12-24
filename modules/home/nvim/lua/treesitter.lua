@@ -1,9 +1,6 @@
 require("nvim-treesitter").setup({
 	ensure_installed = {
-		-- This needs to be empty otherwise treesitter complains about
-		-- directory being not being writable. All the installation of the
-		-- parsers is done declaratively into an immutable location using nix,
-		-- so we don't really need to specify anything there.
+		-- Nix installs parsers into the read-only store, so this must stay empty.
 		-- https://github.com/NixOS/nixpkgs/issues/189838
 	},
 	auto_install = false,

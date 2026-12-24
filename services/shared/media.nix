@@ -1,5 +1,3 @@
-# The media disk's users, folders, and mount dependencies, shared by the books,
-# music, video, and downloads services.
 { lib, paths, ... }:
 {
   options.homelab.mediaServices = lib.mkOption {

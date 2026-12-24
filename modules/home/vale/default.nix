@@ -1,8 +1,7 @@
 { pkgs, ... }:
 let
   valeStyles = import ./vale-styles.nix { inherit pkgs; };
-  # Vale neither searches ~/.config on macOS nor expands ~ in StylesPath, so
-  # build the config with an absolute styles path and pass it explicitly.
+  # Vale neither searches ~/.config on macOS nor expands ~ in StylesPath.
   valeConfig = pkgs.runCommand "vale.ini" { } ''
     substitute ${./vale.ini} $out \
       --replace-fail "StylesPath = ~/.local/share/vale/styles" "StylesPath = ${valeStyles}"

@@ -17,10 +17,8 @@
     owner = "calco";
     group = "calco";
   };
-  # CalCo's MCP endpoint rejects Host headers not on its allowlist, and
-  # Caddy preserves the incoming Host, so allow the tailnet authority. Setting
-  # the variable replaces CalCo's loopback default, so keep loopback for
-  # on-host debugging.
+  # CalCo rejects unlisted Host headers, and Caddy preserves the incoming one. Setting
+  # this replaces the loopback default, so keep loopback for on-host debugging.
   systemd.services.calco-backend.environment.MCP_ALLOWED_HOSTS = lib.concatStringsSep "," [
     "${homelab.tailnetHost}:${toString homelab.services.calco.tailnet}"
     "localhost"

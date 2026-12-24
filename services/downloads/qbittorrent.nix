@@ -18,8 +18,6 @@ in
     "qui"
   ];
 
-  # The arr-secrets group has no login members; read the decrypted secret
-  # with `sudo cat /run/agenix/qbittorrentPassword`.
   age.secrets.qbittorrentPassword = {
     file = ../secrets/qbittorrent-password.age;
     group = "arr-secrets";
@@ -51,42 +49,23 @@ in
         "Downloads\\TempPathEnabled" = true;
         WebUI = {
           LocalHostAuth = false;
-          # The Web UI username is declared here so it survives restarts:
-          # nixpkgs rewrites qBittorrent.conf on every service start, so a
-          # change made in the Web UI would be lost.
+          # nixpkgs rewrites qBittorrent.conf on every start, so Web UI changes are lost.
           Username = "qbittorrent_admin";
-          # qBittorrent stores the WebUI password in its PBKDF2 config format;
-          # automation clients use the age-managed secret above. This hash is
-          # a one-way hash, safe in the Nix store. Generate a new one from a
-          # plaintext password (any machine, no Nix build needed):
-          #   import hashlib, base64, os
-          #   salt = os.urandom(16)
-          #   dk = hashlib.pbkdf2_hmac("sha512", PASSWORD, salt, 100000)
-          #   print(f"@ByteArray({base64.b64encode(salt).decode()}:{base64.b64encode(dk).decode()})")
+          # One-way hash, safe in the Nix store. To regenerate it, see services/README.md.
           Password_PBKDF2 = "@ByteArray(oaZn1TWvluvmROj2WQSsbg==:ASs3XhI21VWkpP0EGEQRTBe97oJkUEvYkcS1zEiyuZb/+g7eZg3y+Q5LUzYsKwvlumNsj1lVWnHxL0Dosrc86w==)";
         };
       };
     };
   };
 
-  # qBittorrent's single-instance guard (ApplicationInstanceManager) protects
-  # a PID lock file. To recognise a stale lock left behind by a crashed or
-  # rebooted instance, Qt's QLockFile compares the recorded PID against
-  # /proc/<pid>/exe and checks /proc/sys/kernel/random/boot_id. The nixpkgs
-  # qbittorrent module sets ProcSubset=pid, which hides both of those /proc
-  # entries; Qt then cannot see that the PID was reused or that the host
-  # rebooted, assumes another instance is still running, and exits 0 before
-  # starting the session or WebUI. Because the exit is clean, Restart=
-  # on-failure leaves the service dead. Restore the full /proc view so
-  # stale-lock detection works again. (Disabling PrivateUsers earlier did not
-  # help; the /proc subset was the real cause.)
+  # nixpkgs sets ProcSubset=pid, which hides the /proc entries Qt uses to detect a
+  # stale lock file. After a crash or reboot, qBittorrent then assumes another
+  # instance is running and exits 0, which Restart=on-failure ignores.
   systemd.services.qbittorrent.serviceConfig = {
     UMask = lib.mkForce "0002";
     PrivateUsers = lib.mkForce false;
     ProcSubset = lib.mkForce "all";
 
-    # Restart only on real failures; a clean exit here is the single-instance
-    # guard giving up, not a healthy shutdown.
     Restart = "on-failure";
     RestartSec = 5;
 

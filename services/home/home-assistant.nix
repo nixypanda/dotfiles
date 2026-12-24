@@ -15,13 +15,10 @@ in
     enable = true;
     configDir = stateDir;
 
-    # Keep the base runtime configuration declarative. The included automation,
-    # script, and scene files persist with the config directory and are editable
-    # through Home Assistant's UI.
+    # The included files persist in the config directory and are editable in the UI.
     config = {
       default_config = { };
-      # HTTP settings were migrated to Settings > System > Network and persist
-      # in Home Assistant's state; retaining YAML configuration raises a repair.
+      # HTTP settings live in Home Assistant's state; setting them here raises a repair.
       automation = "!include automations.yaml";
       script = "!include scripts.yaml";
       scene = "!include scenes.yaml";
@@ -29,9 +26,7 @@ in
 
     extraComponents = [
       "default_config"
-      # The MCP server integration (Settings > System > AI) is not part of
-      # default_config, and its mcp/aiohttp-sse dependencies are only added
-      # when the component is requested here.
+      # Not part of default_config; its dependencies are only added when requested here.
       "mcp_server"
       "met"
       "esphome"
@@ -40,8 +35,7 @@ in
       "yeelight"
     ];
 
-    # `hass --script check_config` imports colorlog, but upstream keeps it in
-    # nativeCheckInputs rather than the runtime package dependencies.
+    # `hass --script check_config` needs colorlog, which upstream only has in checks.
     extraPackages = python3Packages: [ python3Packages.colorlog ];
 
     customComponents = with pkgs.home-assistant-custom-components; [
@@ -51,8 +45,7 @@ in
     ];
   };
 
-  # The instance is reachable directly from the LAN for onboarding and local
-  # device control; the tailnet HTTPS proxy remains an additional access path.
+  # Direct LAN access for onboarding and local device control.
   networking.firewall.allowedTCPPorts = [ port ];
 
   systemd.services.home-assistant = {
@@ -62,8 +55,7 @@ in
       MemoryHigh = "1536M";
       MemoryMax = "2G";
     };
-    # The native module's preStart runs as the hass service user. Seed each
-    # include only when absent so upgrades/restarts never replace UI edits.
+    # Seed only when absent so restarts never replace UI edits.
     preStart = lib.mkAfter ''
       if [ ! -e "${stateDir}/automations.yaml" ] && [ ! -L "${stateDir}/automations.yaml" ]; then
         printf '%s\n' '[]' > "${stateDir}/automations.yaml"

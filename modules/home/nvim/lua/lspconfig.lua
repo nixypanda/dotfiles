@@ -24,18 +24,13 @@ require("lz.n").load({
 			settings = {
 				Lua = {
 					runtime = {
-						-- Tell the language server which version of Lua you're using
-						-- (most likely LuaJIT in the case of Neovim)
 						version = "LuaJIT",
 					},
 					hint = { enable = true },
 					diagnostics = {
-						-- Get the language server to recognize the `vim` global
 						globals = { "vim" },
 					},
-					-- Make the server aware of Neovim runtime files
 					workspace = { library = vim.api.nvim_get_runtime_file("", true) },
-					-- Do not send telemetry data containing a randomized but unique identifier
 					telemetry = { enable = false },
 				},
 			},
@@ -114,8 +109,7 @@ require("lz.n").load({
 			settings = {
 				yaml = {
 					schemaStore = {
-						-- You must disable built-in schemaStore support if you want to use
-						-- this plugin and its advanced options like `ignore`.
+						-- SchemaStore.nvim requires the built-in schemaStore to be off.
 						enable = false,
 						-- Avoid TypeError: Cannot read properties of undefined (reading 'length')
 						url = "",
@@ -124,7 +118,7 @@ require("lz.n").load({
 				},
 			},
 		})
-		-- already has SchemaStore configured
+		-- taplo already has SchemaStore configured.
 		vim.lsp.config("taplo", {
 			on_attach = on_attach,
 			cmd = { "taplo", "lsp", "stdio" },

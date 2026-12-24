@@ -27,16 +27,13 @@ def df [] {
     | if $nu.os-info.name == "macos" { rename -c {iused_percent: "iused (%)"} } else { $in }
 }
 
-# Function to create a fixup commit and perform an interactive rebase
-# Usage: gfix <commit_sha>
+# Create a fixup commit and autosquash it with an interactive rebase.
 def gfix [commit_sha] {
     git commit --fixup $commit_sha
     git rebase -i --autosquash $"($commit_sha)~1"
 }
 
-# Function to create a fixup commit, stash changes, perform an interactive rebase,
-# and pop the stashed changes
-# Usage: gstashnfix <commit_sha>
+# Like gfix, but stash other changes during the rebase.
 def gstashnfix [commit_sha] {
     git commit --fixup $commit_sha
     git stash
