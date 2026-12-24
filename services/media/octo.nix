@@ -160,6 +160,7 @@ in
         ExecStart = lib.getExe pkgs.octo-sonic;
         Restart = "on-failure";
         RestartSec = 5;
+        Slice = "background.slice";
         # Upstream's container limits: a long file is decoded whole in memory.
         CPUQuota = "100%";
         MemoryMax = "2G";
@@ -188,6 +189,9 @@ in
         ExecStart = "${lib.getExe pkgs.octo-yt-dlp-shim} -b 127.0.0.1:${toString services.octo.ytDlpShim}";
         StateDirectory = "octo-yt-dlp-shim";
         CacheDirectory = "octo-yt-dlp-shim";
+        Slice = "background.slice";
+        MemoryHigh = "1536M";
+        MemoryMax = "2G";
         Restart = "on-failure";
         RestartSec = 5;
         ReadWritePaths = [ library ];

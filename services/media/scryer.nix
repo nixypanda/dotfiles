@@ -70,6 +70,9 @@ in
       Restart = "on-failure";
       RestartSec = 5;
       TimeoutStopSec = 60;
+      Slice = "background.slice";
+      MemoryHigh = "1G";
+      MemoryMax = "1536M";
 
       PrivateDevices = true;
       RemoveIPC = true;

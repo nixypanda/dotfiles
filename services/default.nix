@@ -15,6 +15,7 @@ in
     ./home-assistant.nix
     ./media
     ./pihole.nix
+    ./resources.nix
     ./reverse-proxy.nix
     ./rex.nix
     ./stremio-debrief.nix
