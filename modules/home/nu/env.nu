@@ -5,7 +5,10 @@ $env.XDG_CONFIG_HOME = $"($env.HOME)/.config"
 $env.XDG_CACHE_HOME = $"($env.HOME)/.cache"
 $env.XDG_DATA_HOME = $"($env.HOME)/.local/share"
 $env.XDG_STATE_HOME = $"($env.HOME)/.local/state"
-$env.XDG_RUNTIME_DIR = $"($env.TMPDIR)"
+# Linux gets this from logind, and `systemctl --user` needs that exact path.
+if $nu.os-info.name == "macos" {
+    $env.XDG_RUNTIME_DIR = $"($env.TMPDIR)"
+}
 
 # Home Manager only exports this via hm-session-vars.sh, which nushell never
 # sources (issue 6507 below), so programs.claude-code.configDir has no effect
@@ -35,14 +38,18 @@ $env.OPENCODE_CLI_CONFIG_CONTENT = ({
 # https://github.com/nix-community/home-manager/issues/6507
 # https://github.com/nushell/nushell/issues/8230
 use std/util "path add"
+# NixOS already sets PATH, and prepending the system profile there would shadow
+# the setuid wrappers in /run/wrappers/bin, breaking sudo.
 # `~/.nix-profile` is the stable symlink to the active Nix profile. The XDG
 # path is where standalone/Determinate Nix actually stores it (`profiles`,
 # plural). Add both so this works regardless of the Nix installation.
-path add $"($env.HOME)/.nix-profile/bin"
-path add $"($env.XDG_STATE_HOME)/nix/profiles/profile/bin"
-path add "/run/current-system/sw/bin"
-path add "/nix/var/nix/profiles/default/bin"
-path add "/usr/local/bin"
+if $nu.os-info.name == "macos" {
+    path add $"($env.HOME)/.nix-profile/bin"
+    path add $"($env.XDG_STATE_HOME)/nix/profiles/profile/bin"
+    path add "/run/current-system/sw/bin"
+    path add "/nix/var/nix/profiles/default/bin"
+    path add "/usr/local/bin"
+}
 
 
 def create_left_prompt [] {

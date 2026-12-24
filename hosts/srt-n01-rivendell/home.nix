@@ -5,6 +5,7 @@
     ../../modules/home/env.nix
     ../../modules/home/git.nix
     ../../modules/home/hledger.nix
+    ../../modules/home/nu
     ../../modules/home/nvim/minimal.nix
     ../../modules/home/theme.nix
   ];

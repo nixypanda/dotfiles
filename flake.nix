@@ -231,6 +231,7 @@
               home-manager = {
                 useGlobalPkgs = true;
                 useUserPackages = true;
+                extraSpecialArgs = { inherit nu-program-status; };
                 users.${host.user} = import ./hosts/${name}/home.nix;
               };
             }

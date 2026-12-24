@@ -16,13 +16,15 @@ def _into-filesize [in_half_kb] {
 }
 
 def df [] {
-    ^df -Y | jc --df | from json |
+    # GNU df has no -Y; these flags give it the same 512-byte columns.
+    let flags = if $nu.os-info.name == "macos" { [-Y] } else { [-P -B512] }
+    ^df ...$flags | jc --df | from json |
     | update 512_blocks { |row| _into-filesize $row.512_blocks }
     | update used { |row| _into-filesize $row.used }
     | update available { |row| _into-filesize $row.available }
     | insert capacity_bar { |row| _create_bar $row.capacity_percent}
     | rename -c {capacity_percent: "capacity (%)"}
-    | rename -c {iused_percent: "iused (%)"}
+    | if $nu.os-info.name == "macos" { rename -c {iused_percent: "iused (%)"} } else { $in }
 }
 
 # Function to create a fixup commit and perform an interactive rebase
