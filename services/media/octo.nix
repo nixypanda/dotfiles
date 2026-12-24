@@ -97,7 +97,7 @@ in
         # Returns freed cover memory to the system (from upstream's unit).
         GLIBC_TUNABLES = "glibc.malloc.mmap_threshold=131072";
         SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt";
-        TZ = "Asia/Kolkata";
+        TZ = config.time.timeZone;
 
         Server__Mode = "Octo";
         Library__DownloadPath = library;
