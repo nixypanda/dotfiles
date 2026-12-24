@@ -1,6 +1,7 @@
 {
   description = "Home manager flake";
   inputs = {
+    # Nix ecosystem, modules, and tools
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     home-manager = {
       url = "github:nix-community/home-manager/master";
@@ -26,12 +27,16 @@
       url = "github:nix-darwin/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Shared by the projects below
     # Unused here; shared so the Rust projects below don't each lock their own.
     flake-utils.url = "github:numtide/flake-utils";
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Own projects
     calco = {
       url = "git+ssh://git@github.com/nixypanda/calco.git";
       inputs = {
@@ -81,6 +86,8 @@
         rust-overlay.follows = "rust-overlay";
       };
     };
+
+    # Plain sources (not flakes)
     nu-program-status = {
       url = "github:nixypanda/nu-program-status";
       flake = false;
