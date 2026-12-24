@@ -136,9 +136,11 @@ in
     };
   };
 
-  networking.firewall.allowedUDPPorts = [
-    ports.qbittorrent.peer
-  ];
+  # openFirewall only covers the Web UI.
+  networking.firewall = {
+    allowedTCPPorts = [ ports.qbittorrent.peer ];
+    allowedUDPPorts = [ ports.qbittorrent.peer ];
+  };
 
   environment.systemPackages = [ mediaUnlinked ];
 
