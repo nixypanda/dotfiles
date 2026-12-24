@@ -97,9 +97,16 @@ in
       tailnet = 9480;
     };
 
-    soulbeet = {
-      local = 9765;
-      tailnet = 9481;
+    octo = {
+      local = 5274;
+      ytDlpShim = 5275;
+      sonic = 5276;
+      tailnet = 9484;
+    };
+
+    lidarr = {
+      local = 8687;
+      tailnet = 9485;
     };
 
     vaultwarden = {

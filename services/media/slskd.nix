@@ -1,6 +1,7 @@
 {
   config,
   homelab,
+  lib,
   paths,
   ...
 }:
@@ -9,10 +10,6 @@ let
   ports = homelab.services;
 in
 {
-  # CUTOVER (Change B): enabled at cutover as the sole Soulseek client
-  # (Soulseek allows one session per username). Verify the web bind is
-  # loopback-only (settings.web.ip_address below; slskd 0.26.2 otherwise
-  # defaults the web listener to [::]).
   services.slskd = {
     enable = true;
     user = "slskd";
@@ -20,13 +17,30 @@ in
     environmentFile = config.age.secrets.slskdEnv.path;
     openFirewall = true;
     settings = {
+      # slskd otherwise listens on every interface.
       web.ip_address = "127.0.0.1";
       web.port = ports.slskd.local;
       soulseek.listen_port = ports.slskd.peer;
-      directories.downloads = paths.downloads.soulbeet;
-      directories.incomplete = "${paths.downloads.soulbeet}/incomplete";
-      shares.directories = [ paths.library.music ];
+      # Octo only finds finished downloads inside its own library folder.
+      directories.downloads = paths.library.octo;
+      directories.incomplete = "${paths.downloads.slskd}/incomplete";
+      shares.directories = [ paths.library.octo ];
+      # Octo's working folders and partial files.
+      shares.filters = [
+        ''[\\/]\.octo-''
+        ''\.octo-tmp$''
+        ''\.part$''
+        ''\.tmp$''
+      ];
     };
+  };
+
+  systemd.services.slskd.serviceConfig = {
+    # The module makes shares read-only, but this share is also the download
+    # folder.
+    ReadOnlyPaths = lib.mkForce [ ];
+    # Lets Octo move and tag what slskd downloads.
+    UMask = "0002";
   };
 
   age.secrets.slskdEnv = {
@@ -36,17 +50,14 @@ in
     mode = "0400";
   };
 
-  # The slskd module also creates this user while the service is enabled
-  # (it is now), and the tmpfiles rules below reference it, so declare it
-  # here too. Identical to the module's definition (group = cfg.group =
-  # "media"), so the declarations merge.
+  # Also declared by the module; tmpfiles needs it to exist.
   users.users.slskd = {
     isSystemUser = true;
     group = "media";
   };
 
   systemd.tmpfiles.rules = [
-    "d ${paths.downloads.soulbeet} 2775 slskd media - -"
-    "d ${paths.downloads.soulbeet}/incomplete 2775 slskd media - -"
+    "d ${paths.downloads.slskd} 2775 slskd media - -"
+    "d ${paths.downloads.slskd}/incomplete 2775 slskd media - -"
   ];
 }

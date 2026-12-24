@@ -77,11 +77,6 @@ let
           "mcp"
         ];
       };
-      # Soulbeet (Rivendell) music MCP; OAuth sign-in via /mcps on first use.
-      soulbeet = {
-        type = "remote";
-        url = "https://srt-n01-rivendell.taila65e7f.ts.net:9481/mcp";
-      };
       # The API key is created in CalCo's UI (read or read_write scope) and
       # supplied through the CALCO_MCP_API_KEY environment variable.
       calco = {

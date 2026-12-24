@@ -61,7 +61,8 @@ let
     "${tailnetHost}".extraConfig = proxy services.dashboard.local;
     "${tailnetUrl services.ferrofin.tailnet}".extraConfig = proxy services.ferrofin.local;
     "${tailnetUrl services.navidrome.tailnet}".extraConfig = proxy services.navidrome.local;
-    "${tailnetUrl services.soulbeet.tailnet}".extraConfig = proxy services.soulbeet.local;
+    "${tailnetUrl services.octo.tailnet}".extraConfig = proxy services.octo.local;
+    "${tailnetUrl services.lidarr.tailnet}".extraConfig = proxy services.lidarr.local;
     "${tailnetUrl services.homeAssistant.tailnet}".extraConfig = proxy services.homeAssistant.local;
     "${tailnetUrl services.qbittorrent.tailnet}".extraConfig = proxy services.qbittorrent.webui;
     "${tailnetUrl services.prowlarr.tailnet}".extraConfig = proxy services.prowlarr.local;

@@ -17,7 +17,7 @@ the LAN; the other web apps are tailnet-only.
 | Scryer: `scryer_admin` (first login only) | `sudo cat /run/agenix/scryerAdminPassword` |
 | Hedger and Paisa: `finance` | `sudo cat /var/lib/finance-auth/password` |
 | Navidrome: `navidrome_admin` | Bitwarden; reset with `navidrome-cli user edit` |
-| Soulbeet: `soulbeet_admin` | Same as `navidrome_admin` |
+| Octo: the first admin | Vaultwarden |
 | slskd web and API | Bitwarden |
 | Prowlarr API key | `sudo nixarr list-api-keys` |
 
@@ -32,11 +32,37 @@ hash; `media/default.nix` explains how to generate it.
   `One Pace` unmonitored, because pacekeeper owns that hardlinked tree.
 - **pacekeeper:** it uses a Ferrofin API key. To rotate it, create a new key on
   Ferrofin's API keys page and re-encrypt `pacekeeper-jellyfin-api-key.age`.
-- **Music:** Soulbeet files each user's library under
-  `/srv/media/library/music/<username>`. Navidrome's own `_default` library stays
-  empty. slskd shares the whole music library with Soulseek peers.
+- **Music:** Octo owns `/srv/media/library/octo`, filed as
+  `Artist/Album/01 - Title`, and slskd shares it with Soulseek peers. Navidrome
+  still serves the older `library/music` and `library/music-beets` folders.
 - **Disk use:** `media-unlinked [root] [min-size]` lists large files that have no
   hardlinks.
+
+### Octo
+
+On first setup, open <https://srt-n01-rivendell.taila65e7f.ts.net:9484/admin> and
+create the admin account straight away, because the first visitor can claim it.
+
+Octo fetches hearted songs from Soulseek, then YouTube. Hearted albums come from
+Soulseek, then Lidarr. `octo-lidarr-setup.service` connects Lidarr to
+qBittorrent and Octo's library, and Prowlarr sends it indexers.
+
+Octo keeps a download only when it can prove that it is the right recording.
+From 1 January 2027 that check needs a free AcoustID account, connected under
+Soulseek → Verify downloads.
+
+To bring over Navidrome's accounts, playlists, favorites, and play counts, give
+Octo a copy of its database:
+
+```sh
+sudo systemctl stop navidrome
+sudo install -o octo -g media -m 0600 /srv/.state/navidrome/navidrome.db /srv/.state/octo/
+sudo systemctl start navidrome
+```
+
+Then open **Move to Octo** in the dashboard, enter
+`/srv/.state/octo/navidrome.db`, and restart Octo when it offers to. Importing
+again later keeps what changed in Octo.
 
 ### Stremio Debrief
 
@@ -115,9 +141,8 @@ and the restic password on paper too.
 
 CalCo, StretchCo, Vaultwarden, Home Assistant, and BookOrbit are backed up to
 iCloud Drive with [restic](https://restic.net). **Nothing else is**, including
-Navidrome, Soulbeet, slskd, Scryer, Ferrofin, pacekeeper, media files, and Home
-Assistant's sensor history. When backing up Soulbeet by hand, include
-`secret.key`; without it, stored Navidrome passwords are unreadable.
+Octo, Navidrome, Lidarr, slskd, Scryer, Ferrofin, pacekeeper, media files, and
+Home Assistant's sensor history.
 
 1. `services/backup.nix` dumps the databases and backs everything up to
    `/var/backup/restic` on Rivendell at 02:30.

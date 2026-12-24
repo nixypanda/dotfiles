@@ -15,21 +15,25 @@ in
 {
   imports = [
     ./ferrofin.nix
+    ./lidarr.nix
     ./navidrome.nix
+    ./octo.nix
     ./scryer.nix
     ./slskd.nix
-    ./soulbeet.nix
   ];
 
   homelab.mediaServices = [
     "ferrofin"
+    "lidarr"
     "navidrome"
+    "octo"
+    "octo-sonic"
+    "octo-yt-dlp-shim"
     "prowlarr-sync-config"
     "qbittorrent"
     "qui"
     "scryer"
     "slskd"
-    "soulbeet"
   ];
 
   # The arr-secrets group has no login members; read the decrypted secret

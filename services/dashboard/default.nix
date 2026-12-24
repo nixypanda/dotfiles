@@ -21,7 +21,7 @@ let
     cp ${config.services.calco.frontendPackage}/share/calco/web/favicon.svg $out/calco.svg
     cp ${config.services.stretchco.frontendPackage}/share/stretchco/web/favicon.svg $out/stretchco.svg
     cp ${config.services.hedger.frontendPackage}/share/hedger/icon.svg $out/hedger.svg
-    cp ${pkgs.soulbeet.src}/ui/assets/logo.svg $out/soulbeet.svg
+    cp ${pkgs.octo}/share/octo/Assets/octo_logo.png $out/octo.png
     cp ${pkgs.vaultwarden.webvault}/share/vaultwarden/vault/images/android-chrome-192x192.png $out/vaultwarden.png
     cp ${./pacekeeper.svg} $out/pacekeeper.svg
     cp ${./theme-sync.js} $out/theme-sync.js
@@ -58,16 +58,7 @@ let
   trackedPackages = [
     (release "scryer-media/scryer" pkgs.scryer "scryer-v${pkgs.scryer.version}")
     (release "mangoleaf/ferrofin" pkgs.ferrofin "v${pkgs.ferrofin.version}")
-    # Pinned to a commit rather than a tag. Listing releases, unlike
-    # releases/latest, includes prereleases.
-    (
-      release "terry90/soulbeet" pkgs.soulbeet pkgs.soulbeet.src.rev
-      // {
-        version = builtins.substring 0 7 pkgs.soulbeet.src.rev;
-        installed = "commits/${pkgs.soulbeet.src.rev}";
-        latest = "releases?per_page=1";
-      }
-    )
+    (release "winters27/octo" pkgs.octo pkgs.octo.version)
     (release "bookorbit/bookorbit" pkgs.bookorbit pkgs.bookorbit.src.tag)
     (release "ananthakumaran/paisa" pkgs.paisa pkgs.paisa.src.tag)
     (release "slskd/slskd" pkgs.slskd pkgs.slskd.src.tag)
@@ -230,6 +221,12 @@ in
                       check-url = "${localUrl services.navidrome.local}/ping";
                       icon = "di:navidrome";
                     })
+                    (site {
+                      title = "Octo";
+                      url = tailnetUrl services.octo.tailnet;
+                      check-url = "${localUrl services.octo.local}/player/";
+                      icon = "/assets/octo.png";
+                    })
                   ];
                 }
                 {
@@ -244,15 +241,15 @@ in
                       icon = "${tailnetUrl services.scryer.tailnet}/favicon.ico";
                     })
                     (site {
-                      title = "Soulbeet";
-                      url = tailnetUrl services.soulbeet.tailnet;
-                      check-url = "${localUrl services.soulbeet.local}/healthz";
-                      icon = "/assets/soulbeet.svg";
+                      title = "Lidarr";
+                      url = tailnetUrl services.lidarr.tailnet;
+                      check-url = "${localUrl services.lidarr.local}/ping";
+                      icon = "di:lidarr";
                     })
                     (site {
                       title = "slskd";
-                      # slskd is loopback-only; Soulbeet is its front end.
-                      url = tailnetUrl services.soulbeet.tailnet;
+                      # slskd is loopback-only; Octo is its front end.
+                      url = "${tailnetUrl services.octo.tailnet}/admin";
                       check-url = "${localUrl services.slskd.local}/health";
                       icon = "di:slskd";
                     })
