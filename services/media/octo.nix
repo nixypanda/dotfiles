@@ -138,6 +138,8 @@ in
         Restart = "always";
         RestartSec = 5;
         RestartPreventExitStatus = 78;
+        MemoryHigh = "1536M";
+        MemoryMax = "2G";
         ReadWritePaths = [
           stateDir
           library

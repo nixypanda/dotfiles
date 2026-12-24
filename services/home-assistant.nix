@@ -57,6 +57,11 @@ in
 
   systemd.services.home-assistant = {
     unitConfig.RequiresMountsFor = stateDir;
+    serviceConfig = {
+      CPUWeight = 200;
+      MemoryHigh = "1536M";
+      MemoryMax = "2G";
+    };
     # The native module's preStart runs as the hass service user. Seed each
     # include only when absent so upgrades/restarts never replace UI edits.
     preStart = lib.mkAfter ''
