@@ -31,10 +31,7 @@ let
   '';
 in
 {
-  homelab.mediaServices = [
-    "bookorbit"
-    "bookorbit-media-directories"
-  ];
+  homelab.mediaServices = [ "bookorbit" ];
 
   users.users.${appUser} = {
     isSystemUser = true;
@@ -126,29 +123,15 @@ in
         '';
       };
 
-      bookorbit-media-directories = {
-        description = "Create BookOrbit directories on the mounted media disk";
-        wantedBy = [ "multi-user.target" ];
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-        };
-        script = ''
-          ${pkgs.coreutils}/bin/install -d -m 2775 -o ${appUser} -g media ${dockPath}
-        '';
-      };
-
       bookorbit = {
         description = "BookOrbit native server";
         after = [
           "bookorbit-db-setup.service"
-          "bookorbit-media-directories.service"
           "bookorbit-secrets.service"
           "postgresql.service"
         ];
         requires = [
           "bookorbit-db-setup.service"
-          "bookorbit-media-directories.service"
           "bookorbit-secrets.service"
           "postgresql.service"
         ];
@@ -205,6 +188,7 @@ in
     };
 
     tmpfiles.rules = [
+      "d ${dockPath} 2775 ${appUser} media - -"
       "d ${paths.library.books} 2775 nixypanda media - -"
       "d ${paths.library.manga} 2775 nixypanda media - -"
       "d ${paths.library.audiobooks} 2775 ${appUser} media - -"
