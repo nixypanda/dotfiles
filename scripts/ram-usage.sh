@@ -36,7 +36,6 @@ units=(
   hedger-mine
   home-assistant
   lidarr
-  navidrome
   nginx
   paisa-mine
   pihole-ftl
@@ -65,7 +64,6 @@ declare -A names=(
   [hedger-mine]='Hedger'
   [home-assistant]='Home Assistant'
   [lidarr]='Lidarr'
-  [navidrome]='Navidrome'
   [nginx]='Nginx'
   [paisa-mine]='Paisa'
   [pihole-ftl]='Pi-hole FTL'
@@ -94,7 +92,6 @@ declare -A runtimes=(
   [hedger-mine]=Haskell
   [home-assistant]=Python
   [lidarr]=.NET
-  [navidrome]=Go
   [nginx]=C/C++
   [paisa-mine]=Go
   [pihole-ftl]=C/C++

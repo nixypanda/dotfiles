@@ -16,7 +16,6 @@ the LAN; the other web apps are tailnet-only.
 | qBittorrent: `qbittorrent_admin` | `sudo cat /run/agenix/qbittorrentPassword` |
 | Scryer: `scryer_admin` (first login only) | `sudo cat /run/agenix/scryerAdminPassword` |
 | Hedger and Paisa: `finance` | `sudo cat /var/lib/finance-auth/password` |
-| Navidrome: `navidrome_admin` | Bitwarden; reset with `navidrome-cli user edit` |
 | Octo: the first admin | Vaultwarden |
 | slskd web and API | Bitwarden |
 | Prowlarr API key | `sudo nixarr list-api-keys` |
@@ -33,8 +32,8 @@ hash; `media/default.nix` explains how to generate it.
 - **pacekeeper:** it uses a Ferrofin API key. To rotate it, create a new key on
   Ferrofin's API keys page and re-encrypt `pacekeeper-jellyfin-api-key.age`.
 - **Music:** Octo owns `/srv/media/library/octo`, filed as
-  `Artist/Album/01 - Title`, and slskd shares it with Soulseek peers. Navidrome
-  still serves the older `library/music` and `library/music-beets` folders.
+  `Artist/Album/01 - Title`, and slskd shares it with Soulseek peers. Nothing
+  serves the older `library/music` and `library/music-beets` folders.
 - **Disk use:** `media-unlinked [root] [min-size]` lists large files that have no
   hardlinks.
 
@@ -51,13 +50,12 @@ Octo keeps a download only when it can prove that it is the right recording.
 From 1 January 2027 that check needs a free AcoustID account, connected under
 Soulseek → Verify downloads.
 
-To bring over Navidrome's accounts, playlists, favorites, and play counts, give
-Octo a copy of its database:
+Navidrome is gone, but its data is still in `/srv/.state/navidrome`. To bring over
+its accounts, playlists, favorites, and play counts, give Octo a copy of its
+database:
 
 ```sh
-sudo systemctl stop navidrome
 sudo install -o octo -g media -m 0600 /srv/.state/navidrome/navidrome.db /srv/.state/octo/
-sudo systemctl start navidrome
 ```
 
 Then open **Move to Octo** in the dashboard, enter
@@ -141,7 +139,7 @@ and the restic password on paper too.
 
 CalCo, StretchCo, Vaultwarden, Home Assistant, and BookOrbit are backed up to
 iCloud Drive with [restic](https://restic.net). **Nothing else is**, including
-Octo, Navidrome, Lidarr, slskd, Scryer, Ferrofin, pacekeeper, media files, and
+Octo, Lidarr, slskd, Scryer, Ferrofin, pacekeeper, media files, and
 Home Assistant's sensor history.
 
 1. `services/backup.nix` dumps the databases and backs everything up to

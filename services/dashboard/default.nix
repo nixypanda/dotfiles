@@ -216,12 +216,6 @@ in
                       icon = "di:jellyfin";
                     })
                     (site {
-                      title = "Navidrome";
-                      url = tailnetUrl services.navidrome.tailnet;
-                      check-url = "${localUrl services.navidrome.local}/ping";
-                      icon = "di:navidrome";
-                    })
-                    (site {
                       title = "Octo";
                       url = tailnetUrl services.octo.tailnet;
                       check-url = "${localUrl services.octo.local}/player/";

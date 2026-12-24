@@ -60,7 +60,6 @@ let
   proxiedHosts = {
     "${tailnetHost}".extraConfig = proxy services.dashboard.local;
     "${tailnetUrl services.ferrofin.tailnet}".extraConfig = proxy services.ferrofin.local;
-    "${tailnetUrl services.navidrome.tailnet}".extraConfig = proxy services.navidrome.local;
     "${tailnetUrl services.octo.tailnet}".extraConfig = proxy services.octo.local;
     "${tailnetUrl services.lidarr.tailnet}".extraConfig = proxy services.lidarr.local;
     "${tailnetUrl services.homeAssistant.tailnet}".extraConfig = proxy services.homeAssistant.local;

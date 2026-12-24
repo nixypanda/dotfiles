@@ -16,7 +16,6 @@ in
   imports = [
     ./ferrofin.nix
     ./lidarr.nix
-    ./navidrome.nix
     ./octo.nix
     ./scryer.nix
     ./slskd.nix
@@ -25,7 +24,6 @@ in
   homelab.mediaServices = [
     "ferrofin"
     "lidarr"
-    "navidrome"
     "octo"
     "octo-sonic"
     "octo-yt-dlp-shim"
