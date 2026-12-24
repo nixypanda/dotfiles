@@ -31,22 +31,6 @@ let
   # Cache-bust the asset URL when theme-sync.js changes.
   themeSyncVersion = builtins.substring 0 12 (builtins.hashFile "sha256" ./theme-sync.js);
 
-  site =
-    {
-      title,
-      url,
-      check-url,
-      icon,
-    }:
-    {
-      inherit
-        title
-        url
-        check-url
-        icon
-        ;
-    };
-
   release = repository: package: ref: {
     inherit repository ref;
     inherit (package) version;
@@ -154,48 +138,48 @@ in
                   title = "Apps";
                   cache = "1m";
                   sites = [
-                    (site {
+                    {
                       title = "CalCo";
                       url = tailnetUrl services.calco.tailnet;
                       check-url = "${localUrl services.calco.local}/api/health";
                       icon = "/assets/calco.svg";
-                    })
-                    (site {
+                    }
+                    {
                       title = "StretchCo";
                       url = tailnetUrl services.stretchco.tailnet;
                       check-url = "${localUrl services.stretchco.local}/api/health";
                       icon = "/assets/stretchco.svg";
-                    })
-                    (site {
+                    }
+                    {
                       title = "Hedger";
                       url = tailnetUrl finance.mine.hedgerTailnet;
                       check-url = "${localUrl finance.mine.hedger}/api/v1/health/ready";
                       icon = "/assets/hedger.svg";
-                    })
-                    (site {
+                    }
+                    {
                       title = "Paisa";
                       url = tailnetUrl finance.mine.paisaTailnet;
                       check-url = localUrl finance.mine.paisa;
                       icon = "/assets/paisa.svg";
-                    })
-                    (site {
+                    }
+                    {
                       title = "Home Assistant";
                       url = tailnetUrl services.homeAssistant.tailnet;
                       check-url = localUrl services.homeAssistant.local;
                       icon = "di:home-assistant";
-                    })
-                    (site {
+                    }
+                    {
                       title = "Pi-hole";
                       url = tailnetUrl services.pihole.tailnet;
                       check-url = localUrl services.pihole.local;
                       icon = "di:pi-hole";
-                    })
-                    (site {
+                    }
+                    {
                       title = "Vaultwarden";
                       url = tailnetUrl services.vaultwarden.tailnet;
                       check-url = "${localUrl services.vaultwarden.local}/alive";
                       icon = "/assets/vaultwarden.png";
-                    })
+                    }
                   ];
                 }
                 {
@@ -203,24 +187,24 @@ in
                   title = "Media";
                   cache = "1m";
                   sites = [
-                    (site {
+                    {
                       title = "BookOrbit";
                       url = tailnetUrl services.bookorbit.tailnet;
                       check-url = localUrl services.bookorbit.local;
                       icon = "/assets/bookorbit.svg";
-                    })
-                    (site {
+                    }
+                    {
                       title = "Ferrofin";
                       url = tailnetUrl services.ferrofin.tailnet;
                       check-url = "${localUrl services.ferrofin.local}/web/";
                       icon = "di:jellyfin";
-                    })
-                    (site {
+                    }
+                    {
                       title = "Octo";
                       url = tailnetUrl services.octo.tailnet;
                       check-url = "${localUrl services.octo.local}/player/";
                       icon = "/assets/octo.png";
-                    })
+                    }
                   ];
                 }
                 {
@@ -228,49 +212,49 @@ in
                   title = "Automation";
                   cache = "1m";
                   sites = [
-                    (site {
+                    {
                       title = "Scryer";
                       url = tailnetUrl services.scryer.tailnet;
                       check-url = localUrl services.scryer.local;
                       icon = "${tailnetUrl services.scryer.tailnet}/favicon.ico";
-                    })
-                    (site {
+                    }
+                    {
                       title = "Lidarr";
                       url = tailnetUrl services.lidarr.tailnet;
                       check-url = "${localUrl services.lidarr.local}/ping";
                       icon = "di:lidarr";
-                    })
-                    (site {
+                    }
+                    {
                       title = "slskd";
                       # slskd is loopback-only; Octo is its front end.
                       url = "${tailnetUrl services.octo.tailnet}/admin";
                       check-url = "${localUrl services.slskd.local}/health";
                       icon = "di:slskd";
-                    })
-                    (site {
+                    }
+                    {
                       title = "Prowlarr";
                       url = tailnetUrl services.prowlarr.tailnet;
                       check-url = localUrl services.prowlarr.local;
                       icon = "di:prowlarr";
-                    })
-                    (site {
+                    }
+                    {
                       title = "pacekeeper";
                       url = tailnetUrl services.pacekeeper.tailnet;
                       check-url = "${localUrl services.pacekeeper.local}/api/v1/healthz";
                       icon = "/assets/pacekeeper.svg";
-                    })
-                    (site {
+                    }
+                    {
                       title = "qBittorrent";
                       url = tailnetUrl services.qbittorrent.tailnet;
                       check-url = localUrl services.qbittorrent.webui;
                       icon = "di:qbittorrent";
-                    })
-                    (site {
+                    }
+                    {
                       title = "Stremio Debrief";
                       url = "\${STREMIO_DEBRIEF_URL}";
                       check-url = "\${STREMIO_DEBRIEF_MONITOR}";
                       icon = "di:stremio";
-                    })
+                    }
                   ];
                 }
                 {
