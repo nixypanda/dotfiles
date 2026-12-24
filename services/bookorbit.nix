@@ -181,6 +181,9 @@ in
           ExecStart = startBookorbit;
           Restart = "on-failure";
           RestartSec = "5s";
+          # Above the 2 GB Node heap set in NODE_OPTIONS.
+          MemoryHigh = "2560M";
+          MemoryMax = "3G";
         };
       };
     };
