@@ -78,7 +78,14 @@ in
     };
 
     hedger = {
-      local = 8083;
+      local = 5001;
+      nginx = 8083;
+      tailnet = 9450;
+    };
+
+    paisa = {
+      local = 5101;
+      tailnet = 9460;
     };
 
     bookorbit = {
@@ -112,15 +119,6 @@ in
     slskd = {
       local = 5030;
       peer = 50300;
-    };
-  };
-
-  finance = {
-    mine = {
-      hedger = 5001;
-      hedgerTailnet = 9450;
-      paisa = 5101;
-      paisaTailnet = 9460;
     };
   };
 }

@@ -10,7 +10,7 @@ let
   inherit (paths) mediaRoot;
   torrentRoot = paths.downloads.torrents;
   ports = homelab.services;
-  mediaUnlinked = import ./media-unlinked.nix { inherit pkgs; };
+  mediaUnlinked = import ./media-unlinked.nix { inherit mediaRoot pkgs; };
 in
 {
   imports = [
@@ -133,12 +133,24 @@ in
       # guard giving up, not a healthy shutdown.
       Restart = "on-failure";
       RestartSec = 5;
+
+      Slice = "background.slice";
+      MemoryHigh = "1536M";
+      MemoryMax = "2G";
+    };
+
+    prowlarr.serviceConfig = {
+      Slice = "background.slice";
+      MemoryHigh = "512M";
+      MemoryMax = "1G";
     };
   };
 
-  networking.firewall.allowedUDPPorts = [
-    ports.qbittorrent.peer
-  ];
+  # openFirewall only covers the Web UI.
+  networking.firewall = {
+    allowedTCPPorts = [ ports.qbittorrent.peer ];
+    allowedUDPPorts = [ ports.qbittorrent.peer ];
+  };
 
   environment.systemPackages = [ mediaUnlinked ];
 
@@ -147,7 +159,7 @@ in
     "d ${paths.library.movies} 2775 root media - -"
     "d ${paths.library.shows} 2775 root media - -"
     "d ${paths.library.photos} 2775 root media - -"
-    "d ${paths.mediaRoot}/library/anime 2775 root media - -"
+    "d ${paths.library.anime} 2775 root media - -"
     "d ${torrentRoot} 2775 qbittorrent media - -"
     "d ${torrentRoot}/complete 2775 qbittorrent media - -"
     "d ${torrentRoot}/incomplete 2775 qbittorrent media - -"

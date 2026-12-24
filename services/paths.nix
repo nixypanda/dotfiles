@@ -8,6 +8,7 @@ in
   library = {
     movies = "${mediaRoot}/library/movies";
     shows = "${mediaRoot}/library/shows";
+    anime = "${mediaRoot}/library/anime";
     octo = "${mediaRoot}/library/octo";
     books = "${mediaRoot}/library/books";
     manga = "${mediaRoot}/library/manga";

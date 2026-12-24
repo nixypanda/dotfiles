@@ -8,7 +8,7 @@
 }:
 
 let
-  inherit (homelab) tailnetHost;
+  inherit (homelab) localUrl tailnetUrl;
   ports = homelab.services;
   stateDir = config.services.stremio-debrief.stateDir;
 in
@@ -30,7 +30,7 @@ in
     settings = {
       host = "127.0.0.1";
       port = ports.stremioDebrief.local;
-      baseUrl = "https://${tailnetHost}:${toString ports.stremioDebrief.tailnet}";
+      baseUrl = tailnetUrl ports.stremioDebrief.tailnet;
       maxCacheBytes = 200 * 1024 * 1024 * 1024;
       minFreeBytes = 10 * 1024 * 1024 * 1024;
       sources = [
@@ -57,7 +57,7 @@ in
     dashboard_env=${lib.escapeShellArg "${stateDir}/dashboard.env"}
     trap 'rm -f "$dashboard_env.tmp"' EXIT
     ${lib.getExe pkgs.jq} -r \
-      --arg monitor "http://127.0.0.1:${toString ports.stremioDebrief.local}" \
+      --arg monitor "${localUrl ports.stremioDebrief.local}" \
       '"STREMIO_DEBRIEF_URL=\(.baseUrl | rtrimstr("/"))/\(.token)/",
        "STREMIO_DEBRIEF_MONITOR=\($monitor)/\(.token)/"' \
       "$STREMIO_DEBRIEF_CONFIG" > "$dashboard_env.tmp"
