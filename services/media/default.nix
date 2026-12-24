@@ -140,7 +140,6 @@ in
     "d ${paths.mediaRoot}/library 2775 root media - -"
     "d ${paths.library.movies} 2775 root media - -"
     "d ${paths.library.shows} 2775 root media - -"
-    "d ${paths.library.music} 2775 root media - -"
     "d ${paths.library.photos} 2775 root media - -"
     "d ${paths.mediaRoot}/library/anime 2775 root media - -"
     "d ${torrentRoot} 2775 qbittorrent media - -"
