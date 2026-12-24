@@ -21,7 +21,8 @@ refresh_services() {
 }
 
 sync_tracked_files() {
-  git -C "${source_dir}" ls-files |
+  git -C "${source_dir}" ls-files -- \
+    journals 'prices/*.ledger' 'hedger/hedger-*.yaml' paisa/paisa-mine.yaml |
     rsync -rltD --files-from=- --omit-dir-times --no-perms --no-owner --no-group -e "${ssh_cmd}" \
     "${source_dir}/" \
     "${remote}:${remote_dir}/"
