@@ -1,4 +1,5 @@
 {
+  config,
   homelab,
   lib,
   paths,
@@ -50,7 +51,7 @@ in
       FERROFIN_WEB_DIR = webDir;
       HOME = stateDir;
       SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt";
-      TZ = "Asia/Kolkata";
+      TZ = config.time.timeZone;
     };
 
     serviceConfig = {

@@ -55,7 +55,7 @@ in
       SCRYER_RATE_LIMIT_TRUSTED_PROXY_IPS = "127.0.0.1";
       SCRYER_SERIES_PATH = paths.library.shows;
       SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt";
-      TZ = "Asia/Kolkata";
+      TZ = config.time.timeZone;
     };
 
     serviceConfig = {
