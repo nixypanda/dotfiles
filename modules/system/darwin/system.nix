@@ -1,5 +1,3 @@
-# Shared nix-darwin configuration for the Macs. Host-specific bits
-# (hostName, Nix management) stay in hosts/<host>/configuration.nix.
 {
   system = {
     primaryUser = "nixypanda";

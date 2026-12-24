@@ -1,10 +1,5 @@
 #!/usr/bin/env bash
-# Print live per-service and per-runtime memory use on a NixOS host.
-#
 # Usage: scripts/ram-usage.sh <host> [user]
-#
-# The justfile resolves host aliases and the SSH user from the flake registry.
-# Memory is read from systemd cgroups, so no sudo access is required.
 set -euo pipefail
 
 if [[ $# -lt 1 || $# -gt 2 ]]; then

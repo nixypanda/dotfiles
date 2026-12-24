@@ -1,12 +1,10 @@
 { pkgs, ... }:
 {
-  # Kept as an installed command rather than a just recipe because it is
-  # routinely run outside the dotfiles repo.
+  # Not a just recipe because it is routinely run outside this repo.
   home.packages = [
     (pkgs.writeShellApplication {
       name = "sync-hledger";
-      # ssh deliberately comes from the system: macOS ssh understands
-      # UseKeychain in ~/.ssh/config, while nixpkgs ssh rejects it.
+      # No ssh here: nixpkgs' ssh rejects UseKeychain in ~/.ssh/config.
       runtimeInputs = with pkgs; [
         git
         rsync

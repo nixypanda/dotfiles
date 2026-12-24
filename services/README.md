@@ -23,7 +23,15 @@ the LAN; the other web apps are tailnet-only.
 To rotate the finance password, replace the file and restart
 `finance-auth.service`, then `caddy.service`. To rotate an agenix secret, see
 [secrets/README.md](secrets/README.md). The qBittorrent password also needs a new
-hash; `downloads/qbittorrent.nix` explains how to generate it.
+hash in `downloads/qbittorrent.nix`. Generate it with Python:
+
+```python
+import base64, hashlib, os
+from getpass import getpass
+salt = os.urandom(16)
+dk = hashlib.pbkdf2_hmac("sha512", getpass().encode(), salt, 100000)
+print(f"@ByteArray({base64.b64encode(salt).decode()}:{base64.b64encode(dk).decode()})")
+```
 
 ## Media
 

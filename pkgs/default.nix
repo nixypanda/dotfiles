@@ -1,5 +1,3 @@
-# Overlay with every package this repository defines. Sources tracked as
-# flake inputs are passed in by flake.nix.
 {
   nowplaying-cli-src,
   ropify-src,

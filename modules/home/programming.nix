@@ -29,7 +29,6 @@
       ]
     ))
     ruff
-    # ty
 
     # Shell
     shellcheck
@@ -56,11 +55,8 @@
     nixfmt
 
     # Elm
-    # elmPackages.elm
     elmPackages.elm-language-server
     elmPackages.elm-format
-    # elmPackages.elm-test
-    # elmPackages.elm-review
 
     # TOML
     taplo
@@ -74,7 +70,6 @@
     postgresql
 
     # Git / Build tools
-    # committed # gitlint
     just
   ];
 }

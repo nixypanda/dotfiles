@@ -7,10 +7,8 @@ let
   inherit (config) xdg;
 in
 {
-  # Tell HM modules to prefer XDG paths (codex → $XDG_CONFIG_HOME/codex, etc.)
   home.preferXdgDirectories = true;
 
-  # All other env vars — HM's home.sessionVariables sets these in all shells
   home.sessionVariables = {
     CARGO_HOME = "${xdg.dataHome}/cargo";
     DOCKER_CONFIG = "${xdg.configHome}/docker";

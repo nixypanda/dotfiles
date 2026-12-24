@@ -10,9 +10,8 @@ let
 
   calcoWebRoot = "${config.services.calco.frontendPackage}/share/calco/web";
   stretchcoWebRoot = "${config.services.stretchco.frontendPackage}/share/stretchco/web";
-  # Hedger's upstream service worker intercepts navigations, which prevents
-  # browsers from showing Caddy's HTTP Basic Auth challenge. Keep registration
-  # working, but do not intercept requests while the app is behind Basic Auth.
+  # Hedger's service worker intercepts navigations, which stops browsers from showing
+  # the Basic Auth challenge.
   hedgerServiceWorker = pkgs.writeTextDir "sw.js" ''
     self.addEventListener("install", () => self.skipWaiting());
     self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
@@ -118,16 +117,13 @@ in
   services.caddy = {
     enable = true;
     openFirewall = false;
-    # Tailnet-facing ports are stable aliases for services listening on local
-    # ports, which keeps the services bound to localhost while exposing HTTPS.
     virtualHosts = proxiedHosts // financeHosts // calcoHost // stretchcoHost;
   };
 
   systemd = {
     services = {
       caddy = {
-        # Caddy obtains its certificate from tailscaled, but needs the generated
-        # Basic Auth file for the finance hosts.
+        # Needs the generated Basic Auth file for the finance hosts.
         after = [ "finance-auth.service" ];
         requires = [ "finance-auth.service" ];
       };

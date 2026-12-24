@@ -1,7 +1,6 @@
 {
   description = "Home manager flake";
   inputs = {
-    # Track nixpkgs unstable for both macOS and NixOS.
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     home-manager = {
       url = "github:nix-community/home-manager/master";
@@ -27,7 +26,7 @@
       url = "github:nix-darwin/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Not used directly: shared so the Rust projects below don't each lock their own.
+    # Unused here; shared so the Rust projects below don't each lock their own.
     flake-utils.url = "github:numtide/flake-utils";
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
@@ -138,17 +137,14 @@
           ;
       };
 
-      # These overlays are scoped to the Home Manager package set. nix-darwin
-      # intentionally keeps plain nixpkgs for system configuration.
+      # Home Manager only: nix-darwin intentionally keeps plain nixpkgs.
       darwinOverlays = [
         agenixOverlay
         localPackages
         nur.overlays.default
       ];
 
-      # Single source of truth for every machine this flake manages. The
-      # justfile reads `hosts` and `hostAliases`, so adding a host does not
-      # require a new recipe.
+      # The justfile reads `hosts` and `hostAliases`, so a new host needs no new recipe.
       hostRegistry = {
         srt-l03-shire = {
           platform = "darwin";
@@ -164,13 +160,10 @@
         };
       };
 
-      # Every system the flake's package outputs are generated for.
       systems = lib.unique (lib.mapAttrsToList (_: host: host.system) hostRegistry);
 
       hostsOf = platform: lib.filterAttrs (_: host: host.platform == platform) hostRegistry;
 
-      # Flat alias -> canonical-name map for CLI lookup: `shire` and
-      # `srt-l03-shire` both resolve to `srt-l03-shire`.
       hostAliases = lib.listToAttrs (
         lib.concatLists (
           lib.mapAttrsToList (
@@ -179,9 +172,6 @@
         )
       );
 
-      # Darwin hosts mapped to the system each builds for. Shared config lives
-      # in modules/, composed by the workstation profile; a host directory
-      # holds only what is genuinely host-specific.
       darwinHosts = lib.mapAttrs (_: host: host.system) (hostsOf "darwin");
 
       mkDarwinHome =
@@ -255,9 +245,7 @@
 
       nixosConfigurations = lib.mapAttrs mkNixos (hostsOf "nixos");
 
-      # Every package the repository defines, filtered to those available on
-      # each system the host registry uses. vimPlugins is an attribute set of
-      # plugins, not a package, so it is excluded here.
+      # vimPlugins is an attribute set of plugins, not a package.
       packages = lib.genAttrs systems (
         system:
         let

@@ -20,8 +20,7 @@
     };
   };
 
-  # Absorbs memory spikes from builds and the media stack. systemd-oomd only
-  # watches the background slice (services/shared/resources.nix).
+  # systemd-oomd only watches the background slice (services/shared/resources.nix).
   swapDevices = [
     {
       device = "/var/lib/swapfile";
@@ -29,15 +28,13 @@
     }
   ];
 
-  # The Realtek USB Wi-Fi dongle initially presents as a virtual CD-ROM
-  # device (0bda:1a2b); usb-modeswitch flips it into NIC mode at boot.
+  # The Wi-Fi dongle presents as a CD-ROM (0bda:1a2b) until switched to NIC mode.
   hardware.usb-modeswitch.enable = true;
 
   networking = {
     hostName = "srt-n01-rivendell";
     networkmanager.enable = true;
-    # Pi-hole provides the local resolver. Keep direct upstreams as fallbacks so
-    # the host can still rebuild if Pi-hole is temporarily unavailable.
+    # Fallbacks so the host can still rebuild while Pi-hole is down.
     nameservers = [
       "127.0.0.1"
       "1.1.1.1"

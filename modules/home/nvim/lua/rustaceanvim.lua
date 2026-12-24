@@ -20,7 +20,7 @@ local config = {
 		end,
 		default_settings = {
 			["rust-analyzer"] = {
-				-- Rust Analyzer will scan .direnv correspondingly entire nixpkgs repository
+				-- Otherwise rust-analyzer scans all of nixpkgs through .direnv.
 				files = { excludeDirs = { ".direnv" } },
 			},
 		},

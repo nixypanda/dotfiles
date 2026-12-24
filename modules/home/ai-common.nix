@@ -1,4 +1,3 @@
-# Values shared by the Claude Code and OpenCode modules.
 { lib, pkgs }:
 {
   caBundle = "/etc/ssl/certs/ca-certificates.crt";

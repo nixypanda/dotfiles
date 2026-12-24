@@ -1,5 +1,3 @@
-# Only what is specific to this host. Shared macOS system config lives in
-# modules/system/darwin/.
 { ... }:
 {
   imports = [
@@ -8,8 +6,6 @@
 
   networking.hostName = "srt-l03-shire";
 
-  # This machine runs Determinate Nix, which manages the Nix installation
-  # (daemon, /etc/nix/nix.conf) itself. nix-darwin's native Nix management
-  # conflicts with it, so disable it here.
+  # Determinate Nix manages the installation, which conflicts with nix-darwin's.
   nix.enable = false;
 }

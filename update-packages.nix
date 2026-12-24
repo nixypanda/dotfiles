@@ -1,7 +1,5 @@
-# Evaluate the local package overlay against the locked nixpkgs input. Importing
-# the definitions from the working tree lets nix-update edit them without relying
-# on its flake metadata snapshot (which newer Nix versions may not materialize in
-# the store).
+# Imports from the working tree so nix-update can edit the definitions without its
+# flake metadata snapshot, which newer Nix versions may not put in the store.
 {
   system ? builtins.currentSystem,
 }:

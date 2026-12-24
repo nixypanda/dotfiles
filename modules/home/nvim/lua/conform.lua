@@ -18,8 +18,7 @@ require("lz.n").load({
 				typescriptreact = { "biome" },
 				yaml = { "yamlfmt" },
 			},
-			-- The built-in yamlfmt formatter in conform.nvim doesn't set stdin,
-			-- so it would format a temp file while passing `-`. Force stdin.
+			-- conform's yamlfmt passes `-` without setting stdin, so it formats a temp file.
 			formatters = {
 				yamlfmt = { stdin = true },
 			},

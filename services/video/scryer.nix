@@ -14,10 +14,7 @@ in
 {
   homelab.mediaServices = [ "scryer" ];
 
-  # Bootstrap password for scryer_admin: only seeds a new database (first
-  # login must change it), but LoadCredential below is evaluated on every
-  # start, so keep this secret configured even after first login or Scryer
-  # will not start.
+  # Only seeds a new database, but LoadCredential needs it on every start.
   age.secrets.scryerAdminPassword = {
     file = ../secrets/scryer-admin-password.age;
     owner = "root";
@@ -49,7 +46,7 @@ in
       SCRYER_AUTH_ENABLED = "true";
       SCRYER_BIND = "127.0.0.1:${toString services.scryer.local}";
       SCRYER_DISABLE_SELF_UPGRADE = "1";
-      # The MCP endpoint defaults on; pin it so a UI toggle cannot turn it off.
+      # Pinned so a UI toggle cannot turn it off.
       SCRYER_MCP_ENABLED = "true";
       SCRYER_MOVIES_PATH = paths.library.movies;
       SCRYER_OPEN_BROWSER = "0";
