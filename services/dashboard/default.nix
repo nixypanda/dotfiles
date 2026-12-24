@@ -7,7 +7,6 @@
 }:
 let
   inherit (homelab)
-    finance
     localUrl
     services
     tailnetUrl
@@ -152,14 +151,14 @@ in
                     }
                     {
                       title = "Hedger";
-                      url = tailnetUrl finance.mine.hedgerTailnet;
-                      check-url = "${localUrl finance.mine.hedger}/api/v1/health/ready";
+                      url = tailnetUrl services.hedger.tailnet;
+                      check-url = "${localUrl services.hedger.local}/api/v1/health/ready";
                       icon = "/assets/hedger.svg";
                     }
                     {
                       title = "Paisa";
-                      url = tailnetUrl finance.mine.paisaTailnet;
-                      check-url = localUrl finance.mine.paisa;
+                      url = tailnetUrl services.paisa.tailnet;
+                      check-url = localUrl services.paisa.local;
                       icon = "/assets/paisa.svg";
                     }
                     {
