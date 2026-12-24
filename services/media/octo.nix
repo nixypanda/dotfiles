@@ -92,7 +92,7 @@ in
 
       environment = {
         HOME = stateDir;
-        ASPNETCORE_URLS = "http://127.0.0.1:${toString services.octo.local}";
+        ASPNETCORE_URLS = localUrl services.octo.local;
         OCTO_SETTINGS_PATH = "${stateDir}/settings.json";
         # Returns freed cover memory to the system (from upstream's unit).
         GLIBC_TUNABLES = "glibc.malloc.mmap_threshold=131072";
