@@ -20,9 +20,7 @@ in
     user = "stremio-debrief";
     group = "media";
     cacheDir = paths.cache.stremioDebrief;
-    # The HTTP listener stays localhost-only behind Caddy (see
-    # infra/reverse-proxy.nix), so openFirewall stays off; the native BitTorrent
-    # peer port is opened explicitly below.
+    # HTTP stays localhost-only behind Caddy; only the peer port is opened below.
     openFirewall = false;
     backend = "native";
     native.listenPort = ports.stremioDebrief.peer;
@@ -42,9 +40,7 @@ in
     };
   };
 
-  # Native backend listens on the peer port; DHT (on by default) uses UDP
-  # on the same port. Router forwarding for this port is still required
-  # for incoming peers (services/README.md / router config, outside Nix).
+  # DHT uses UDP on the same port. Incoming peers also need it forwarded on the router.
   networking.firewall.allowedTCPPorts = [ ports.stremioDebrief.peer ];
   networking.firewall.allowedUDPPorts = [ ports.stremioDebrief.peer ];
 

@@ -18,8 +18,6 @@ in
 {
   homelab.mediaServices = if config.services.pacekeeper.enable then [ "pacekeeper" ] else [ ];
 
-  # Jellyfin API key created for the service; loaded by systemd as a
-  # credential, never copied into the Nix store.
   age.secrets.pacekeeperJellyfinApiKey = {
     file = ../../secrets/pacekeeper-jellyfin-api-key.age;
     owner = "root";
@@ -31,11 +29,9 @@ in
 
     inherit package;
 
-    # Shared group so imported files are readable by Ferrofin and the
-    # series directory (which is setgid media) stays writable.
+    # Keeps imports readable by Ferrofin and the setgid series directory writable.
     extraGroups = [ "media" ];
-    # ONE common parent of the library and downloads: separate bind
-    # mounts break hardlinks with EXDEV (see docs/deployment.md).
+    # One common parent: separate bind mounts break hardlinks with EXDEV.
     readWritePaths = [ paths.mediaRoot ];
 
     jellyfinApiKeyFile = config.age.secrets.pacekeeperJellyfinApiKey.path;
@@ -54,7 +50,6 @@ in
         exclude = [ ];
       };
 
-      # Mirrors OnePacerr's pipeline switches; live since the 2026-12-14 cutover.
       policy = {
         cut_preference = [
           "alternate"
@@ -66,8 +61,7 @@ in
         mode = "live";
         retry_base_seconds = 30;
         retry_max_seconds = 3600;
-        # Cheap with verify = "never" (well under a second) and the backstop
-        # for spotting deleted files while the feed is quiet.
+        # Cheap with verify = "never", and catches deleted files while the feed is quiet.
         full_check_interval_hours = 1;
       };
 

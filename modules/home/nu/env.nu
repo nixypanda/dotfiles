@@ -10,18 +10,12 @@ if $nu.os-info.name == "macos" {
     $env.XDG_RUNTIME_DIR = $"($env.TMPDIR)"
 }
 
-# Home Manager only exports this via hm-session-vars.sh, which nushell never
-# sources (issue 6507 below), so programs.claude-code.configDir has no effect
-# without it. Set only this one variable: sourcing hm-session-vars.sh wholesale
-# would also set CODEX_HOME, and Codex keeps its file-based auth.json and seven
-# sqlite databases in ~/.codex, so relocating it logs you out.
+# Nushell never sources hm-session-vars.sh, so set this here (links below). Don't
+# source it wholesale: it also sets CODEX_HOME, which logs Codex out.
 $env.CLAUDE_CONFIG_DIR = $"($env.XDG_CONFIG_HOME)/claude"
 
-# Same hm-session-vars.sh gap. OpenCode reads CLI-only settings from here and
-# merges them over ~/.config/opencode/cli.json; inline settings stay
-# authoritative, unlike that file, which the running OpenCode service rewrites.
-# Disable session tabs and let Rex handle alerts from native OSC 7501 reports;
-# done and error are only reported with terminal-results on.
+# Same gap. Inline settings win over cli.json, which the OpenCode service rewrites.
+# Rex handles alerts; done and error are only reported with terminal-results on.
 $env.OPENCODE_CLI_CONFIG_CONTENT = ({
     tabs: {
         mode: off
@@ -38,11 +32,8 @@ $env.OPENCODE_CLI_CONFIG_CONTENT = ({
 # https://github.com/nix-community/home-manager/issues/6507
 # https://github.com/nushell/nushell/issues/8230
 use std/util "path add"
-# NixOS already sets PATH, and prepending the system profile there would shadow
-# the setuid wrappers in /run/wrappers/bin, breaking sudo.
-# `~/.nix-profile` is the stable symlink to the active Nix profile. The XDG
-# path is where standalone/Determinate Nix actually stores it (`profiles`,
-# plural). Add both so this works regardless of the Nix installation.
+# On NixOS this would shadow the setuid wrappers in /run/wrappers/bin, breaking sudo.
+# The two profile paths cover the different Nix installers.
 if $nu.os-info.name == "macos" {
     path add $"($env.HOME)/.nix-profile/bin"
     path add $"($env.XDG_STATE_HOME)/nix/profiles/profile/bin"

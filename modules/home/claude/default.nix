@@ -17,13 +17,9 @@ let
     "${homeDirectory}/Library/Mobile Documents/iCloud~md~obsidian/Documents/work-current"
   ];
 
-  # Each config dir gets its own Keychain login (the entry name hashes the
-  # path), but Claude Code falls back to the Anthropic profile store
-  # (~/.config/anthropic), which is shared across config dirs and holds the
-  # work login. Personal therefore needs its own ANTHROPIC_CONFIG_DIR too;
-  # work keeps the default so other Anthropic tools stay on the work login.
-  # The choice is exported so a claude spawned from inside a session keeps
-  # that account even when it runs from a directory outside the work roots.
+  # Claude Code falls back to ~/.config/anthropic, which all config dirs share and
+  # which holds the work login, so personal needs its own ANTHROPIC_CONFIG_DIR.
+  # Exported so a nested claude keeps the account outside the work roots.
   accountRouter = pkgs.writeShellScript "claude-account-router" ''
     case "''${CLAUDE_ACCOUNT:-}" in
       bh | personal) ;;
@@ -61,8 +57,7 @@ let
     CLAUDE_ACCOUNT=bh exec ${routedClaudeCode}/bin/claude "$@"
   '';
 
-  # A mod in a config dir's skills folder auto-loads, so each account gets its
-  # own copy with the badge baked in rather than detecting the account at runtime.
+  # Mods in a config dir's skills folder auto-load, so each account gets its own copy.
   accountBadge =
     { label, color }:
     let
@@ -110,10 +105,8 @@ let
     playwright = playwrightMcp;
   };
 
-  # Home Manager only generates its MCP plugin for configDir, so the work dir
-  # gets a hand-built twin. It keeps the manifest name `hm` because Claude Code
-  # namespaces tools as mcp__plugin_<name>_<server>__*, and existing
-  # references to those tool names should keep working.
+  # Home Manager only generates its MCP plugin for configDir. The name must stay `hm`:
+  # tool names embed it (mcp__plugin_<name>_<server>__*).
   workMcpPlugin =
     let
       json = pkgs.formats.json { };
@@ -123,8 +116,7 @@ let
       install -Dm644 ${json.generate "mcp.json" { mcpServers = workMcpServers; }} $out/.mcp.json
     '';
 
-  # Home Manager only writes these into configDir; the work dir links back to
-  # them so both accounts share one declarative settings/context setup.
+  # Home Manager only writes these into configDir; the work dir links back to them.
   workSkills = [
     "adv-review"
     "orchestrate"
@@ -134,7 +126,7 @@ let
   ];
 
   # Verbatim output of `rex skill setup`, which cannot write the store-managed
-  # settings.json itself. `rex skill status` reports drift after a Rex update.
+  # settings.json. `rex skill status` reports drift after a Rex update.
   rexHook = command: [
     {
       hooks = [
@@ -177,8 +169,7 @@ in
           color = "green";
         };
       }
-      # Work-only: they encode uplift conventions (learning docs, ai-reviewed
-      # label, development base, Jira keys).
+      # Work-only: they encode uplift conventions.
       // lib.listToAttrs (
         map (
           name: lib.nameValuePair "${workDir}/skills/${name}" { source = ./skills + "/${name}"; }
@@ -193,13 +184,10 @@ in
 
     context = ./CLAUDE.md;
 
-    # Written into a synthetic plugin dir passed as --plugin-dir, not into
-    # .claude.json, so this coexists with the state file Claude Code mutates.
+    # Passed as --plugin-dir, so it coexists with the .claude.json Claude Code mutates.
     mcpServers = personalMcpServers;
 
-    # Whole-file store symlink, so Claude Code can no longer persist anything
-    # here: /model, /fast and /config stop sticking. Change them by editing
-    # this and rebuilding.
+    # Read-only store symlink: /model, /fast and /config changes do not persist.
     settings = {
       includeCoAuthoredBy = false;
       permissions.allow = [ "Bash(*)" ];
@@ -217,15 +205,10 @@ in
         UserPromptSubmit = rexHook "prompt-submit --agent claude";
       };
       effortLevel = "medium";
-      # Ring the terminal bell on completion and permission prompts.
-      # The terminal's settings determine how the alert is presented.
       preferredNotifChannel = "terminal_bell";
       tui = "fullscreen";
-      # The Nix wrapper pins CLAUDE_CODE_CERT_STORE=system, and its macOS
-      # "system" store only surfaces a handful of anchors, so api.anthropic.com
-      # (GTS Root R4 -> GlobalSign) fails to verify when the wrapper does not
-      # inherit NIX_SSL_CERT_FILE. Appending the Nix CA bundle here fixes that
-      # for every launch path, including ones that bypass the shell.
+      # The Nix wrapper's macOS "system" cert store lacks the root for api.anthropic.com,
+      # so verification fails when NIX_SSL_CERT_FILE is not inherited.
       env.NODE_EXTRA_CA_CERTS = common.caBundle;
     };
   };

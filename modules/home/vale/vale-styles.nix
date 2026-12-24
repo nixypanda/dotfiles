@@ -1,7 +1,5 @@
 { pkgs }:
-# Build one immutable Vale styles tree from packaged style sets. Vale expects
-# vocabulary files to exist, so create empty Base vocab files instead of
-# relying on mutable setup under $HOME.
+# Vale expects vocabulary files to exist, so create empty Base ones.
 pkgs.runCommand "vale-styles"
   {
     buildInputs = with pkgs.valeStyles; [

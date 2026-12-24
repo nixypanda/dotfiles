@@ -26,8 +26,8 @@ sync_tracked_files() {
     "${source_dir}/" \
     "${remote}:${remote_dir}/"
 
-  # Hedger runs as a separate user in the hledger group. Repair permissions
-  # preserved by rsync, including private directories copied from iCloud.
+  # Hedger runs as a separate user in the hledger group, and rsync preserves
+  # iCloud's private directory permissions.
   ${ssh_cmd} "${remote}" "
     set -eu
     find '${remote_dir}/journals' '${remote_dir}/prices' '${remote_dir}/hedger' \\
