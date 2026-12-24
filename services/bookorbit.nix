@@ -31,10 +31,7 @@ let
   '';
 in
 {
-  homelab.mediaServices = [
-    "bookorbit"
-    "bookorbit-media-directories"
-  ];
+  homelab.mediaServices = [ "bookorbit" ];
 
   users.users.${appUser} = {
     isSystemUser = true;
@@ -111,7 +108,6 @@ in
               umask 077
               ${pkgs.openssl}/bin/openssl rand -hex 32 > "$file"
             fi
-            ${pkgs.coreutils}/bin/chown ${appUser}:${appGroup} "$file"
             ${pkgs.coreutils}/bin/chmod 0600 "$file"
           done
           # BookOrbit reads BOOK_REQUEST_ENCRYPTION_KEY from the environment, so
@@ -121,20 +117,7 @@ in
             umask 077
             printf 'BOOK_REQUEST_ENCRYPTION_KEY=%s\n' "$(${pkgs.openssl}/bin/openssl rand -hex 32)" > "$file"
           fi
-          ${pkgs.coreutils}/bin/chown ${appUser}:${appGroup} "$file"
           ${pkgs.coreutils}/bin/chmod 0600 "$file"
-        '';
-      };
-
-      bookorbit-media-directories = {
-        description = "Create BookOrbit directories on the mounted media disk";
-        wantedBy = [ "multi-user.target" ];
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-        };
-        script = ''
-          ${pkgs.coreutils}/bin/install -d -m 2775 -o ${appUser} -g media ${dockPath}
         '';
       };
 
@@ -142,13 +125,11 @@ in
         description = "BookOrbit native server";
         after = [
           "bookorbit-db-setup.service"
-          "bookorbit-media-directories.service"
           "bookorbit-secrets.service"
           "postgresql.service"
         ];
         requires = [
           "bookorbit-db-setup.service"
-          "bookorbit-media-directories.service"
           "bookorbit-secrets.service"
           "postgresql.service"
         ];
@@ -200,11 +181,15 @@ in
           ExecStart = startBookorbit;
           Restart = "on-failure";
           RestartSec = "5s";
+          # Above the 2 GB Node heap set in NODE_OPTIONS.
+          MemoryHigh = "2560M";
+          MemoryMax = "3G";
         };
       };
     };
 
     tmpfiles.rules = [
+      "d ${dockPath} 2775 ${appUser} media - -"
       "d ${paths.library.books} 2775 nixypanda media - -"
       "d ${paths.library.manga} 2775 nixypanda media - -"
       "d ${paths.library.audiobooks} 2775 ${appUser} media - -"

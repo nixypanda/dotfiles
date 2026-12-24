@@ -6,8 +6,7 @@
 }:
 
 let
-  inherit (homelab) tailnetHost tailnetUrl;
-  inherit (homelab) finance services;
+  inherit (homelab) services tailnetHost tailnetUrl;
 
   calcoWebRoot = "${config.services.calco.frontendPackage}/share/calco/web";
   stretchcoWebRoot = "${config.services.stretchco.frontendPackage}/share/stretchco/web";
@@ -51,7 +50,7 @@ let
       file_server
     }
     handle {
-      reverse_proxy 127.0.0.1:${toString services.hedger.local} {
+      reverse_proxy 127.0.0.1:${toString services.hedger.nginx} {
         header_up Host ${hostName}
       }
     }
@@ -79,12 +78,12 @@ let
   };
 
   financeHosts = {
-    "${tailnetUrl finance.mine.hedgerTailnet}".extraConfig =
+    "${tailnetUrl services.hedger.tailnet}".extraConfig =
       hedgerProxy config.services.hedger.instances.mine.hostName;
 
-    "${tailnetUrl finance.mine.paisaTailnet}".extraConfig = ''
+    "${tailnetUrl services.paisa.tailnet}".extraConfig = ''
       import ${financeAuthFile}
-      reverse_proxy 127.0.0.1:${toString finance.mine.paisa}
+      reverse_proxy 127.0.0.1:${toString services.paisa.local}
     '';
   };
 

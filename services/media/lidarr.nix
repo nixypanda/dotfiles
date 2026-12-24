@@ -106,6 +106,12 @@ in
     };
   };
 
+  systemd.services.lidarr.serviceConfig = {
+    Slice = "background.slice";
+    MemoryHigh = "1536M";
+    MemoryMax = "2G";
+  };
+
   systemd.services.octo-lidarr-setup = {
     description = "Connect Lidarr to Octo's library and qBittorrent";
     # Octo waits for this unit, so give up rather than hold it back forever.

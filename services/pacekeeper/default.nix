@@ -12,8 +12,7 @@ let
   packages = pacekeeper.packages.${pkgs.stdenv.hostPlatform.system};
 
   package = pkgs.callPackage (pacekeeper + "/nix/package.nix") {
-    backend = packages.backend;
-    frontend = packages.frontend;
+    inherit (packages) backend frontend;
   };
 in
 {
@@ -79,14 +78,14 @@ in
         link = "hardlink";
         nfo = true;
         posters = "piratezekk";
-        jellyfin.url = "http://127.0.0.1:${toString homelab.services.ferrofin.local}";
+        jellyfin.url = homelab.localUrl homelab.services.ferrofin.local;
       };
 
       downloads = {
         enabled = true;
         import = true;
         qbittorrent = {
-          url = "http://127.0.0.1:${toString homelab.services.qbittorrent.syncApi}";
+          url = homelab.localUrl homelab.services.qbittorrent.syncApi;
           username = "qbittorrent_admin";
           # Keep OnePacerr's category so in-flight torrents are adopted.
           category = "onepacerr";

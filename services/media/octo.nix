@@ -92,12 +92,12 @@ in
 
       environment = {
         HOME = stateDir;
-        ASPNETCORE_URLS = "http://127.0.0.1:${toString services.octo.local}";
+        ASPNETCORE_URLS = localUrl services.octo.local;
         OCTO_SETTINGS_PATH = "${stateDir}/settings.json";
         # Returns freed cover memory to the system (from upstream's unit).
         GLIBC_TUNABLES = "glibc.malloc.mmap_threshold=131072";
         SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt";
-        TZ = "Asia/Kolkata";
+        TZ = config.time.timeZone;
 
         Server__Mode = "Octo";
         Library__DownloadPath = library;
@@ -138,6 +138,8 @@ in
         Restart = "always";
         RestartSec = 5;
         RestartPreventExitStatus = 78;
+        MemoryHigh = "1536M";
+        MemoryMax = "2G";
         ReadWritePaths = [
           stateDir
           library
@@ -160,6 +162,7 @@ in
         ExecStart = lib.getExe pkgs.octo-sonic;
         Restart = "on-failure";
         RestartSec = 5;
+        Slice = "background.slice";
         # Upstream's container limits: a long file is decoded whole in memory.
         CPUQuota = "100%";
         MemoryMax = "2G";
@@ -188,6 +191,9 @@ in
         ExecStart = "${lib.getExe pkgs.octo-yt-dlp-shim} -b 127.0.0.1:${toString services.octo.ytDlpShim}";
         StateDirectory = "octo-yt-dlp-shim";
         CacheDirectory = "octo-yt-dlp-shim";
+        Slice = "background.slice";
+        MemoryHigh = "1536M";
+        MemoryMax = "2G";
         Restart = "on-failure";
         RestartSec = 5;
         ReadWritePaths = [ library ];

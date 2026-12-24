@@ -1,4 +1,5 @@
 {
+  config,
   homelab,
   lib,
   paths,
@@ -50,7 +51,7 @@ in
       FERROFIN_WEB_DIR = webDir;
       HOME = stateDir;
       SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt";
-      TZ = "Asia/Kolkata";
+      TZ = config.time.timeZone;
     };
 
     serviceConfig = {
@@ -67,6 +68,11 @@ in
         "video"
       ];
       TimeoutStopSec = 60;
+      CPUWeight = 200;
+      MemoryHigh = "4G";
+      MemoryMax = "6G";
+      # A transcode that hits the limit should not take the server down too.
+      OOMPolicy = "continue";
 
       ReadWritePaths = [
         paths.mediaRoot
