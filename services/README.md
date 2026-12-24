@@ -89,8 +89,8 @@ Assistant's configured internal or external URL. Client setup is in
 
 ## Finance
 
-Run `sync-hledger` on the Mac to copy the tracked ledger files, including the
-Hedger and Paisa settings, to `/srv/hledger` and refresh both apps. Edit those
+Run `sync-hledger` on the Mac to copy the tracked journals, prices, and the
+Hedger and Paisa settings to `/srv/hledger` and refresh both apps. Edit those
 files in the ledger repository, not on the server.
 
 ## StretchCo

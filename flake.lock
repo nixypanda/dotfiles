@@ -159,11 +159,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794840780,
-        "narHash": "sha256-0y+8Yai8Pk4g25xQQsyDgF0TrO78/yq9/l60ISI4Lc0=",
+        "lastModified": 1798130151,
+        "narHash": "sha256-XPQkDgV3idcnaI7PS37V18IHs2ehf5tm6Zq9FgMb16w=",
         "ref": "refs/heads/main",
-        "rev": "8f7df77aa71fff71fdb60a972a0ad28b884866c2",
-        "revCount": 238,
+        "rev": "fca88f17ca45d1763ac7a97a29b9b5b4ba6e9856",
+        "revCount": 266,
         "type": "git",
         "url": "ssh://git@github.com/nixypanda/hedger.git"
       },

@@ -12,6 +12,7 @@ let
   pricesDir = "${dataDir}/prices";
   paisaDir = "${dataDir}/paisa";
   hedgerDir = "${dataDir}/hedger";
+  paisaCommand = "${pkgs.paisa}/bin/paisa --config ${paisaDir}/paisa-mine.yaml";
 
   mkLedger = name: label: {
     inherit label;
@@ -51,13 +52,21 @@ in
   ];
 
   users = {
-    groups.hledger = { };
+    groups = {
+      hledger = { };
+      paisa = { };
+    };
     users = {
       hledger = {
         isSystemUser = true;
         group = "hledger";
         home = dataDir;
         useDefaultShell = true;
+      };
+
+      paisa = {
+        isSystemUser = true;
+        group = "paisa";
       };
 
       nixypanda.extraGroups = [ "hledger" ];
@@ -72,13 +81,40 @@ in
       path = [ pkgs.hledger ];
 
       serviceConfig = {
-        ExecStart = "${pkgs.paisa}/bin/paisa --config ${paisaDir}/paisa-mine.yaml serve --port ${toString ports.paisa.local}";
+        ExecStart = "${paisaCommand} serve --port ${toString ports.paisa.local}";
+        # Run by sync-hledger, so that only this user writes the database.
+        ExecReload = "${paisaCommand} update --journal";
         Restart = "always";
         WorkingDirectory = paisaDir;
-        User = "nixypanda";
-        Group = "hledger";
-        PrivateTmp = true;
+        User = "paisa";
+        Group = "paisa";
+        SupplementaryGroups = [ "hledger" ];
+        UMask = "0027";
+
+        ProtectSystem = "strict";
+        ReadWritePaths = [ paisaDir ];
+
+        CapabilityBoundingSet = "";
+        LockPersonality = true;
         NoNewPrivileges = true;
+        PrivateDevices = true;
+        PrivateTmp = true;
+        ProtectClock = true;
+        ProtectControlGroups = true;
+        ProtectHome = true;
+        ProtectHostname = true;
+        ProtectKernelLogs = true;
+        ProtectKernelModules = true;
+        ProtectKernelTunables = true;
+        RestrictAddressFamilies = [
+          "AF_INET"
+          "AF_INET6"
+          "AF_UNIX"
+        ];
+        RestrictNamespaces = true;
+        RestrictRealtime = true;
+        RestrictSUIDSGID = true;
+        SystemCallArchitectures = "native";
         IPAddressDeny = "any";
         IPAddressAllow = [
           "127.0.0.0/8"
