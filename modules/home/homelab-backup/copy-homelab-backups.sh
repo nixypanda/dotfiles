@@ -31,7 +31,7 @@ restic unlock
 from_server copy || echo "could not copy from the server" >&2
 
 # Weekly and monthly count the current period too, so 3 keeps two past ones.
-# Keep in sync with services/backup.nix.
+# Keep in sync with services/infra/backup.nix.
 restic forget --prune --group-by host \
   --keep-daily 2 --keep-weekly 3 --keep-monthly 3
 restic check || fail "The iCloud backup repository failed its integrity check"

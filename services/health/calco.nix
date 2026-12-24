@@ -6,13 +6,13 @@
 }:
 {
   age.secrets.calcoEnv = {
-    file = ./secrets/calco.env.age;
+    file = ../secrets/calco.env.age;
     mode = "0440";
     owner = "calco";
     group = "calco";
   };
   age.secrets.calcoOpencodeApiKey = {
-    file = ./secrets/calco-opencode-api-key.age;
+    file = ../secrets/calco-opencode-api-key.age;
     mode = "0400";
     owner = "calco";
     group = "calco";

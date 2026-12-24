@@ -12,6 +12,8 @@ let
   stateDir = paths.state.scryer;
 in
 {
+  homelab.mediaServices = [ "scryer" ];
+
   # Bootstrap password for scryer_admin: only seeds a new database (first
   # login must change it), but LoadCredential below is evaluated on every
   # start, so keep this secret configured even after first login or Scryer
@@ -105,5 +107,11 @@ in
       RestrictRealtime = true;
       SystemCallArchitectures = "native";
     };
+  };
+
+  users.users.scryer = {
+    isSystemUser = true;
+    group = "media";
+    description = "Scryer media manager";
   };
 }

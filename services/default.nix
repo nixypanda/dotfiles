@@ -1,33 +1,42 @@
 { lib, ... }:
 
 let
-  homelab = import ./homelab.nix;
+  homelab = import ./shared/homelab.nix;
   allRegisteredPorts = lib.collect builtins.isInt homelab;
 in
 {
   imports = [
-    ./backup.nix
-    ./bookorbit.nix
-    ./calco.nix
-    ./dashboard
-    ./pacekeeper
-    ./hledger.nix
-    ./home-assistant.nix
-    ./media
-    ./pihole.nix
-    ./resources.nix
-    ./reverse-proxy.nix
-    ./rex.nix
-    ./stremio-debrief.nix
-    ./stretchco.nix
-    ./vaultwarden.nix
-  ];
+    ./shared/media.nix
+    ./shared/resources.nix
 
-  options.homelab.mediaServices = lib.mkOption {
-    type = lib.types.listOf lib.types.str;
-    default = [ ];
-    description = "systemd services that need the media disk mounted.";
-  };
+    ./books/bookorbit.nix
+
+    ./music/lidarr.nix
+    ./music/octo.nix
+    ./music/slskd.nix
+
+    ./video/ferrofin.nix
+    ./video/pacekeeper
+    ./video/scryer.nix
+    ./video/stremio-debrief.nix
+
+    ./downloads/prowlarr.nix
+    ./downloads/qbittorrent.nix
+
+    ./finance/hledger.nix
+
+    ./health/calco.nix
+    ./health/stretchco.nix
+
+    ./home/home-assistant.nix
+
+    ./infra/backup.nix
+    ./infra/dashboard
+    ./infra/pihole.nix
+    ./infra/reverse-proxy.nix
+    ./infra/rex.nix
+    ./infra/vaultwarden.nix
+  ];
 
   config = {
     age.identityPaths = [
@@ -36,7 +45,7 @@ in
 
     _module.args = {
       inherit homelab;
-      paths = import ./paths.nix;
+      paths = import ./shared/paths.nix;
     };
 
     assertions = [

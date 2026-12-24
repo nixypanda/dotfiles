@@ -21,7 +21,7 @@ in
   # Jellyfin API key created for the service; loaded by systemd as a
   # credential, never copied into the Nix store.
   age.secrets.pacekeeperJellyfinApiKey = {
-    file = ../secrets/pacekeeper-jellyfin-api-key.age;
+    file = ../../secrets/pacekeeper-jellyfin-api-key.age;
     owner = "root";
     mode = "0400";
   };

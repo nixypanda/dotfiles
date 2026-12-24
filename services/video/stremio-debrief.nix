@@ -21,7 +21,7 @@ in
     group = "media";
     cacheDir = paths.cache.stremioDebrief;
     # The HTTP listener stays localhost-only behind Caddy (see
-    # reverse-proxy.nix), so openFirewall stays off; the native BitTorrent
+    # infra/reverse-proxy.nix), so openFirewall stays off; the native BitTorrent
     # peer port is opened explicitly below.
     openFirewall = false;
     backend = "native";

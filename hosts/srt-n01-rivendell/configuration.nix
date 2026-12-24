@@ -21,7 +21,7 @@
   };
 
   # Absorbs memory spikes from builds and the media stack. systemd-oomd only
-  # watches the background slice (services/resources.nix).
+  # watches the background slice (services/shared/resources.nix).
   swapDevices = [
     {
       device = "/var/lib/swapfile";
