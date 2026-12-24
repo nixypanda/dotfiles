@@ -32,8 +32,7 @@ hash; `media/default.nix` explains how to generate it.
 - **pacekeeper:** it uses a Ferrofin API key. To rotate it, create a new key on
   Ferrofin's API keys page and re-encrypt `pacekeeper-jellyfin-api-key.age`.
 - **Music:** Octo owns `/srv/media/library/octo`, filed as
-  `Artist/Album/01 - Title`, and slskd shares it with Soulseek peers. Nothing
-  serves the older `library/music` and `library/music-beets` folders.
+  `Artist/Album/01 - Title`, and slskd shares it with Soulseek peers.
 - **Disk use:** `media-unlinked [root] [min-size]` lists large files that have no
   hardlinks.
 
@@ -49,18 +48,6 @@ qBittorrent and Octo's library, and Prowlarr sends it indexers.
 Octo keeps a download only when it can prove that it is the right recording.
 From 1 January 2027 that check needs a free AcoustID account, connected under
 Soulseek → Verify downloads.
-
-Navidrome is gone, but its data is still in `/srv/.state/navidrome`. To bring over
-its accounts, playlists, favorites, and play counts, give Octo a copy of its
-database:
-
-```sh
-sudo install -o octo -g media -m 0600 /srv/.state/navidrome/navidrome.db /srv/.state/octo/
-```
-
-Then open **Move to Octo** in the dashboard, enter
-`/srv/.state/octo/navidrome.db`, and restart Octo when it offers to. Importing
-again later keeps what changed in Octo.
 
 ### Stremio Debrief
 
