@@ -37,7 +37,7 @@ Omitting the host uses the current hostname. Run `just` to list all recipes.
 `just apply rivendell` and `just build rivendell` build on the server over
 Tailscale when run from the Mac, and operate locally on Rivendell. Local
 `aarch64-darwin` cannot build Linux-only derivations. Remote commands use
-`~/.ssh/github-key`; activation prompts for sudo.
+`~/.ssh/rivendell-ssh-key`; activation prompts for sudo.
 
 ### Server constraints
 

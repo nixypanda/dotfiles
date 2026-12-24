@@ -1,11 +1,11 @@
 remote="nixypanda@srt-n01-rivendell"
 source_repo="sftp:${remote}:/var/backup/restic"
 # nixpkgs' restic brings its own ssh, which rejects UseKeychain in ~/.ssh/config.
-sftp_command="/usr/bin/ssh -i ${HOME}/.ssh/github-key -o BatchMode=yes -o ConnectTimeout=20 ${remote} -s sftp"
+sftp_command="/usr/bin/ssh -i ${HOME}/.ssh/rivendell-ssh-key -o BatchMode=yes -o ConnectTimeout=20 ${remote} -s sftp"
 max_age_days=3
 
 export RESTIC_REPOSITORY="${HOME}/Library/Mobile Documents/com~apple~CloudDocs/Backups/rivendell"
-export RESTIC_PASSWORD_COMMAND="age --decrypt -i ${HOME}/.ssh/github-key ${HOME}/.dotfiles/services/secrets/restic-password.age"
+export RESTIC_PASSWORD_COMMAND="age --decrypt -i ${HOME}/.ssh/homelab-backup-key ${HOME}/.dotfiles/services/secrets/restic-password.age"
 export RESTIC_FROM_PASSWORD_COMMAND="$RESTIC_PASSWORD_COMMAND"
 
 fail() {

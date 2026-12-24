@@ -5,7 +5,7 @@ source_dir="/Users/nixypanda/Library/Mobile Documents/com~apple~CloudDocs/Money/
 remote="nixypanda@srt-n01-rivendell"
 remote_dir="/srv/hledger"
 remote_paisa_dir="${remote_dir}/paisa"
-ssh_key="/Users/nixypanda/.ssh/github-key"
+ssh_key="/Users/nixypanda/.ssh/rivendell-ssh-key"
 ssh_cmd="ssh -i ${ssh_key} -o StrictHostKeyChecking=accept-new"
 ssh_interactive_cmd="ssh -tt -i ${ssh_key} -o StrictHostKeyChecking=accept-new"
 

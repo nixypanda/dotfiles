@@ -9,7 +9,7 @@ fi
 
 host=$1
 user=${2:-${USER:-nixypanda}}
-key=${RAM_USAGE_SSH_KEY:-${HOME}/.ssh/github-key}
+key=${RAM_USAGE_SSH_KEY:-${HOME}/.ssh/rivendell-ssh-key}
 
 if [[ ! -r "$key" ]]; then
 	echo "ram-usage: cannot read SSH key: $key" >&2
