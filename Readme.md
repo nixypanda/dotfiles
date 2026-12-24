@@ -23,7 +23,7 @@ Rivendell runs a self-hosted stack declared under `services/`. The runbook is
 | StretchCo (private) | Stretching and flexibility tracker with guided routines |
 
 It also runs Home Assistant, Pi-hole, Glance, Prowlarr, qBittorrent, Ferrofin,
-Scryer, BookOrbit, Navidrome, Soulbeet, slskd, Paisa, and rex.
+Scryer, BookOrbit, Octo, Navidrome, Lidarr, slskd, Paisa, and rex.
 
 ## Usage
 
@@ -43,8 +43,8 @@ automatically.
 ### Updating
 
 `just update-flake` updates `flake.lock`, then runs `just update-packages` for
-`aac`, `hledger-lsp`, `opencode`, and `soulbeet`. Update `claude-code`,
-`ferrofin`, and `scryer` by hand in `pkgs/`. Updates stop at the first failure
+`aac`, `hledger-lsp`, and `opencode`. Update `claude-code`, `ferrofin`, `octo`,
+and `scryer` by hand in `pkgs/`. Updates stop at the first failure
 and can leave partial changes, so review the diff and
 [validate](AGENTS.md#tests--validation) before applying.
 

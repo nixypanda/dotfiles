@@ -23,6 +23,5 @@ in
     aac
     hledger-lsp
     opencode
-    soulbeet
     ;
 }

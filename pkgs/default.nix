@@ -15,12 +15,14 @@ final: prev: {
   };
   ferrofin = final.callPackage ./ferrofin.nix { };
   hledger-lsp = final.callPackage ./hledger-lsp.nix { };
+  octo = final.callPackage ./octo { };
+  octo-sonic = final.callPackage ./octo/sonic.nix { };
+  octo-yt-dlp-shim = final.callPackage ./octo/yt-dlp-shim.nix { };
   nowplaying-cli = final.callPackage ./nowplaying-cli.nix { src = nowplaying-cli-src; };
   # Pinned ahead of nixpkgs for `experimental.terminal-results` (2.6+).
   opencode = final.callPackage ./opencode.nix { };
   ropify = final.callPackage ./ropify.nix { src = ropify-src; };
   scryer = final.callPackage ./scryer.nix { };
-  soulbeet = final.callPackage ./soulbeet { };
   vimPlugins = prev.vimPlugins // {
     nvim-dadbod-ssh = prev.vimUtils.buildVimPlugin {
       pname = "nvim-dadbod-ssh";

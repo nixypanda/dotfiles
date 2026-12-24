@@ -35,6 +35,7 @@ units=(
   glance
   hedger-mine
   home-assistant
+  lidarr
   navidrome
   nginx
   paisa-mine
@@ -46,7 +47,9 @@ units=(
   rex-login-server
   scryer
   slskd
-  soulbeet
+  octo
+  octo-sonic
+  octo-yt-dlp-shim
   stremio-debrief
   stretchco-backend
   vaultwarden
@@ -61,6 +64,7 @@ declare -A names=(
   [glance]='Glance'
   [hedger-mine]='Hedger'
   [home-assistant]='Home Assistant'
+  [lidarr]='Lidarr'
   [navidrome]='Navidrome'
   [nginx]='Nginx'
   [paisa-mine]='Paisa'
@@ -72,7 +76,9 @@ declare -A names=(
   [rex-login-server]='Rex login server'
   [scryer]='Scryer'
   [slskd]='slskd'
-  [soulbeet]='Soulbeet'
+  [octo]='Octo'
+  [octo-sonic]='Octo sound analysis'
+  [octo-yt-dlp-shim]='Octo yt-dlp shim'
   [stremio-debrief]='Stremio Debrief'
   [stretchco-backend]='StretchCo backend'
   [vaultwarden]='Vaultwarden'
@@ -87,6 +93,7 @@ declare -A runtimes=(
   [glance]=Go
   [hedger-mine]=Haskell
   [home-assistant]=Python
+  [lidarr]=.NET
   [navidrome]=Go
   [nginx]=C/C++
   [paisa-mine]=Go
@@ -98,7 +105,9 @@ declare -A runtimes=(
   [rex-login-server]=Go
   [scryer]=Rust
   [slskd]=.NET
-  [soulbeet]=Rust
+  [octo]=Rust
+  [octo-sonic]=Rust
+  [octo-yt-dlp-shim]=Python
   [stremio-debrief]=Rust
   [stretchco-backend]=Rust
   [vaultwarden]=Rust

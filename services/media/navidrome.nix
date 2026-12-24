@@ -26,7 +26,7 @@ in
   # shared media group so beets-written library files stay readable/traversable.
   users.users.navidrome.extraGroups = [ "media" ];
 
-  # The module binds only MusicFolder (_default); Soulbeet provisions
+  # The module binds only MusicFolder (_default); Soulbeet provisioned
   # per-user libraries at <music>/<username>, so bind the whole music root.
   # The reused DB also has a Youtube library at music-beets, bound read-only.
   systemd.services.navidrome.serviceConfig.BindReadOnlyPaths = [

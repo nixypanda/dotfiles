@@ -11,7 +11,6 @@ key with `opencode service set env <VAR> <key>`.
 | Server | Credential |
 | --- | --- |
 | Playwright, co-installer | None; they run locally |
-| Soulbeet | OAuth: sign in through `/mcps` as `soulbeet_admin` |
 | CalCo | `CALCO_MCP_API_KEY`, created in CalCo's UI |
 | Scryer | `SCRYER_MCP_API_KEY`, created under Settings → Profile → API keys |
 | Home Assistant | `HOME_ASSISTANT_TOKEN`, the shared admin long-lived token |

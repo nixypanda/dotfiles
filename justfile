@@ -263,8 +263,6 @@ update-packages:
     update hledger-lsp
     # The repository also publishes other components under prefixed tags.
     update opencode --version-regex '^v([0-9]+\.[0-9]+\.[0-9]+)$'
-    update soulbeet --subpackage tailwind
-    update soulbeet
 
 # Enforce the top-level dependency direction (see AGENTS.md, "Entrypoints and layout").
 check-layout:
