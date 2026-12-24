@@ -133,6 +133,16 @@ in
       # guard giving up, not a healthy shutdown.
       Restart = "on-failure";
       RestartSec = 5;
+
+      Slice = "background.slice";
+      MemoryHigh = "1536M";
+      MemoryMax = "2G";
+    };
+
+    prowlarr.serviceConfig = {
+      Slice = "background.slice";
+      MemoryHigh = "512M";
+      MemoryMax = "1G";
     };
   };
 

@@ -41,6 +41,9 @@ in
     ReadOnlyPaths = lib.mkForce [ ];
     # Lets Octo move and tag what slskd downloads.
     UMask = "0002";
+    Slice = "background.slice";
+    MemoryHigh = "1G";
+    MemoryMax = "1536M";
   };
 
   age.secrets.slskdEnv = {

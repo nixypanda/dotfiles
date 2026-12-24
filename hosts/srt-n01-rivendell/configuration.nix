@@ -20,8 +20,8 @@
     };
   };
 
-  # A swapfile gives systemd-oomd room to act and absorbs memory spikes from the
-  # media stack instead of letting the machine thrash or hang under pressure.
+  # Absorbs memory spikes from builds and the media stack. systemd-oomd only
+  # watches the background slice (services/resources.nix).
   swapDevices = [
     {
       device = "/var/lib/swapfile";
