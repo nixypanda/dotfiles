@@ -92,14 +92,6 @@
       url = "github:nixypanda/nu-program-status";
       flake = false;
     };
-    nowplaying-cli-src = {
-      url = "github:kirtan-shah/nowplaying-cli";
-      flake = false;
-    };
-    ropify-src = {
-      url = "github:nixypanda/ropify";
-      flake = false;
-    };
     vim-dadbod-ssh-src = {
       url = "github:pbogut/vim-dadbod-ssh";
       flake = false;
@@ -126,8 +118,6 @@
       codect,
       co-installer,
       nu-program-status,
-      nowplaying-cli-src,
-      ropify-src,
       vim-dadbod-ssh-src,
       tokyonight-merino-src,
       ...
@@ -137,8 +127,6 @@
       agenixOverlay = final: _: { agenix = agenix.packages.${final.stdenv.hostPlatform.system}.default; };
       localPackages = import ./pkgs {
         inherit
-          nowplaying-cli-src
-          ropify-src
           vim-dadbod-ssh-src
           tokyonight-merino-src
           ;

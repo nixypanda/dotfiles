@@ -40,9 +40,8 @@ let
     (release "scryer-media/scryer" pkgs.scryer "scryer-v${pkgs.scryer.version}")
     (release "mangoleaf/ferrofin" pkgs.ferrofin "v${pkgs.ferrofin.version}")
     (release "winters27/octo" pkgs.octo pkgs.octo.version)
-    (release "bookorbit/bookorbit" pkgs.bookorbit pkgs.bookorbit.src.tag)
-    (release "ananthakumaran/paisa" pkgs.paisa pkgs.paisa.src.tag)
-    (release "slskd/slskd" pkgs.slskd pkgs.slskd.src.tag)
+    (release "bitwarden/agent-access" pkgs.aac "v${pkgs.aac.version}")
+    (release "kirtan-shah/nowplaying-cli" pkgs.nowplaying-cli pkgs.nowplaying-cli.src.tag)
     (release "anomalyco/opencode" pkgs.opencode "v${pkgs.opencode.version}")
     (release "juev/hledger-lsp" pkgs.hledger-lsp pkgs.hledger-lsp.src.tag)
   ];

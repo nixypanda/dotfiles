@@ -6,7 +6,6 @@
     docker
     docker-compose
     hadolint
-    ropify
 
     # Rust
     rust-analyzer

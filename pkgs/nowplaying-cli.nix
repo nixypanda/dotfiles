@@ -1,12 +1,18 @@
 {
   lib,
   stdenv,
-  src,
+  fetchFromGitHub,
 }:
-stdenv.mkDerivation {
+stdenv.mkDerivation (finalAttrs: {
   pname = "nowplaying-cli";
-  version = "unstable-${builtins.substring 0 7 src.rev}";
-  inherit src;
+  version = "2.1.0";
+
+  src = fetchFromGitHub {
+    owner = "kirtan-shah";
+    repo = "nowplaying-cli";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-jPW3WEq1ZhxBojMO+5WF8ohO1rLmlAJKGdh1HfSOR5s=";
+  };
 
   postPatch = ''
     # Home Manager exposes the executable through profile symlinks.
@@ -24,4 +30,4 @@ stdenv.mkDerivation {
     platforms = lib.platforms.darwin;
     mainProgram = "nowplaying-cli";
   };
-}
+})

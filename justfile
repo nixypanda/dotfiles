@@ -248,9 +248,12 @@ update-packages:
     }
 
     update aac
+    update ferrofin
     update hledger-lsp
+    update nowplaying-cli
     # The repository also publishes other components under prefixed tags.
     update opencode --version-regex '^v([0-9]+\.[0-9]+\.[0-9]+)$'
+    update scryer --version-regex '^scryer-v([0-9]+\.[0-9]+\.[0-9]+)$'
 
 # Enforce the top-level dependency direction (see AGENTS.md, "Entrypoints and layout").
 check-layout:
