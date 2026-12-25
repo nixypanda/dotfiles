@@ -6,11 +6,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "scryer";
-  version = "0.23.3";
+  version = "0.24.0";
 
   src = fetchurl {
     url = "https://github.com/scryer-media/scryer/releases/download/scryer-v${finalAttrs.version}/scryer-linux-x86_64-portable.tar.gz";
-    hash = "sha256-fWUJhZ6AoOrdVe6srJN4rEpVXP2J9+9wc6ysHWEWHw0=";
+    hash = "sha256-mLbFNHEgjBcX+g5lzLhuQW89/7LHJCHtN/HEyPCVNts=";
   };
 
   sourceRoot = ".";

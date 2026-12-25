@@ -43,9 +43,9 @@ automatically.
 ### Updating
 
 `just update-flake` updates `flake.lock`, then runs `just update-packages` for
-`aac`, `hledger-lsp`, and `opencode`. Update `claude-code`, `ferrofin`, `octo`,
-and `scryer` by hand in `pkgs/`. Updates stop at the first failure
-and can leave partial changes, so review the diff and
+`aac`, `ferrofin`, `hledger-lsp`, `nowplaying-cli`, `opencode`, and `scryer`.
+Update `claude-code` and `octo` by hand in `pkgs/`. Updates stop at the first
+failure and can leave partial changes, so review the diff and
 [validate](AGENTS.md#tests--validation) before applying.
 
 ### Reusing this repository

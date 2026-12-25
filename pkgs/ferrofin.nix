@@ -7,11 +7,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "ferrofin";
-  version = "1.5.3";
+  version = "1.6.2";
 
   src = fetchurl {
     url = "https://github.com/mangoleaf/ferrofin/releases/download/v${finalAttrs.version}/ferrofin-v${finalAttrs.version}-x86_64-unknown-linux-gnu.tar.gz";
-    hash = "sha256-Y6S9lUCA3pXeuMBW3D9N51FFPUMmHFRZALS11Eg6nCg=";
+    hash = "sha256-GZi43TbUgRFb0C0fW72TlUD7PH5xoZi807ZkfTfHpD0=";
   };
 
   sourceRoot = "ferrofin-v${finalAttrs.version}-x86_64-unknown-linux-gnu";

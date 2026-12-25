@@ -8,8 +8,6 @@ let
   pkgs = flake.inputs.nixpkgs.legacyPackages.${system}.extend (
     import ./pkgs {
       inherit (flake.inputs)
-        nowplaying-cli-src
-        ropify-src
         vim-dadbod-ssh-src
         tokyonight-merino-src
         ;
@@ -19,7 +17,10 @@ in
 {
   inherit (pkgs)
     aac
+    ferrofin
     hledger-lsp
+    nowplaying-cli
     opencode
+    scryer
     ;
 }

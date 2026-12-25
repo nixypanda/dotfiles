@@ -6,13 +6,13 @@
 
 buildGoModule rec {
   pname = "hledger-lsp";
-  version = "0.3.2";
+  version = "0.4.5";
 
   src = fetchFromGitHub {
     owner = "juev";
     repo = "hledger-lsp";
     tag = "v${version}";
-    hash = "sha256-i1mYxvt2nxeCzlSkm9wmpT7Sla6XGL2m+ZG7jwh4DN8=";
+    hash = "sha256-JpOY6ZkEUJZo67G8Cp9fYs4Ue0MATwmfCGNo5ai3Hns=";
   };
 
   vendorHash = "sha256-imF6wCMC+5J94TQjZU0SXOwlw5SR/EB60GeYVS3O/iA=";

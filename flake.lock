@@ -232,22 +232,6 @@
         "type": "github"
       }
     },
-    "nowplaying-cli-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1775440969,
-        "narHash": "sha256-jPW3WEq1ZhxBojMO+5WF8ohO1rLmlAJKGdh1HfSOR5s=",
-        "owner": "kirtan-shah",
-        "repo": "nowplaying-cli",
-        "rev": "8c8c1fa4820681fd4bbd6a17ce0a5655e1f4ebe7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "kirtan-shah",
-        "repo": "nowplaying-cli",
-        "type": "github"
-      }
-    },
     "nu-program-status": {
       "flake": false,
       "locked": {
@@ -340,33 +324,15 @@
         "home-manager": "home-manager",
         "nixarr": "nixarr",
         "nixpkgs": "nixpkgs",
-        "nowplaying-cli-src": "nowplaying-cli-src",
         "nu-program-status": "nu-program-status",
         "nur": "nur",
         "pacekeeper": "pacekeeper",
         "rex": "rex",
-        "ropify-src": "ropify-src",
         "rust-overlay": "rust-overlay",
         "stremio-debrief": "stremio-debrief",
         "stretchco": "stretchco",
         "tokyonight-merino-src": "tokyonight-merino-src",
         "vim-dadbod-ssh-src": "vim-dadbod-ssh-src"
-      }
-    },
-    "ropify-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1772559400,
-        "narHash": "sha256-n4ou/5F0+ebzD0hUSvahdMluxL2Yguw2IfNiaGRmf+s=",
-        "owner": "nixypanda",
-        "repo": "ropify",
-        "rev": "03dd725ca100df092eb2297bfc698b2994fcce69",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nixypanda",
-        "repo": "ropify",
-        "type": "github"
       }
     },
     "rust-overlay": {
