@@ -33,11 +33,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797933461,
-        "narHash": "sha256-gcWbVnMtazPPV6llSmaD0mzhBUCWBiZaxZPTRQgWEk4=",
+        "lastModified": 1798319521,
+        "narHash": "sha256-lBMGRSPHY8oa6nWHp0VT3qrZzYVZ7wst730SKhmNsCU=",
         "ref": "refs/heads/main",
-        "rev": "4e1aaf4ac52a6b8851d7bce6b655d55255ea2e3b",
-        "revCount": 652,
+        "rev": "3a4c4b22694c130a0e02d8c71257c0a8d431df53",
+        "revCount": 686,
         "type": "git",
         "url": "ssh://git@github.com/nixypanda/calco.git"
       },
@@ -392,11 +392,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798047376,
-        "narHash": "sha256-Gyfav2q5ghlicmWwDcg4HgE3WqFgwWaqxVvNCWWCWI4=",
+        "lastModified": 1798319521,
+        "narHash": "sha256-c88V/B/d1KE2jA1lX7Glme98iO04QrxmKLA9ESsRoHg=",
         "ref": "refs/heads/main",
-        "rev": "e412e5ac596128508c72e42a8712a877de03185f",
-        "revCount": 67,
+        "rev": "0036aade1c8ed63c0398530a55f53df711d5da24",
+        "revCount": 73,
         "type": "git",
         "url": "ssh://git@github.com/nixypanda/StretchCo.git"
       },
