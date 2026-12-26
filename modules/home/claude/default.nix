@@ -87,6 +87,10 @@ let
 
   personalMcpServers = {
     playwright = playwrightMcp;
+    higgsfield = {
+      type = "http";
+      url = "https://mcp.higgsfield.ai/mcp";
+    };
   };
 
   workMcpServers = {
@@ -205,8 +209,13 @@ in
         UserPromptSubmit = rexHook "prompt-submit --agent claude";
       };
       effortLevel = "medium";
+      subagentPromptCacheTtl = "1h";
       preferredNotifChannel = "terminal_bell";
       tui = "fullscreen";
+      voice = {
+        enabled = true;
+        mode = "hold";
+      };
       # The Nix wrapper's macOS "system" cert store lacks the root for api.anthropic.com,
       # so verification fails when NIX_SSL_CERT_FILE is not inherited.
       env.NODE_EXTRA_CA_CERTS = common.caBundle;

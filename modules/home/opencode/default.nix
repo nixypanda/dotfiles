@@ -71,6 +71,10 @@ let
           "mcp"
         ];
       };
+      higgsfield = {
+        type = "remote";
+        url = "https://mcp.higgsfield.ai/mcp";
+      };
       # Create the API key in CalCo's UI (read or read_write scope).
       calco = {
         type = "remote";
