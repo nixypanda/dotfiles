@@ -58,13 +58,17 @@
     "nix/nix.conf".text = ''
       experimental-features = nix-command flakes
     '';
-    # Asks for the master password unless BW_SESSION is set.
+    # Unlike `bw`, the login keychain does not ask for a password on every run.
+    # Create the item with `security add-generic-password -U -a admin -s ax53 -w`.
     "ax53/config.json".text = builtins.toJSON {
       password_command = [
-        "bw"
-        "get"
-        "password"
-        "modem-tplink-admin"
+        "/usr/bin/security"
+        "find-generic-password"
+        "-a"
+        "admin"
+        "-s"
+        "ax53"
+        "-w"
       ];
     };
   };
