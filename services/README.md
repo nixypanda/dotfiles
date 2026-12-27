@@ -143,9 +143,9 @@ and the restic password on paper too.
 
 ## Backups
 
-CalCo, StretchCo, Baby Buddy, Vaultwarden, Home Assistant, and BookOrbit are
-backed up to iCloud Drive with [restic](https://restic.net). **Nothing else is**, including
-Octo, Lidarr, slskd, Scryer, Ferrofin, pacekeeper, media files, and
+CalCo, StretchCo, Baby Buddy, Vaultwarden, Home Assistant, BookOrbit, and Octo
+are backed up to iCloud Drive with [restic](https://restic.net). **Nothing else
+is**, including Lidarr, slskd, Scryer, Ferrofin, pacekeeper, media files, and
 Home Assistant's sensor history.
 
 1. `services/infra/backup.nix` dumps the databases and backs everything up to
@@ -193,3 +193,8 @@ with their original owner:
 - **BookOrbit**: load `var/lib/homelab-backup/bookorbit/bookorbit.pgdump` with
   `pg_restore --clean --if-exists -d bookorbit` as `postgres`, then copy back
   `srv/.state/bookorbit/data` and `var/lib/bookorbit/secrets`.
+- **Octo**: stop Octo, copy `var/lib/homelab-backup/octo/library.db`,
+  `accounts.db`, and `userdata.db` to `/srv/.state/octo/`, delete their
+  `-wal` and `-shm` files, and copy any backed-up files beside them
+  (`settings.json`, `accounts.key`, `family.key`, `acoustid-link.json`).
+  Restore ownership to `octo:media` and key modes to `0600`.

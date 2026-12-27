@@ -21,6 +21,7 @@ let
     "Baby Buddy"
     "Vaultwarden"
     "BookOrbit"
+    "Octo"
     "Home Assistant"
   ];
 
@@ -30,6 +31,12 @@ let
     setpriv --reuid=${name} --regid=${name} --init-groups \
       sqlite3 -bail /var/lib/${name}/${file} \
       ".timeout 30000" ".backup '${dumpDir}/${name}/${file}'"
+  '';
+
+  dumpOcto = file: ''
+    setpriv --reuid=octo --regid=media --init-groups \
+      sqlite3 -bail ${paths.state.octo}/${file} \
+      ".timeout 30000" ".backup '${dumpDir}/octo/${file}'"
   '';
 in
 {
@@ -62,6 +69,15 @@ in
       ${dumpSqlite "stretchco" "stretchco.db"}
       ${dumpSqlite "babybuddy" "db.sqlite3"}
       ${dumpSqlite "vaultwarden" "db.sqlite3"}
+      install -d -m 0700 -o octo -g media ${dumpDir}/octo
+      ${dumpOcto "library.db"}
+      ${dumpOcto "accounts.db"}
+      ${dumpOcto "userdata.db"}
+      for file in settings.json accounts.key family.key acoustid-link.json; do
+        if [ -f ${paths.state.octo}/$file ]; then
+          install -m 0600 -o octo -g media ${paths.state.octo}/$file ${dumpDir}/octo/$file
+        fi
+      done
       install -d -m 0700 ${dumpDir}/bookorbit
       setpriv --reuid=postgres --regid=postgres --init-groups \
         pg_dump --format=custom bookorbit > ${dumpDir}/bookorbit/bookorbit.pgdump
