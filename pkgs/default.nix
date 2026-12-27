@@ -4,6 +4,7 @@
 }:
 final: prev: {
   aac = final.callPackage ./aac.nix { };
+  babybuddy = final.callPackage ./babybuddy { };
   # Pinned ahead of nixpkgs. Refresh with
   # curl -fsSL https://downloads.claude.ai/claude-code-releases/<version>/manifest.zst.json
   claude-code = prev.claude-code.override {

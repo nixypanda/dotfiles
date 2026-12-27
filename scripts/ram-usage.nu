@@ -3,6 +3,7 @@
 # Keep this list in sync with services/ when adding units.
 const services = [
     [unit name runtime];
+    [babybuddy "Baby Buddy" Python]
     [bookorbit BookOrbit Node.js]
     [caddy Caddy Go]
     [calco-backend "Calco backend" Rust]

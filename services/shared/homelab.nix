@@ -75,6 +75,11 @@ in
       tailnet = 9482;
     };
 
+    babybuddy = {
+      local = 3013;
+      tailnet = 9486;
+    };
+
     hedger = {
       local = 5001;
       nginx = 8083;

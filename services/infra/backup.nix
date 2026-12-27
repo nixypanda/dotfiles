@@ -18,6 +18,7 @@ let
   apps = [
     "CalCo"
     "StretchCo"
+    "Baby Buddy"
     "Vaultwarden"
     "BookOrbit"
     "Home Assistant"
@@ -59,6 +60,7 @@ in
       install -d -m 0711 ${dumpDir}
       ${dumpSqlite "calco" "calco.db"}
       ${dumpSqlite "stretchco" "stretchco.db"}
+      ${dumpSqlite "babybuddy" "db.sqlite3"}
       ${dumpSqlite "vaultwarden" "db.sqlite3"}
       install -d -m 0700 ${dumpDir}/bookorbit
       setpriv --reuid=postgres --regid=postgres --init-groups \
@@ -71,6 +73,7 @@ in
       "${paths.state.bookorbit}/data"
       "/var/lib/bookorbit/secrets"
       vaultwardenDir
+      "/var/lib/babybuddy/media"
     ];
 
     extraBackupArgs = [ ''"--tag=${lib.concatStringsSep "," apps}"'' ];

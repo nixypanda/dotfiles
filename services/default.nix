@@ -25,6 +25,7 @@ in
 
     ./finance/hledger.nix
 
+    ./health/babybuddy.nix
     ./health/calco.nix
     ./health/stretchco.nix
 
