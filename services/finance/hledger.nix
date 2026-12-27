@@ -6,6 +6,7 @@
 }:
 
 let
+  inherit (import ../shared/lib.nix { inherit lib; }) mkHardening;
   ports = config.homelab.services;
   dataDir = "/srv/hledger";
   journalsDir = "${dataDir}/journals";
@@ -90,36 +91,17 @@ in
         Group = "paisa";
         SupplementaryGroups = [ "hledger" ];
         UMask = "0027";
-
-        ProtectSystem = "strict";
         ReadWritePaths = [ paisaDir ];
-
-        CapabilityBoundingSet = "";
-        LockPersonality = true;
-        NoNewPrivileges = true;
-        PrivateDevices = true;
-        PrivateTmp = true;
-        ProtectClock = true;
-        ProtectControlGroups = true;
-        ProtectHome = true;
-        ProtectHostname = true;
-        ProtectKernelLogs = true;
-        ProtectKernelModules = true;
-        ProtectKernelTunables = true;
-        RestrictAddressFamilies = [
+      }
+      // mkHardening {
+        addressFamilies = [
           "AF_INET"
           "AF_INET6"
           "AF_UNIX"
         ];
-        RestrictNamespaces = true;
-        RestrictRealtime = true;
-        RestrictSUIDSGID = true;
-        SystemCallArchitectures = "native";
-        IPAddressDeny = "any";
-        IPAddressAllow = [
-          "127.0.0.0/8"
-          "::1"
-        ];
+        privateDevices = true;
+        restrictSUIDSGID = true;
+        localhostOnly = true;
       };
     };
 

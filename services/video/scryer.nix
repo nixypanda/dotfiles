@@ -8,6 +8,7 @@
 }:
 
 let
+  inherit (import ../shared/lib.nix { inherit lib; }) mkBackgroundLimits mkHardening;
   inherit (homelab) tailnetUrl;
   ports = config.homelab.services;
   stateDir = paths.state.scryer;
@@ -70,40 +71,26 @@ in
       Restart = "on-failure";
       RestartSec = 5;
       TimeoutStopSec = 60;
-      Slice = "background.slice";
-      MemoryHigh = "1G";
-      MemoryMax = "1536M";
-
-      PrivateDevices = true;
-      RemoveIPC = true;
-      RestrictSUIDSGID = true;
-
       ReadWritePaths = [
         paths.mediaRoot
         stateDir
       ];
-
-      CapabilityBoundingSet = "";
-      LockPersonality = true;
-      NoNewPrivileges = true;
-      PrivateTmp = true;
-      ProtectClock = true;
-      ProtectControlGroups = true;
-      ProtectHome = true;
-      ProtectHostname = true;
-      ProtectKernelLogs = true;
-      ProtectKernelModules = true;
-      ProtectKernelTunables = true;
-      ProtectSystem = "strict";
-      RestrictAddressFamilies = [
+    }
+    // mkBackgroundLimits {
+      memoryHigh = "1G";
+      memoryMax = "1536M";
+      slice = "background.slice";
+    }
+    // mkHardening {
+      addressFamilies = [
         "AF_INET"
         "AF_INET6"
         "AF_NETLINK"
         "AF_UNIX"
       ];
-      RestrictNamespaces = true;
-      RestrictRealtime = true;
-      SystemCallArchitectures = "native";
+      privateDevices = true;
+      removeIPC = true;
+      restrictSUIDSGID = true;
     };
   };
 

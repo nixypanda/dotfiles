@@ -7,6 +7,7 @@
 }:
 
 let
+  inherit (import ../shared/lib.nix { inherit lib; }) mkBackgroundLimits mkHardening;
   inherit (homelab) tailnetHost tailnetUrl;
   ports = config.homelab.services;
   stateDir = "/var/lib/babybuddy";
@@ -74,33 +75,21 @@ in
       ExecStart = start;
       Restart = "on-failure";
       RestartSec = 5;
-      MemoryHigh = "512M";
-      MemoryMax = "768M";
       ReadWritePaths = [ stateDir ];
-
-      CapabilityBoundingSet = "";
-      LockPersonality = true;
-      NoNewPrivileges = true;
-      PrivateDevices = true;
-      PrivateTmp = true;
-      ProtectClock = true;
-      ProtectControlGroups = true;
-      ProtectHome = true;
-      ProtectHostname = true;
-      ProtectKernelLogs = true;
-      ProtectKernelModules = true;
-      ProtectKernelTunables = true;
-      ProtectSystem = "strict";
-      RemoveIPC = true;
-      RestrictAddressFamilies = [
+    }
+    // mkBackgroundLimits {
+      memoryHigh = "512M";
+      memoryMax = "768M";
+    }
+    // mkHardening {
+      addressFamilies = [
         "AF_INET"
         "AF_INET6"
         "AF_UNIX"
       ];
-      RestrictNamespaces = true;
-      RestrictRealtime = true;
-      RestrictSUIDSGID = true;
-      SystemCallArchitectures = "native";
+      privateDevices = true;
+      removeIPC = true;
+      restrictSUIDSGID = true;
     };
   };
 }

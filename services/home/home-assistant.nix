@@ -7,6 +7,7 @@
 }:
 
 let
+  inherit (import ../shared/lib.nix { inherit lib; }) mkBackgroundLimits;
   stateDir = paths.state.homeAssistant;
   port = config.homelab.services.homeAssistant.local;
 in
@@ -52,8 +53,10 @@ in
     unitConfig.RequiresMountsFor = stateDir;
     serviceConfig = {
       CPUWeight = 200;
-      MemoryHigh = "1536M";
-      MemoryMax = "2G";
+    }
+    // mkBackgroundLimits {
+      memoryHigh = "1536M";
+      memoryMax = "2G";
     };
     # Seed only when absent so restarts never replace UI edits.
     preStart = lib.mkAfter ''

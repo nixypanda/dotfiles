@@ -8,6 +8,7 @@
 }:
 
 let
+  inherit (import ../shared/lib.nix { inherit lib; }) mkBackgroundLimits mkHardening;
   inherit (homelab) tailnetUrl;
   ports = config.homelab.services;
   stateDir = paths.state.ferrofin;
@@ -72,8 +73,6 @@ in
       ];
       TimeoutStopSec = 60;
       CPUWeight = 200;
-      MemoryHigh = "4G";
-      MemoryMax = "6G";
       # A transcode that hits the limit should not take the server down too.
       OOMPolicy = "continue";
 
@@ -81,28 +80,18 @@ in
         paths.mediaRoot
         stateDir
       ];
-
-      CapabilityBoundingSet = "";
-      LockPersonality = true;
-      NoNewPrivileges = true;
-      PrivateTmp = true;
-      ProtectClock = true;
-      ProtectControlGroups = true;
-      ProtectHome = true;
-      ProtectHostname = true;
-      ProtectKernelLogs = true;
-      ProtectKernelModules = true;
-      ProtectKernelTunables = true;
-      ProtectSystem = "strict";
-      RestrictAddressFamilies = [
+    }
+    // mkBackgroundLimits {
+      memoryHigh = "4G";
+      memoryMax = "6G";
+    }
+    // mkHardening {
+      addressFamilies = [
         "AF_INET"
         "AF_INET6"
         "AF_NETLINK"
         "AF_UNIX"
       ];
-      RestrictNamespaces = true;
-      RestrictRealtime = true;
-      SystemCallArchitectures = "native";
     };
   };
 
