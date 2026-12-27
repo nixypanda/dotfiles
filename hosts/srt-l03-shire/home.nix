@@ -34,6 +34,7 @@
 
   imports = [
     ../../modules/home/agent-secrets
+    ../../modules/home/ax53.nix
     ../../modules/home/claude
     ../../modules/home/cli.nix
     ../../modules/home/codex.nix
@@ -53,7 +54,18 @@
     ../../modules/home/vale
   ];
 
-  xdg.configFile."nix/nix.conf".text = ''
-    experimental-features = nix-command flakes
-  '';
+  xdg.configFile = {
+    "nix/nix.conf".text = ''
+      experimental-features = nix-command flakes
+    '';
+    # Asks for the master password unless BW_SESSION is set.
+    "ax53/config.json".text = builtins.toJSON {
+      password_command = [
+        "bw"
+        "get"
+        "password"
+        "modem-tplink-admin"
+      ];
+    };
+  };
 }

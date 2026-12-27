@@ -86,6 +86,10 @@
         rust-overlay.follows = "rust-overlay";
       };
     };
+    ax53 = {
+      url = "git+ssh://git@github.com/nixypanda/ax53.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # Plain sources (not flakes)
     nu-program-status = {
@@ -117,6 +121,7 @@
       hedger,
       codect,
       co-installer,
+      ax53,
       nu-program-status,
       vim-dadbod-ssh-src,
       tokyonight-merino-src,
@@ -175,6 +180,7 @@
           pkgs = nixpkgs.legacyPackages.${system}.extend (lib.composeManyExtensions darwinOverlays);
           extraSpecialArgs = {
             inherit
+              ax53
               codect
               co-installer
               nu-program-status
@@ -216,7 +222,7 @@
               home-manager = {
                 useGlobalPkgs = true;
                 useUserPackages = true;
-                extraSpecialArgs = { inherit nu-program-status; };
+                extraSpecialArgs = { inherit ax53 nu-program-status; };
                 users.${host.user} = import ./hosts/${name}/home.nix;
               };
             }

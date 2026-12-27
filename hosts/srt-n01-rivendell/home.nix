@@ -1,6 +1,7 @@
 { ... }:
 {
   imports = [
+    ../../modules/home/ax53.nix
     ../../modules/home/cli.nix
     ../../modules/home/env.nix
     ../../modules/home/git.nix
