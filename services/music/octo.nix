@@ -8,6 +8,7 @@
 }:
 
 let
+  inherit (import ../shared/lib.nix { inherit lib; }) mkBackgroundLimits mkHardening;
   inherit (homelab) localUrl;
   ports = config.homelab.services;
   stateDir = paths.state.octo;
@@ -33,31 +34,16 @@ let
     exec ${lib.getExe pkgs.octo}
   '';
 
-  hardening = {
-    CapabilityBoundingSet = "";
-    LockPersonality = true;
-    NoNewPrivileges = true;
-    PrivateDevices = true;
-    PrivateTmp = true;
-    ProtectClock = true;
-    ProtectControlGroups = true;
-    ProtectHome = true;
-    ProtectHostname = true;
-    ProtectKernelLogs = true;
-    ProtectKernelModules = true;
-    ProtectKernelTunables = true;
-    ProtectSystem = "strict";
-    RemoveIPC = true;
-    RestrictAddressFamilies = [
+  hardening = mkHardening {
+    addressFamilies = [
       "AF_INET"
       "AF_INET6"
       "AF_NETLINK"
       "AF_UNIX"
     ];
-    RestrictNamespaces = true;
-    RestrictRealtime = true;
-    RestrictSUIDSGID = true;
-    SystemCallArchitectures = "native";
+    privateDevices = true;
+    removeIPC = true;
+    restrictSUIDSGID = true;
   };
 in
 {
@@ -131,27 +117,31 @@ in
         Updates__Check = "false";
       };
 
-      serviceConfig = hardening // {
-        User = "octo";
-        Group = "media";
-        UMask = "0002";
-        WorkingDirectory = stateDir;
-        ExecStart = start;
-        EnvironmentFile = [
-          config.age.secrets.slskdEnv.path
-          "-/run/octo-lidarr/lidarr.env"
-        ];
-        # The dashboard restarts Octo by letting it exit cleanly.
-        Restart = "always";
-        RestartSec = 5;
-        RestartPreventExitStatus = 78;
-        MemoryHigh = "1536M";
-        MemoryMax = "2G";
-        ReadWritePaths = [
-          stateDir
-          library
-        ];
-      };
+      serviceConfig =
+        hardening
+        // {
+          User = "octo";
+          Group = "media";
+          UMask = "0002";
+          WorkingDirectory = stateDir;
+          ExecStart = start;
+          EnvironmentFile = [
+            config.age.secrets.slskdEnv.path
+            "-/run/octo-lidarr/lidarr.env"
+          ];
+          # The dashboard restarts Octo by letting it exit cleanly.
+          Restart = "always";
+          RestartSec = 5;
+          RestartPreventExitStatus = 78;
+          ReadWritePaths = [
+            stateDir
+            library
+          ];
+        }
+        // mkBackgroundLimits {
+          memoryHigh = "1536M";
+          memoryMax = "2G";
+        };
     };
 
     octo-sonic = {
@@ -163,17 +153,21 @@ in
         MUSIC_ROOT = library;
       };
 
-      serviceConfig = hardening // {
-        User = "octo";
-        Group = "media";
-        ExecStart = lib.getExe pkgs.octo-sonic;
-        Restart = "on-failure";
-        RestartSec = 5;
-        Slice = "background.slice";
-        # Upstream's container limits: a long file is decoded whole in memory.
-        CPUQuota = "100%";
-        MemoryMax = "2G";
-      };
+      serviceConfig =
+        hardening
+        // {
+          User = "octo";
+          Group = "media";
+          ExecStart = lib.getExe pkgs.octo-sonic;
+          Restart = "on-failure";
+          RestartSec = 5;
+          # Upstream's container limits: a long file is decoded whole in memory.
+          CPUQuota = "100%";
+        }
+        // mkBackgroundLimits {
+          memoryMax = "2G";
+          slice = "background.slice";
+        };
     };
 
     octo-yt-dlp-shim = {
@@ -191,20 +185,24 @@ in
         SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt";
       };
 
-      serviceConfig = hardening // {
-        User = "octo";
-        Group = "media";
-        UMask = "0002";
-        ExecStart = "${lib.getExe pkgs.octo-yt-dlp-shim} -b 127.0.0.1:${toString ports.octo.ytDlpShim}";
-        StateDirectory = "octo-yt-dlp-shim";
-        CacheDirectory = "octo-yt-dlp-shim";
-        Slice = "background.slice";
-        MemoryHigh = "1536M";
-        MemoryMax = "2G";
-        Restart = "on-failure";
-        RestartSec = 5;
-        ReadWritePaths = [ library ];
-      };
+      serviceConfig =
+        hardening
+        // {
+          User = "octo";
+          Group = "media";
+          UMask = "0002";
+          ExecStart = "${lib.getExe pkgs.octo-yt-dlp-shim} -b 127.0.0.1:${toString ports.octo.ytDlpShim}";
+          StateDirectory = "octo-yt-dlp-shim";
+          CacheDirectory = "octo-yt-dlp-shim";
+          Restart = "on-failure";
+          RestartSec = 5;
+          ReadWritePaths = [ library ];
+        }
+        // mkBackgroundLimits {
+          memoryHigh = "1536M";
+          memoryMax = "2G";
+          slice = "background.slice";
+        };
     };
   };
 }

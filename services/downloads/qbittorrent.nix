@@ -9,6 +9,7 @@
 let
   inherit (paths) mediaRoot;
   torrentRoot = paths.downloads.torrents;
+  inherit (import ../shared/lib.nix { inherit lib; }) mkBackgroundLimits;
   ports = config.homelab.services;
   mediaUnlinked = import ./media-unlinked.nix { inherit mediaRoot pkgs; };
 in
@@ -68,10 +69,11 @@ in
 
     Restart = "on-failure";
     RestartSec = 5;
-
-    Slice = "background.slice";
-    MemoryHigh = "1536M";
-    MemoryMax = "2G";
+  }
+  // mkBackgroundLimits {
+    memoryHigh = "1536M";
+    memoryMax = "2G";
+    slice = "background.slice";
   };
 
   # openFirewall only covers the Web UI.

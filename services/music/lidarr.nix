@@ -1,12 +1,14 @@
 {
   config,
   homelab,
+  lib,
   paths,
   pkgs,
   ...
 }:
 
 let
+  inherit (import ../shared/lib.nix { inherit lib; }) mkBackgroundLimits;
   inherit (homelab) localUrl;
   ports = config.homelab.services;
 
@@ -109,10 +111,10 @@ in
     };
   };
 
-  systemd.services.lidarr.serviceConfig = {
-    Slice = "background.slice";
-    MemoryHigh = "1536M";
-    MemoryMax = "2G";
+  systemd.services.lidarr.serviceConfig = mkBackgroundLimits {
+    memoryHigh = "1536M";
+    memoryMax = "2G";
+    slice = "background.slice";
   };
 
   systemd.services.octo-lidarr-setup = {

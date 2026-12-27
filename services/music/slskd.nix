@@ -6,6 +6,7 @@
 }:
 
 let
+  inherit (import ../shared/lib.nix { inherit lib; }) mkBackgroundLimits;
   ports = config.homelab.services;
 in
 {
@@ -42,9 +43,11 @@ in
     ReadOnlyPaths = lib.mkForce [ ];
     # Lets Octo move and tag what slskd downloads.
     UMask = "0002";
-    Slice = "background.slice";
-    MemoryHigh = "1G";
-    MemoryMax = "1536M";
+  }
+  // mkBackgroundLimits {
+    memoryHigh = "1G";
+    memoryMax = "1536M";
+    slice = "background.slice";
   };
 
   age.secrets.slskdEnv = {

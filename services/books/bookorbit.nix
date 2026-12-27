@@ -8,6 +8,7 @@
 }:
 
 let
+  inherit (import ../shared/lib.nix { inherit lib; }) mkBackgroundLimits;
   inherit (homelab) tailnetUrl;
   ports = config.homelab.services;
   bookorbitPort = ports.bookorbit.local;
@@ -183,9 +184,11 @@ in
           ExecStart = startBookorbit;
           Restart = "on-failure";
           RestartSec = "5s";
+        }
+        // mkBackgroundLimits {
           # Above the 2 GB Node heap set in NODE_OPTIONS.
-          MemoryHigh = "2560M";
-          MemoryMax = "3G";
+          memoryHigh = "2560M";
+          memoryMax = "3G";
         };
       };
     };

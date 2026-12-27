@@ -1,7 +1,11 @@
 {
   config,
+  lib,
   ...
 }:
+let
+  inherit (import ../shared/lib.nix { inherit lib; }) mkBackgroundLimits;
+in
 {
   homelab.mediaServices = [ "prowlarr-sync-config" ];
 
@@ -23,9 +27,9 @@
     };
   };
 
-  systemd.services.prowlarr.serviceConfig = {
-    Slice = "background.slice";
-    MemoryHigh = "512M";
-    MemoryMax = "1G";
+  systemd.services.prowlarr.serviceConfig = mkBackgroundLimits {
+    memoryHigh = "512M";
+    memoryMax = "1G";
+    slice = "background.slice";
   };
 }
