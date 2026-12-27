@@ -31,6 +31,7 @@ in
 
     ./home/home-assistant.nix
 
+    ./infra/ax53.nix
     ./infra/backup.nix
     ./infra/dashboard
     ./infra/pihole.nix

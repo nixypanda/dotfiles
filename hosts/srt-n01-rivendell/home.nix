@@ -1,4 +1,4 @@
-{ ... }:
+{ osConfig, ... }:
 {
   imports = [
     ../../modules/home/ax53.nix
@@ -15,5 +15,12 @@
     homeDirectory = "/home/nixypanda";
     username = "nixypanda";
     stateVersion = "25.11";
+  };
+
+  xdg.configFile."ax53/config.json".text = builtins.toJSON {
+    password_command = [
+      "cat"
+      osConfig.age.secrets.ax53Password.path
+    ];
   };
 }
