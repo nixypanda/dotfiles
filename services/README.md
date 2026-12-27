@@ -16,6 +16,7 @@ other web apps are tailnet-only. Pi-hole still answers DNS on the LAN.
 | qBittorrent: `qbittorrent_admin` | `sudo cat /run/agenix/qbittorrentPassword` |
 | Scryer: `scryer_admin` (first login only) | `sudo cat /run/agenix/scryerAdminPassword` |
 | Hedger and Paisa: `finance` | `sudo cat /var/lib/finance-auth/password` |
+| Baby Buddy: `admin` (first login only) | `sudo cat /var/lib/babybuddy/secrets/initial_admin_password` |
 | Pi-hole | `sudo cat /run/agenix/piholeEnv` (the part after `=`) |
 | Octo: the first admin | Vaultwarden |
 | slskd web and API | Bitwarden |
@@ -98,6 +99,15 @@ files in the ledger repository, not on the server.
 On first setup, open the tailnet URL and create the admin account straight away,
 because the first visitor can claim it.
 
+## Baby Buddy
+
+On first setup, sign in as `admin`, change the password, and add the child and a
+user for each caregiver.
+
+To pair an iPhone, install
+[Baby Buddy Companion](https://apps.apple.com/app/id6788966667), then scan the QR
+code under User → Add a device. Entries made while Tailscale is off sync later.
+
 ## Vaultwarden
 
 The Bitwarden apps use it as a self-hosted server at
@@ -133,8 +143,8 @@ and the restic password on paper too.
 
 ## Backups
 
-CalCo, StretchCo, Vaultwarden, Home Assistant, and BookOrbit are backed up to
-iCloud Drive with [restic](https://restic.net). **Nothing else is**, including
+CalCo, StretchCo, Baby Buddy, Vaultwarden, Home Assistant, and BookOrbit are
+backed up to iCloud Drive with [restic](https://restic.net). **Nothing else is**, including
 Octo, Lidarr, slskd, Scryer, Ferrofin, pacekeeper, media files, and
 Home Assistant's sensor history.
 
@@ -173,6 +183,8 @@ with their original owner:
 
 - **CalCo, StretchCo**: copy `var/lib/homelab-backup/<name>/<name>.db` to
   `/var/lib/<name>/`, and delete any `-wal` and `-shm` files there.
+- **Baby Buddy**: copy `var/lib/homelab-backup/babybuddy/db.sqlite3` and
+  `var/lib/babybuddy/media` to `/var/lib/babybuddy/`.
 - **Vaultwarden**: copy `var/lib/vaultwarden` back into place, then
   `var/lib/homelab-backup/vaultwarden/db.sqlite3` into it. Delete any
   `db.sqlite3-wal` and `db.sqlite3-shm` files there.

@@ -68,6 +68,17 @@ let
     "${tailnetUrl services.bookorbit.tailnet}".extraConfig = proxy services.bookorbit.local;
     "${tailnetUrl services.pacekeeper.tailnet}".extraConfig = proxy services.pacekeeper.local;
     "${tailnetUrl services.stremioDebrief.tailnet}".extraConfig = proxy services.stremioDebrief.local;
+    # Baby Buddy leaves serving uploaded photos to the web server.
+    "${tailnetUrl services.babybuddy.tailnet}".extraConfig = ''
+      handle_path /media/* {
+        root * /var/lib/babybuddy/media
+        header X-Content-Type-Options nosniff
+        file_server
+      }
+      handle {
+        reverse_proxy 127.0.0.1:${toString services.babybuddy.local}
+      }
+    '';
     # Vaultwarden rate-limits logins by client IP, which it reads from X-Real-IP.
     "${tailnetUrl services.vaultwarden.tailnet}".extraConfig = ''
       reverse_proxy 127.0.0.1:${toString services.vaultwarden.local} {

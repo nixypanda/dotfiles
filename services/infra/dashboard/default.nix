@@ -18,6 +18,7 @@ let
     cp ${pkgs.bookorbit}/lib/bookorbit/public/pwa-icon-source.svg $out/bookorbit.svg
     cp ${config.services.calco.frontendPackage}/share/calco/web/favicon.svg $out/calco.svg
     cp ${config.services.stretchco.frontendPackage}/share/stretchco/web/favicon.svg $out/stretchco.svg
+    cp ${pkgs.babybuddy}/share/babybuddy/static/babybuddy/root/favicon.svg $out/babybuddy.svg
     cp ${config.services.hedger.frontendPackage}/share/hedger/icon.svg $out/hedger.svg
     cp ${pkgs.octo}/share/octo/Assets/octo_logo.png $out/octo.png
     cp ${pkgs.vaultwarden.webvault}/share/vaultwarden/vault/images/android-chrome-192x192.png $out/vaultwarden.png
@@ -40,6 +41,7 @@ let
     (release "scryer-media/scryer" pkgs.scryer "scryer-v${pkgs.scryer.version}")
     (release "mangoleaf/ferrofin" pkgs.ferrofin "v${pkgs.ferrofin.version}")
     (release "winters27/octo" pkgs.octo pkgs.octo.version)
+    (release "babybuddy/babybuddy" pkgs.babybuddy "v${pkgs.babybuddy.version}")
     (release "bitwarden/agent-access" pkgs.aac "v${pkgs.aac.version}")
     (release "kirtan-shah/nowplaying-cli" pkgs.nowplaying-cli pkgs.nowplaying-cli.src.tag)
     (release "anomalyco/opencode" pkgs.opencode "v${pkgs.opencode.version}")
@@ -143,6 +145,12 @@ in
                       url = tailnetUrl services.stretchco.tailnet;
                       check-url = "${localUrl services.stretchco.local}/api/health";
                       icon = "/assets/stretchco.svg";
+                    }
+                    {
+                      title = "Baby Buddy";
+                      url = tailnetUrl services.babybuddy.tailnet;
+                      check-url = "${localUrl services.babybuddy.local}/login/";
+                      icon = "/assets/babybuddy.svg";
                     }
                     {
                       title = "Hedger";
