@@ -1,7 +1,10 @@
-{ homelab, ... }:
+{
+  config,
+  ...
+}:
 {
   services.stretchco = {
     enable = true;
-    port = homelab.services.stretchco.local;
+    port = config.homelab.services.stretchco.local;
   };
 }

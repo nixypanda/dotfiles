@@ -1,12 +1,16 @@
-{ lib, ... }:
+{
+  config,
+  lib,
+  ...
+}:
 
 let
   homelab = import ./shared/homelab.nix;
-  allRegisteredPorts = lib.collect builtins.isInt homelab;
 in
 {
   imports = [
     ./shared/media.nix
+    ./shared/ports.nix
     ./shared/resources.nix
 
     ./books/bookorbit.nix
@@ -52,7 +56,11 @@ in
 
     assertions = [
       {
-        assertion = builtins.length allRegisteredPorts == builtins.length (lib.unique allRegisteredPorts);
+        assertion =
+          let
+            ports = lib.collect builtins.isInt config.homelab.services ++ [ homelab.firewall.ssh ];
+          in
+          builtins.length ports == builtins.length (lib.unique ports);
         message = "The central homelab port registry contains a duplicate port.";
       }
     ];

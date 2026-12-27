@@ -1,13 +1,12 @@
 {
   config,
-  homelab,
   lib,
   paths,
   ...
 }:
 
 let
-  ports = homelab.services;
+  ports = config.homelab.services;
 in
 {
   homelab.mediaServices = [ "slskd" ];

@@ -8,7 +8,8 @@
 }:
 
 let
-  inherit (homelab) localUrl services;
+  inherit (homelab) localUrl;
+  ports = config.homelab.services;
   stateDir = paths.state.octo;
   shimStateDir = "/var/lib/octo-yt-dlp-shim";
   library = paths.library.octo;
@@ -98,7 +99,7 @@ in
 
       environment = {
         HOME = stateDir;
-        ASPNETCORE_URLS = localUrl services.octo.local;
+        ASPNETCORE_URLS = localUrl ports.octo.local;
         OCTO_SETTINGS_PATH = "${stateDir}/settings.json";
         # Returns freed cover memory to the system (from upstream's unit).
         GLIBC_TUNABLES = "glibc.malloc.mmap_threshold=131072";
@@ -119,13 +120,13 @@ in
         Subsonic__HeartDownloadSources__2__SongEnabled = "true";
         Subsonic__HeartDownloadSources__2__AlbumEnabled = "false";
 
-        YouTube__ShimUrl = localUrl services.octo.ytDlpShim;
-        Soulseek__BaseUrl = localUrl services.slskd.local;
-        Lidarr__BaseUrl = localUrl services.lidarr.local;
+        YouTube__ShimUrl = localUrl ports.octo.ytDlpShim;
+        Soulseek__BaseUrl = localUrl ports.slskd.local;
+        Lidarr__BaseUrl = localUrl ports.lidarr.local;
         Lidarr__RootFolderPath = library;
 
         Metadata__LyricsBesideDownloads = "true";
-        RadioSources__SonicUrl = localUrl services.octo.sonic;
+        RadioSources__SonicUrl = localUrl ports.octo.sonic;
         # Octo is updated through this flake.
         Updates__Check = "false";
       };
@@ -158,7 +159,7 @@ in
       wantedBy = [ "multi-user.target" ];
 
       environment = {
-        LISTEN_ADDRESS = "127.0.0.1:${toString services.octo.sonic}";
+        LISTEN_ADDRESS = "127.0.0.1:${toString ports.octo.sonic}";
         MUSIC_ROOT = library;
       };
 
@@ -194,7 +195,7 @@ in
         User = "octo";
         Group = "media";
         UMask = "0002";
-        ExecStart = "${lib.getExe pkgs.octo-yt-dlp-shim} -b 127.0.0.1:${toString services.octo.ytDlpShim}";
+        ExecStart = "${lib.getExe pkgs.octo-yt-dlp-shim} -b 127.0.0.1:${toString ports.octo.ytDlpShim}";
         StateDirectory = "octo-yt-dlp-shim";
         CacheDirectory = "octo-yt-dlp-shim";
         Slice = "background.slice";

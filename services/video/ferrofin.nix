@@ -8,7 +8,8 @@
 }:
 
 let
-  inherit (homelab) services tailnetUrl;
+  inherit (homelab) tailnetUrl;
+  ports = config.homelab.services;
   stateDir = paths.state.ferrofin;
   webDir = "${pkgs.jellyfin-web}/share/jellyfin-web";
   ffmpeg = pkgs.jellyfin-ffmpeg;
@@ -17,7 +18,7 @@ in
   homelab.mediaServices = [ "ferrofin" ];
 
   networking.firewall = {
-    allowedTCPPorts = [ services.ferrofin.local ];
+    allowedTCPPorts = [ ports.ferrofin.local ];
     allowedUDPPorts = [ 7359 ];
   };
 
@@ -48,8 +49,8 @@ in
       FERROFIN_FFMPEG_PATH = "${ffmpeg}/bin/ffmpeg";
       FERROFIN_FFPROBE_PATH = "${ffmpeg}/bin/ffprobe";
       FERROFIN_LOG_FORMAT = "text";
-      FERROFIN_PORT = toString services.ferrofin.local;
-      FERROFIN_PUBLISHED_URL = tailnetUrl services.ferrofin.tailnet;
+      FERROFIN_PORT = toString ports.ferrofin.local;
+      FERROFIN_PUBLISHED_URL = tailnetUrl ports.ferrofin.tailnet;
       FERROFIN_WEB_DIR = webDir;
       HOME = stateDir;
       SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt";

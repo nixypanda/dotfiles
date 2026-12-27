@@ -1,4 +1,5 @@
 {
+  config,
   homelab,
   lib,
   pkgs,
@@ -6,7 +7,8 @@
 }:
 
 let
-  inherit (homelab) services tailnetHost tailnetUrl;
+  inherit (homelab) tailnetHost tailnetUrl;
+  ports = config.homelab.services;
   stateDir = "/var/lib/babybuddy";
   secretsDir = "${stateDir}/secrets";
   mediaDir = "${stateDir}/media";
@@ -29,7 +31,7 @@ let
       ${lib.getExe' pkgs.babybuddy "babybuddy-manage"} migrate --noinput
 
     exec ${lib.getExe pkgs.babybuddy} \
-      --bind 127.0.0.1:${toString services.babybuddy.local} \
+      --bind 127.0.0.1:${toString ports.babybuddy.local} \
       --workers 2 \
       --no-control-socket
   '';
@@ -58,7 +60,7 @@ in
     environment = {
       ALLOWED_HOSTS = "${tailnetHost},127.0.0.1";
       CSRF_COOKIE_SECURE = "True";
-      CSRF_TRUSTED_ORIGINS = tailnetUrl services.babybuddy.tailnet;
+      CSRF_TRUSTED_ORIGINS = tailnetUrl ports.babybuddy.tailnet;
       DB_NAME = "${stateDir}/db.sqlite3";
       MEDIA_ROOT = mediaDir;
       SECURE_PROXY_SSL_HEADER = "True";

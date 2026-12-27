@@ -7,7 +7,8 @@
 }:
 
 let
-  inherit (homelab) localUrl services;
+  inherit (homelab) localUrl;
+  ports = config.homelab.services;
 
   # Lidarr keeps these in its database, so set them through its API.
   setup = pkgs.writeShellApplication {
@@ -28,7 +29,7 @@ let
         curl --fail-with-body --silent --show-error --max-time 30 \
           --request "$method" --header @<(printf 'X-Api-Key: %s\n' "$key") \
           --header 'Content-Type: application/json' \
-          "$@" "${localUrl services.lidarr.local}/api/v1/$path"
+          "$@" "${localUrl ports.lidarr.local}/api/v1/$path"
       }
 
       profile() {
@@ -71,7 +72,7 @@ let
             | .name = "qBittorrent" | .enable = true
             | .fields |= map(
                 if .name == "host" then .value = "127.0.0.1"
-                elif .name == "port" then .value = ${toString services.qbittorrent.syncApi}
+                elif .name == "port" then .value = ${toString ports.qbittorrent.syncApi}
                 elif .name == "musicCategory" then .value = "lidarr"
                 else . end)' |
           api POST downloadclient --data @- > /dev/null
@@ -89,7 +90,7 @@ in
   nixarr = {
     lidarr = {
       enable = true;
-      port = services.lidarr.local;
+      port = ports.lidarr.local;
       # Not nixarr's default, which still holds a database from an earlier
       # Lidarr that monitored its own artists.
       stateDir = paths.state.lidarr;

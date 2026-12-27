@@ -1,9 +1,10 @@
 # Rivendell homelab runbook
 
 This covers what the Nix modules can't: first-time setup, credentials, manual
-settings, and recovery. Ports are in `shared/homelab.nix`, Caddy's HTTPS access
-is in `infra/reverse-proxy.nix`, and media and shared state paths are in
-`shared/paths.nix`. Other services keep their state in `/var/lib/<service>`.
+settings, and recovery. Default ports are in `shared/ports.nix` as the
+`homelab.services` option, Caddy's HTTPS access is in `infra/reverse-proxy.nix`,
+and media and shared state paths are in `shared/paths.nix`. Other services keep
+their state in `/var/lib/<service>`.
 
 Glance, at <https://srt-n01-rivendell.tail7fbcc1.ts.net>, links to the services.
 Home Assistant, Ferrofin, qBittorrent, and Prowlarr are also open on the LAN; the

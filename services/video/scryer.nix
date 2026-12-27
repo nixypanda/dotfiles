@@ -8,7 +8,8 @@
 }:
 
 let
-  inherit (homelab) services tailnetUrl;
+  inherit (homelab) tailnetUrl;
+  ports = config.homelab.services;
   stateDir = paths.state.scryer;
 in
 {
@@ -44,13 +45,13 @@ in
       SCRYER_ANIME_PATH = paths.library.anime;
       SCRYER_DISABLE_DEFAULT_ADMIN = "true";
       SCRYER_AUTH_ENABLED = "true";
-      SCRYER_BIND = "127.0.0.1:${toString services.scryer.local}";
+      SCRYER_BIND = "127.0.0.1:${toString ports.scryer.local}";
       SCRYER_DISABLE_SELF_UPGRADE = "1";
       # Pinned so a UI toggle cannot turn it off.
       SCRYER_MCP_ENABLED = "true";
       SCRYER_MOVIES_PATH = paths.library.movies;
       SCRYER_OPEN_BROWSER = "0";
-      SCRYER_PUBLIC_URL = tailnetUrl services.scryer.tailnet;
+      SCRYER_PUBLIC_URL = tailnetUrl ports.scryer.tailnet;
       SCRYER_RATE_LIMIT_TRUSTED_PROXY_IPS = "127.0.0.1";
       SCRYER_SERIES_PATH = paths.library.shows;
       SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt";
