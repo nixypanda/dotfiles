@@ -20,6 +20,26 @@
         "type": "github"
       }
     },
+    "ax53": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798365617,
+        "narHash": "sha256-nrxBvH33VlIwBN1sP239l/ZEZz/TanQHmOgBpuNBIQc=",
+        "ref": "refs/heads/main",
+        "rev": "4fb68027fa7fb146dcfd5091ed1c648c4f02aa40",
+        "revCount": 1,
+        "type": "git",
+        "url": "ssh://git@github.com/nixypanda/ax53.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/nixypanda/ax53.git"
+      }
+    },
     "calco": {
       "inputs": {
         "flake-utils": [
@@ -315,6 +335,7 @@
     "root": {
       "inputs": {
         "agenix": "agenix",
+        "ax53": "ax53",
         "calco": "calco",
         "co-installer": "co-installer",
         "codect": "codect",

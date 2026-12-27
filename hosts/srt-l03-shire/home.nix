@@ -34,6 +34,7 @@
 
   imports = [
     ../../modules/home/agent-secrets
+    ../../modules/home/ax53.nix
     ../../modules/home/claude
     ../../modules/home/cli.nix
     ../../modules/home/codex.nix
@@ -53,7 +54,22 @@
     ../../modules/home/vale
   ];
 
-  xdg.configFile."nix/nix.conf".text = ''
-    experimental-features = nix-command flakes
-  '';
+  xdg.configFile = {
+    "nix/nix.conf".text = ''
+      experimental-features = nix-command flakes
+    '';
+    # Unlike `bw`, the login keychain does not ask for a password on every run.
+    # Create the item with `security add-generic-password -U -a admin -s ax53 -w`.
+    "ax53/config.json".text = builtins.toJSON {
+      password_command = [
+        "/usr/bin/security"
+        "find-generic-password"
+        "-a"
+        "admin"
+        "-s"
+        "ax53"
+        "-w"
+      ];
+    };
+  };
 }
