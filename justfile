@@ -226,7 +226,7 @@ ram-usage host="":
         exit 1
     fi
 
-    ./scripts/ram-usage.sh "$host" "$user"
+    nu --no-config-file ./scripts/ram-usage.nu "$host" "$user"
 
 # Update every flake input and the custom package versions/dependency hashes.
 update-flake:
