@@ -1,4 +1,5 @@
 {
+  config,
   homelab,
   lib,
   paths,
@@ -7,9 +8,10 @@
 }:
 
 let
-  inherit (homelab) tailnetUrl services;
-  bookorbitPort = services.bookorbit.local;
-  bookorbitUrl = tailnetUrl services.bookorbit.tailnet;
+  inherit (homelab) tailnetUrl;
+  ports = config.homelab.services;
+  bookorbitPort = ports.bookorbit.local;
+  bookorbitUrl = tailnetUrl ports.bookorbit.tailnet;
 
   bookorbitPkg = pkgs.bookorbit;
   appUser = "bookorbit";

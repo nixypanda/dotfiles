@@ -1,5 +1,5 @@
 {
-  homelab,
+  config,
   lib,
   paths,
   pkgs,
@@ -9,7 +9,7 @@
 let
   inherit (paths) mediaRoot;
   torrentRoot = paths.downloads.torrents;
-  ports = homelab.services;
+  ports = config.homelab.services;
   mediaUnlinked = import ./media-unlinked.nix { inherit mediaRoot pkgs; };
 in
 {

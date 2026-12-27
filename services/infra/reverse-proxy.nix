@@ -6,7 +6,8 @@
 }:
 
 let
-  inherit (homelab) services tailnetHost tailnetUrl;
+  inherit (homelab) tailnetHost tailnetUrl;
+  ports = config.homelab.services;
 
   calcoWebRoot = "${config.services.calco.frontendPackage}/share/calco/web";
   stretchcoWebRoot = "${config.services.stretchco.frontendPackage}/share/stretchco/web";
@@ -49,58 +50,58 @@ let
       file_server
     }
     handle {
-      reverse_proxy 127.0.0.1:${toString services.hedger.nginx} {
+      reverse_proxy 127.0.0.1:${toString ports.hedger.nginx} {
         header_up Host ${hostName}
       }
     }
   '';
 
   proxiedHosts = {
-    "${tailnetHost}".extraConfig = proxy services.dashboard.local;
-    "${tailnetUrl services.ferrofin.tailnet}".extraConfig = proxy services.ferrofin.local;
-    "${tailnetUrl services.octo.tailnet}".extraConfig = proxy services.octo.local;
-    "${tailnetUrl services.lidarr.tailnet}".extraConfig = proxy services.lidarr.local;
-    "${tailnetUrl services.homeAssistant.tailnet}".extraConfig = proxy services.homeAssistant.local;
-    "${tailnetUrl services.qbittorrent.tailnet}".extraConfig = proxy services.qbittorrent.webui;
-    "${tailnetUrl services.prowlarr.tailnet}".extraConfig = proxy services.prowlarr.local;
-    "${tailnetUrl services.pihole.tailnet}".extraConfig = proxy services.pihole.local;
-    "${tailnetUrl services.scryer.tailnet}".extraConfig = proxy services.scryer.local;
-    "${tailnetUrl services.bookorbit.tailnet}".extraConfig = proxy services.bookorbit.local;
-    "${tailnetUrl services.pacekeeper.tailnet}".extraConfig = proxy services.pacekeeper.local;
-    "${tailnetUrl services.stremioDebrief.tailnet}".extraConfig = proxy services.stremioDebrief.local;
+    "${tailnetHost}".extraConfig = proxy ports.dashboard.local;
+    "${tailnetUrl ports.ferrofin.tailnet}".extraConfig = proxy ports.ferrofin.local;
+    "${tailnetUrl ports.octo.tailnet}".extraConfig = proxy ports.octo.local;
+    "${tailnetUrl ports.lidarr.tailnet}".extraConfig = proxy ports.lidarr.local;
+    "${tailnetUrl ports.homeAssistant.tailnet}".extraConfig = proxy ports.homeAssistant.local;
+    "${tailnetUrl ports.qbittorrent.tailnet}".extraConfig = proxy ports.qbittorrent.webui;
+    "${tailnetUrl ports.prowlarr.tailnet}".extraConfig = proxy ports.prowlarr.local;
+    "${tailnetUrl ports.pihole.tailnet}".extraConfig = proxy ports.pihole.local;
+    "${tailnetUrl ports.scryer.tailnet}".extraConfig = proxy ports.scryer.local;
+    "${tailnetUrl ports.bookorbit.tailnet}".extraConfig = proxy ports.bookorbit.local;
+    "${tailnetUrl ports.pacekeeper.tailnet}".extraConfig = proxy ports.pacekeeper.local;
+    "${tailnetUrl ports.stremioDebrief.tailnet}".extraConfig = proxy ports.stremioDebrief.local;
     # Baby Buddy leaves serving uploaded photos to the web server.
-    "${tailnetUrl services.babybuddy.tailnet}".extraConfig = ''
+    "${tailnetUrl ports.babybuddy.tailnet}".extraConfig = ''
       handle_path /media/* {
         root * /var/lib/babybuddy/media
         header X-Content-Type-Options nosniff
         file_server
       }
       handle {
-        reverse_proxy 127.0.0.1:${toString services.babybuddy.local}
+        reverse_proxy 127.0.0.1:${toString ports.babybuddy.local}
       }
     '';
     # Vaultwarden rate-limits logins by client IP, which it reads from X-Real-IP.
-    "${tailnetUrl services.vaultwarden.tailnet}".extraConfig = ''
-      reverse_proxy 127.0.0.1:${toString services.vaultwarden.local} {
+    "${tailnetUrl ports.vaultwarden.tailnet}".extraConfig = ''
+      reverse_proxy 127.0.0.1:${toString ports.vaultwarden.local} {
         header_up X-Real-IP {remote_host}
       }
     '';
   };
 
   financeHosts = {
-    "${tailnetUrl services.hedger.tailnet}".extraConfig =
+    "${tailnetUrl ports.hedger.tailnet}".extraConfig =
       hedgerProxy config.services.hedger.instances.mine.hostName;
 
-    "${tailnetUrl services.paisa.tailnet}".extraConfig = ''
+    "${tailnetUrl ports.paisa.tailnet}".extraConfig = ''
       import ${financeAuthFile}
-      reverse_proxy 127.0.0.1:${toString services.paisa.local}
+      reverse_proxy 127.0.0.1:${toString ports.paisa.local}
     '';
   };
 
   calcoHost = {
-    "${tailnetUrl services.calco.tailnet}".extraConfig = ''
+    "${tailnetUrl ports.calco.tailnet}".extraConfig = ''
       handle /api* {
-        reverse_proxy 127.0.0.1:${toString services.calco.local}
+        reverse_proxy 127.0.0.1:${toString ports.calco.local}
       }
       ${staticFiles calcoWebRoot "/assets/*" "public, max-age=31536000, immutable"}
       ${staticFiles calcoWebRoot "/version.json" "no-store"}
@@ -111,9 +112,9 @@ let
   };
 
   stretchcoHost = {
-    "${tailnetUrl services.stretchco.tailnet}".extraConfig = ''
+    "${tailnetUrl ports.stretchco.tailnet}".extraConfig = ''
       handle /api/* {
-        reverse_proxy 127.0.0.1:${toString services.stretchco.local}
+        reverse_proxy 127.0.0.1:${toString ports.stretchco.local}
       }
       ${staticFiles stretchcoWebRoot "/assets/*" "public, max-age=31536000, immutable"}
       ${singlePageApp stretchcoWebRoot}

@@ -177,7 +177,7 @@ in
       # Without a password, FTL 6.8+ rejects unknown Host headers, and Caddy forwards the
       # tailnet hostname.
       hostName = homelab.tailnetHost;
-      ports = [ homelab.services.pihole.local ];
+      ports = [ config.homelab.services.pihole.local ];
     };
   };
 

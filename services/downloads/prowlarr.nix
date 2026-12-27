@@ -1,11 +1,14 @@
-{ homelab, ... }:
+{
+  config,
+  ...
+}:
 {
   homelab.mediaServices = [ "prowlarr-sync-config" ];
 
   nixarr.prowlarr = {
     enable = true;
     openFirewall = true;
-    port = homelab.services.prowlarr.local;
+    port = config.homelab.services.prowlarr.local;
     settings-sync.enable-nixarr-apps = false;
   };
 

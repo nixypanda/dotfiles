@@ -8,7 +8,7 @@
 }:
 
 let
-  ports = homelab.services.pacekeeper;
+  ports = config.homelab.services.pacekeeper;
   packages = pacekeeper.packages.${pkgs.stdenv.hostPlatform.system};
 
   package = pkgs.callPackage (pacekeeper + "/nix/package.nix") {
@@ -72,14 +72,14 @@ in
         link = "hardlink";
         nfo = true;
         posters = "piratezekk";
-        jellyfin.url = homelab.localUrl homelab.services.ferrofin.local;
+        jellyfin.url = homelab.localUrl config.homelab.services.ferrofin.local;
       };
 
       downloads = {
         enabled = true;
         import = true;
         qbittorrent = {
-          url = homelab.localUrl homelab.services.qbittorrent.syncApi;
+          url = homelab.localUrl config.homelab.services.qbittorrent.syncApi;
           username = "qbittorrent_admin";
           # Keep OnePacerr's category so in-flight torrents are adopted.
           category = "onepacerr";

@@ -8,9 +8,9 @@
 let
   inherit (homelab)
     localUrl
-    services
     tailnetUrl
     ;
+  ports = config.homelab.services;
 
   assets = pkgs.runCommand "glance-assets" { } ''
     mkdir -p $out
@@ -57,7 +57,7 @@ in
     settings = {
       server = {
         host = "127.0.0.1";
-        port = services.dashboard.local;
+        port = ports.dashboard.local;
         proxied = true;
         assets-path = "${assets}";
       };
@@ -95,10 +95,10 @@ in
                 {
                   type = "custom-api";
                   title = "Downloads";
-                  title-url = tailnetUrl services.qbittorrent.tailnet;
+                  title-url = tailnetUrl ports.qbittorrent.tailnet;
                   cache = "30s";
                   # The webui port serves qui, which needs a login.
-                  url = "${localUrl services.qbittorrent.syncApi}/api/v2/torrents/info";
+                  url = "${localUrl ports.qbittorrent.syncApi}/api/v2/torrents/info";
                   parameters = {
                     filter = "downloading";
                     sort = "dlspeed";
@@ -110,7 +110,7 @@ in
                   type = "custom-api";
                   title = "Backups";
                   cache = "5m";
-                  url = "${localUrl services.dashboard.local}/assets/backup.json";
+                  url = "${localUrl ports.dashboard.local}/assets/backup.json";
                   template = builtins.readFile ./backups.html;
                 }
                 {
@@ -136,50 +136,50 @@ in
                   sites = [
                     {
                       title = "CalCo";
-                      url = tailnetUrl services.calco.tailnet;
-                      check-url = "${localUrl services.calco.local}/api/health";
+                      url = tailnetUrl ports.calco.tailnet;
+                      check-url = "${localUrl ports.calco.local}/api/health";
                       icon = "/assets/calco.svg";
                     }
                     {
                       title = "StretchCo";
-                      url = tailnetUrl services.stretchco.tailnet;
-                      check-url = "${localUrl services.stretchco.local}/api/health";
+                      url = tailnetUrl ports.stretchco.tailnet;
+                      check-url = "${localUrl ports.stretchco.local}/api/health";
                       icon = "/assets/stretchco.svg";
                     }
                     {
                       title = "Baby Buddy";
-                      url = tailnetUrl services.babybuddy.tailnet;
-                      check-url = "${localUrl services.babybuddy.local}/login/";
+                      url = tailnetUrl ports.babybuddy.tailnet;
+                      check-url = "${localUrl ports.babybuddy.local}/login/";
                       icon = "/assets/babybuddy.svg";
                     }
                     {
                       title = "Hedger";
-                      url = tailnetUrl services.hedger.tailnet;
-                      check-url = "${localUrl services.hedger.local}/api/v1/health/ready";
+                      url = tailnetUrl ports.hedger.tailnet;
+                      check-url = "${localUrl ports.hedger.local}/api/v1/health/ready";
                       icon = "/assets/hedger.svg";
                     }
                     {
                       title = "Paisa";
-                      url = tailnetUrl services.paisa.tailnet;
-                      check-url = localUrl services.paisa.local;
+                      url = tailnetUrl ports.paisa.tailnet;
+                      check-url = localUrl ports.paisa.local;
                       icon = "/assets/paisa.svg";
                     }
                     {
                       title = "Home Assistant";
-                      url = tailnetUrl services.homeAssistant.tailnet;
-                      check-url = localUrl services.homeAssistant.local;
+                      url = tailnetUrl ports.homeAssistant.tailnet;
+                      check-url = localUrl ports.homeAssistant.local;
                       icon = "di:home-assistant";
                     }
                     {
                       title = "Pi-hole";
-                      url = tailnetUrl services.pihole.tailnet;
-                      check-url = localUrl services.pihole.local;
+                      url = tailnetUrl ports.pihole.tailnet;
+                      check-url = localUrl ports.pihole.local;
                       icon = "di:pi-hole";
                     }
                     {
                       title = "Vaultwarden";
-                      url = tailnetUrl services.vaultwarden.tailnet;
-                      check-url = "${localUrl services.vaultwarden.local}/alive";
+                      url = tailnetUrl ports.vaultwarden.tailnet;
+                      check-url = "${localUrl ports.vaultwarden.local}/alive";
                       icon = "/assets/vaultwarden.png";
                     }
                   ];
@@ -191,20 +191,20 @@ in
                   sites = [
                     {
                       title = "BookOrbit";
-                      url = tailnetUrl services.bookorbit.tailnet;
-                      check-url = localUrl services.bookorbit.local;
+                      url = tailnetUrl ports.bookorbit.tailnet;
+                      check-url = localUrl ports.bookorbit.local;
                       icon = "/assets/bookorbit.svg";
                     }
                     {
                       title = "Ferrofin";
-                      url = tailnetUrl services.ferrofin.tailnet;
-                      check-url = "${localUrl services.ferrofin.local}/web/";
+                      url = tailnetUrl ports.ferrofin.tailnet;
+                      check-url = "${localUrl ports.ferrofin.local}/web/";
                       icon = "di:jellyfin";
                     }
                     {
                       title = "Octo";
-                      url = tailnetUrl services.octo.tailnet;
-                      check-url = "${localUrl services.octo.local}/player/";
+                      url = tailnetUrl ports.octo.tailnet;
+                      check-url = "${localUrl ports.octo.local}/player/";
                       icon = "/assets/octo.png";
                     }
                   ];
@@ -216,39 +216,39 @@ in
                   sites = [
                     {
                       title = "Scryer";
-                      url = tailnetUrl services.scryer.tailnet;
-                      check-url = localUrl services.scryer.local;
-                      icon = "${tailnetUrl services.scryer.tailnet}/favicon.ico";
+                      url = tailnetUrl ports.scryer.tailnet;
+                      check-url = localUrl ports.scryer.local;
+                      icon = "${tailnetUrl ports.scryer.tailnet}/favicon.ico";
                     }
                     {
                       title = "Lidarr";
-                      url = tailnetUrl services.lidarr.tailnet;
-                      check-url = "${localUrl services.lidarr.local}/ping";
+                      url = tailnetUrl ports.lidarr.tailnet;
+                      check-url = "${localUrl ports.lidarr.local}/ping";
                       icon = "di:lidarr";
                     }
                     {
                       title = "slskd";
                       # slskd is loopback-only; Octo is its front end.
-                      url = "${tailnetUrl services.octo.tailnet}/admin";
-                      check-url = "${localUrl services.slskd.local}/health";
+                      url = "${tailnetUrl ports.octo.tailnet}/admin";
+                      check-url = "${localUrl ports.slskd.local}/health";
                       icon = "di:slskd";
                     }
                     {
                       title = "Prowlarr";
-                      url = tailnetUrl services.prowlarr.tailnet;
-                      check-url = localUrl services.prowlarr.local;
+                      url = tailnetUrl ports.prowlarr.tailnet;
+                      check-url = localUrl ports.prowlarr.local;
                       icon = "di:prowlarr";
                     }
                     {
                       title = "pacekeeper";
-                      url = tailnetUrl services.pacekeeper.tailnet;
-                      check-url = "${localUrl services.pacekeeper.local}/api/v1/healthz";
+                      url = tailnetUrl ports.pacekeeper.tailnet;
+                      check-url = "${localUrl ports.pacekeeper.local}/api/v1/healthz";
                       icon = "/assets/pacekeeper.svg";
                     }
                     {
                       title = "qBittorrent";
-                      url = tailnetUrl services.qbittorrent.tailnet;
-                      check-url = localUrl services.qbittorrent.webui;
+                      url = tailnetUrl ports.qbittorrent.tailnet;
+                      check-url = localUrl ports.qbittorrent.webui;
                       icon = "di:qbittorrent";
                     }
                     {
@@ -301,8 +301,8 @@ in
     after = [ "stremio-debrief.service" ];
     # Fallbacks so Glance still starts before the env file exists.
     environment = {
-      STREMIO_DEBRIEF_URL = tailnetUrl services.stremioDebrief.tailnet;
-      STREMIO_DEBRIEF_MONITOR = localUrl services.stremioDebrief.local;
+      STREMIO_DEBRIEF_URL = tailnetUrl ports.stremioDebrief.tailnet;
+      STREMIO_DEBRIEF_MONITOR = localUrl ports.stremioDebrief.local;
     };
   };
 }

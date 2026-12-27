@@ -28,7 +28,7 @@
   # CalCo rejects unlisted Host headers, and Caddy preserves the incoming one. Setting
   # this replaces the loopback default, so keep loopback for on-host debugging.
   systemd.services.calco-backend.environment.MCP_ALLOWED_HOSTS = lib.concatStringsSep "," [
-    "${homelab.tailnetHost}:${toString homelab.services.calco.tailnet}"
+    "${homelab.tailnetHost}:${toString config.homelab.services.calco.tailnet}"
     "localhost"
     "127.0.0.1"
     "[::1]"
@@ -36,7 +36,7 @@
 
   services.calco = {
     enable = true;
-    port = homelab.services.calco.local;
+    port = config.homelab.services.calco.local;
     secretsFile = config.age.secrets.calcoEnv.path;
     assistant = {
       enable = true;

@@ -1,12 +1,12 @@
 {
-  homelab,
+  config,
   lib,
   pkgs,
   ...
 }:
 
 let
-  ports = homelab.services;
+  ports = config.homelab.services;
   dataDir = "/srv/hledger";
   journalsDir = "${dataDir}/journals";
   pricesDir = "${dataDir}/prices";

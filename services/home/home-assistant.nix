@@ -1,6 +1,6 @@
 {
+  config,
   lib,
-  homelab,
   paths,
   pkgs,
   ...
@@ -8,7 +8,7 @@
 
 let
   stateDir = paths.state.homeAssistant;
-  port = homelab.services.homeAssistant.local;
+  port = config.homelab.services.homeAssistant.local;
 in
 {
   services.home-assistant = {

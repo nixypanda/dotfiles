@@ -9,7 +9,7 @@
 
 let
   inherit (homelab) localUrl tailnetUrl;
-  ports = homelab.services;
+  ports = config.homelab.services;
   stateDir = config.services.stremio-debrief.stateDir;
 in
 {
