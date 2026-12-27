@@ -60,8 +60,9 @@ stdenv.mkDerivation (finalAttrs: {
         'import os
 
     from django.contrib.auth import get_user_model' \
-      --replace-fail 'password="admin"' \
-        'password=os.environ.get("INITIAL_ADMIN_PASSWORD") or "admin"'
+      --replace-fail '"admin", password="admin"' \
+        'os.environ.get("INITIAL_ADMIN_USERNAME") or "admin",
+                    password=os.environ.get("INITIAL_ADMIN_PASSWORD") or "admin",'
   '';
 
   nativeBuildInputs = [ makeWrapper ];

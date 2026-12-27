@@ -24,6 +24,7 @@ let
     export SECRET_KEY
 
     # Creates the admin account when there is none.
+    INITIAL_ADMIN_USERNAME=baby_buddy_admin \
     INITIAL_ADMIN_PASSWORD=$(cat ${secretsDir}/initial_admin_password) \
       ${lib.getExe' pkgs.babybuddy "babybuddy-manage"} migrate --noinput
 

@@ -16,7 +16,7 @@ other web apps are tailnet-only. Pi-hole still answers DNS on the LAN.
 | qBittorrent: `qbittorrent_admin` | `sudo cat /run/agenix/qbittorrentPassword` |
 | Scryer: `scryer_admin` (first login only) | `sudo cat /run/agenix/scryerAdminPassword` |
 | Hedger and Paisa: `finance` | `sudo cat /var/lib/finance-auth/password` |
-| Baby Buddy: `admin` (first login only) | `sudo cat /var/lib/babybuddy/secrets/initial_admin_password` |
+| Baby Buddy: `baby_buddy_admin` (first login only) | `sudo cat /var/lib/babybuddy/secrets/initial_admin_password` |
 | Pi-hole | `sudo cat /run/agenix/piholeEnv` (the part after `=`) |
 | Octo: the first admin | Vaultwarden |
 | slskd web and API | Bitwarden |
@@ -101,8 +101,8 @@ because the first visitor can claim it.
 
 ## Baby Buddy
 
-On first setup, sign in as `admin`, change the password, and add the child and a
-user for each caregiver.
+On first setup, sign in as `baby_buddy_admin`, change the password, and add the
+child and a user for each caregiver.
 
 To pair an iPhone, install
 [Baby Buddy Companion](https://apps.apple.com/app/id6788966667), then scan the QR
