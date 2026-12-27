@@ -5,17 +5,25 @@
   ...
 }:
 {
-  age.secrets.calcoEnv = {
-    file = ../secrets/calco.env.age;
-    mode = "0440";
-    owner = "calco";
-    group = "calco";
-  };
-  age.secrets.calcoOpencodeApiKey = {
-    file = ../secrets/calco-opencode-api-key.age;
-    mode = "0400";
-    owner = "calco";
-    group = "calco";
+  age.secrets = {
+    calcoEnv = {
+      file = ../secrets/calco.env.age;
+      mode = "0440";
+      owner = "calco";
+      group = "calco";
+    };
+    calcoOpencodeApiKey = {
+      file = ../secrets/calco-opencode-api-key.age;
+      mode = "0400";
+      owner = "calco";
+      group = "calco";
+    };
+    calcoTavilyApiKey = {
+      file = ../secrets/calco-tavily-api-key.age;
+      mode = "0400";
+      owner = "calco";
+      group = "calco";
+    };
   };
   # CalCo rejects unlisted Host headers, and Caddy preserves the incoming one. Setting
   # this replaces the loopback default, so keep loopback for on-host debugging.
@@ -39,6 +47,7 @@
         kind = "bearer";
         apiKeyFile = config.age.secrets.calcoOpencodeApiKey.path;
       };
+      search.apiKeyFile = config.age.secrets.calcoTavilyApiKey.path;
     };
   };
 }

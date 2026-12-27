@@ -53,11 +53,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798319521,
-        "narHash": "sha256-lBMGRSPHY8oa6nWHp0VT3qrZzYVZ7wst730SKhmNsCU=",
+        "lastModified": 1798401515,
+        "narHash": "sha256-sErjc3RtfcbQKKVu9jDx2ehLl/36apoBuHsq27MzXs4=",
         "ref": "refs/heads/main",
-        "rev": "3a4c4b22694c130a0e02d8c71257c0a8d431df53",
-        "revCount": 686,
+        "rev": "3dfe9119e6e61f00923e48b6732f13f5e671b305",
+        "revCount": 720,
         "type": "git",
         "url": "ssh://git@github.com/nixypanda/calco.git"
       },
