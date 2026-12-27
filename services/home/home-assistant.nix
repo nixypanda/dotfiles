@@ -12,6 +12,19 @@ let
   port = config.homelab.services.homeAssistant.local;
 in
 {
+  homelab.backups.homeAssistant = {
+    label = "Home Assistant";
+    order = 70;
+    paths = [ stateDir ];
+    exclude = [
+      "${stateDir}/*.db*"
+      "${stateDir}/*.log*"
+      "${stateDir}/.cache"
+      "${stateDir}/deps"
+      "${stateDir}/tts"
+    ];
+  };
+
   services.home-assistant = {
     enable = true;
     configDir = stateDir;

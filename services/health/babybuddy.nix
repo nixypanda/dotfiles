@@ -38,6 +38,18 @@ let
   '';
 in
 {
+  homelab.backups.babybuddy = {
+    label = "Baby Buddy";
+    order = 30;
+    paths = [ mediaDir ];
+    sqlite = [
+      {
+        file = "${stateDir}/db.sqlite3";
+        user = "babybuddy";
+      }
+    ];
+  };
+
   users.users.babybuddy = {
     isSystemUser = true;
     group = "babybuddy";
