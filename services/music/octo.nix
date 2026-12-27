@@ -53,6 +53,44 @@ in
     "octo-yt-dlp-shim"
   ];
 
+  homelab.backups.octo = {
+    label = "Octo";
+    order = 60;
+    sqlite = [
+      {
+        file = "${stateDir}/library.db";
+        user = "octo";
+        group = "media";
+      }
+      {
+        file = "${stateDir}/accounts.db";
+        user = "octo";
+        group = "media";
+      }
+      {
+        file = "${stateDir}/userdata.db";
+        user = "octo";
+        group = "media";
+      }
+    ];
+    copyFiles =
+      map
+        (name: {
+          file = "${stateDir}/${name}";
+          destination = name;
+          user = "octo";
+          group = "media";
+          mode = "0600";
+          optional = true;
+        })
+        [
+          "settings.json"
+          "accounts.key"
+          "family.key"
+          "acoustid-link.json"
+        ];
+  };
+
   users.users.octo = {
     isSystemUser = true;
     group = "media";

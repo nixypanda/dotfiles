@@ -36,6 +36,20 @@ in
 {
   homelab.mediaServices = [ "bookorbit" ];
 
+  homelab.backups.bookorbit = {
+    label = "BookOrbit";
+    order = 50;
+    paths = [
+      dataDir
+      secretsDir
+    ];
+    postgres = [
+      {
+        database = pgDb;
+      }
+    ];
+  };
+
   users.users.${appUser} = {
     isSystemUser = true;
     group = appGroup;

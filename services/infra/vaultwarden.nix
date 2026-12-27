@@ -6,8 +6,26 @@
 let
   inherit (homelab) tailnetUrl;
   ports = config.homelab.services;
+  vaultwardenDir = "/var/lib/vaultwarden";
 in
 {
+  homelab.backups.vaultwarden = {
+    label = "Vaultwarden";
+    order = 40;
+    paths = [ vaultwardenDir ];
+    exclude = [
+      "${vaultwardenDir}/db.sqlite3*"
+      "${vaultwardenDir}/icon_cache"
+      "${vaultwardenDir}/tmp"
+    ];
+    sqlite = [
+      {
+        file = "${vaultwardenDir}/db.sqlite3";
+        user = "vaultwarden";
+      }
+    ];
+  };
+
   services.vaultwarden = {
     enable = true;
     config = {

@@ -5,6 +5,17 @@
   ...
 }:
 {
+  homelab.backups.calco = {
+    label = "CalCo";
+    order = 10;
+    sqlite = [
+      {
+        file = "/var/lib/calco/calco.db";
+        user = "calco";
+      }
+    ];
+  };
+
   age.secrets = {
     calcoEnv = {
       file = ../secrets/calco.env.age;

@@ -149,7 +149,8 @@ are backed up to iCloud Drive with [restic](https://restic.net). **Nothing else
 is**, including Lidarr, slskd, Scryer, Ferrofin, pacekeeper, media files, and
 Home Assistant's sensor history.
 
-1. `services/infra/backup.nix` dumps the databases and backs everything up to
+1. `services/infra/backup.nix` runs each enabled service's `homelab.backups`
+   entry to dump databases and copy files, then backs everything up to
    `/var/backup/restic` on Rivendell at 02:30.
 2. `modules/home/homelab-backup` runs `copy-homelab-backups` on the Mac at login
    and every four hours from 10:00 to 22:00. It copies new snapshots to
@@ -160,8 +161,13 @@ Both keep the last two days, two past weeks, and two past months. The iCloud
 repository prunes itself, so an emptied or reinstalled server cannot erase it.
 
 The dashboard's Backups widget shows the age, size, and apps of the newest
-snapshot on Rivendell, and turns red after 26 hours. When adding an app to the
-backup, also add it to `apps` in `services/infra/backup.nix`.
+snapshot on Rivendell, and turns red after 26 hours. Services declare their own
+backups through `homelab.backups.<name>` (the options are in
+`services/infra/backup.nix`); labels, paths, excludes, and database dumps all
+come from that entry. The restore layout below is unchanged:
+`var/lib/homelab-backup/<key>/<file>`. Disabled entries are skipped; if none are
+enabled the restic job still runs and backs up the empty dump directory without
+an app tag.
 
 Both repositories use the password in `services/secrets/restic-password.age`.
 Keep a copy outside Vaultwarden; without the password the backups, including the
