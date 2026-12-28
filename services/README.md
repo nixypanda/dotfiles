@@ -100,6 +100,17 @@ files in the ledger repository, not on the server.
 On first setup, open the tailnet URL and create the admin account straight away,
 because the first visitor can claim it.
 
+The exercises, routines, and pictures aren't in Git. They live in `data/catalog`
+in the StretchCo checkout on the Mac. Publish them from there, without sudo or a
+restart:
+
+```sh
+just publish-catalog nixypanda@srt-n01-rivendell:/var/lib/stretchco-catalog
+```
+
+The server imports them on arrival. If they don't show up, check
+`systemctl status stretchco-catalog-import`.
+
 ## Baby Buddy
 
 On first setup, sign in as `baby_buddy_admin`, change the password, and add the
@@ -189,7 +200,8 @@ same from the local repository. Then stop the service and put the files back
 with their original owner:
 
 - **CalCo, StretchCo**: copy `var/lib/homelab-backup/<name>/<name>.db` to
-  `/var/lib/<name>/`, and delete any `-wal` and `-shm` files there.
+  `/var/lib/<name>/`, and delete any `-wal` and `-shm` files there. For
+  StretchCo, also copy `var/lib/stretchco-catalog` back into place.
 - **Baby Buddy**: copy `var/lib/homelab-backup/babybuddy/db.sqlite3` and
   `var/lib/babybuddy/media` to `/var/lib/babybuddy/`.
 - **Vaultwarden**: copy `var/lib/vaultwarden` back into place, then
